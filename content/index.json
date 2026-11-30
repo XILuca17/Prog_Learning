@@ -1,0 +1,6 @@
+{
+  "worlds": [
+    "python", "javascript", "typescript", "htmlcss", "sql", "php", "ruby", "go",
+    "c", "cpp", "java", "csharp", "kotlin", "swift", "rust", "bash"
+  ]
+}

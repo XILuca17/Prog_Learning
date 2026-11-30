@@ -1,0 +1,54 @@
+import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const CONTENT = path.resolve('content');
+
+// Serve /content in sviluppo e lo copia nella build: le lezioni restano file separati.
+function contentPlugin() {
+  return {
+    name: 'pixelcode-content',
+    configureServer(server) {
+      server.middlewares.use('/content', (req, res, next) => {
+        const file = path.join(CONTENT, decodeURIComponent(req.url.split('?')[0]));
+        if (!file.startsWith(CONTENT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return next();
+        res.setHeader('Content-Type', file.endsWith('.json') ? 'application/json' : 'text/markdown; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        fs.createReadStream(file).pipe(res);
+      });
+    },
+    writeBundle(opts) {
+      fs.cpSync(CONTENT, path.join(opts.dir, 'content'), { recursive: true });
+    },
+  };
+}
+
+// @php-wasm/web importa tutte le versioni di PHP: teniamo solo la 8.3 (variante asyncify).
+function phpSlim() {
+  const stub = '\0php-stub';
+  return {
+    name: 'pixelcode-php-slim',
+    enforce: 'pre',
+    resolveId(id, importer) {
+      if (/^@php-wasm\/web-(?!8-3$)\d-\d$/.test(id)) return stub;
+      if (importer && importer.includes('web-8-3') && /jspi\/php_8_3\.js$/.test(id)) return path.resolve('node_modules/@php-wasm/web-8-3/asyncify/php_8_3.js');
+      if (/extensions\/intl\/intl\.so\?url$/.test(id) || /intl\.so$/.test(id)) return stub;
+      return null;
+    },
+    load(id) {
+      if (id === stub) return 'export default ""; export function getPHPLoaderModule(){ throw new Error("Versione PHP non inclusa"); } export function getIntlExtensionPath(){ return ""; }';
+      return null;
+    },
+  };
+}
+
+export default defineConfig({
+  base: './',
+  plugins: [contentPlugin(), phpSlim()],
+  worker: { format: 'es', plugins: () => [phpSlim()] },
+  build: { target: 'es2022', chunkSizeWarningLimit: 12000, assetsInlineLimit: 0 },
+  optimizeDeps: { exclude: ['@yowasp/clang', '@php-wasm/web', '@ruby/wasm-wasi', 'pyodide', 'sql.js'] },
+  server: {
+    proxy: { '/api': 'http://127.0.0.1:5178' },
+  },
+});

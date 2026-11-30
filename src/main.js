@@ -1,0 +1,60 @@
+// Punto di ingresso: shell, router, service worker.
+import './styles/main.css';
+import { StyleModule } from 'style-mod';
+import { pixelHighlight } from './editor/editor.js';
+import { mountShell } from './ui/shell.js';
+import { renderHome } from './ui/home.js';
+import { renderMap } from './ui/map.js';
+import { renderLevel, leaveLevel } from './ui/level.js';
+import { renderReview } from './ui/review.js';
+import { renderProfile } from './ui/profile.js';
+import { renderShop } from './ui/shop.js';
+import { renderSettings } from './ui/settings.js';
+import { getSave } from './game/store.js';
+import { setMusic } from './audio/sfx.js';
+import { esc } from './ui/markdown.js';
+
+StyleModule.mount(document, pixelHighlight.module);
+const main = mountShell(document.getElementById('app'));
+
+const routes = [
+  [/^#?\/?$/, () => renderHome(main)],
+  [/^#\/mondo\/([\w-]+)$/, (m) => renderMap(main, m[1])],
+  [/^#\/livello\/([\w-]+)\/(\d+)$/, (m) => renderLevel(main, m[1], Number(m[2]))],
+  [/^#\/ripasso$/, () => renderReview(main)],
+  [/^#\/ripasso\/([\w-]+)\/(\d+)$/, (m) => renderLevel(main, m[1], Number(m[2]), { review: true })],
+  [/^#\/profilo$/, () => renderProfile(main)],
+  [/^#\/negozio$/, () => renderShop(main)],
+  [/^#\/impostazioni$/, () => renderSettings(main)],
+  [/^#\/__selftest(?:\/([\w,-]+))?$/, async (m) => (await import('./ui/selftest.js')).renderSelfTest(main, m[1])],
+];
+
+async function route() {
+  leaveLevel();
+  const h = location.hash || '#/';
+  main.innerHTML = '<p class="loading">Caricamento</p>';
+  window.scrollTo(0, 0);
+  for (const [re, fn] of routes) {
+    const m = h.match(re);
+    if (m) {
+      try {
+        await fn(m);
+      } catch (e) {
+        console.error(e);
+        main.innerHTML = `<div class="panel"><h1>Ops!</h1><p>${esc(e.message)}</p><a class="btn" href="#/">Torna ai mondi</a></div>`;
+      }
+      main.focus({ preventScroll: true });
+      return;
+    }
+  }
+  main.innerHTML = '<p>Pagina non trovata. <a href="#/">Torna ai mondi</a></p>';
+}
+window.addEventListener('hashchange', route);
+route();
+
+// La musica parte solo dopo un'interazione (regole dei browser).
+window.addEventListener('pointerdown', () => getSave().settings.music && setMusic(true), { once: true });
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}

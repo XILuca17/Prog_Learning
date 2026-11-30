@@ -1,0 +1,63 @@
+// Caricamento dei contenuti (mondi e livelli) dai file in /content.
+import { parseLesson } from './lesson-parser.js';
+
+const BASE = new URL((import.meta.env.BASE_URL || '/') + 'content/', location.href).href;
+let worldsPromise = null;
+const lessonCache = new Map();
+
+async function getText(path) {
+  const r = await fetch(BASE + path);
+  if (!r.ok) throw new Error(`Contenuto non trovato: ${path}`);
+  return r.text();
+}
+
+export function loadWorlds() {
+  if (!worldsPromise) {
+    worldsPromise = (async () => {
+      const index = JSON.parse(await getText('index.json'));
+      const worlds = await Promise.all(
+        index.worlds.map(async (id) => {
+          let w;
+          try {
+            w = JSON.parse(await getText(`${id}/world.json`));
+          } catch (e) {
+            console.warn(`Mondo ${id} non caricato:`, e.message);
+            return null;
+          }
+          w.id = id;
+          w.levelFiles = [...w.levels, ...(w.boss ? [w.boss] : [])];
+          w.levelKeys = w.levelFiles.map((_, i) => `${id}/${i + 1}`);
+          return w;
+        }),
+      );
+      return worlds.filter(Boolean);
+    })();
+    worldsPromise.catch(() => (worldsPromise = null));
+  }
+  return worldsPromise;
+}
+
+export async function getWorld(id) {
+  return (await loadWorlds()).find((w) => w.id === id);
+}
+
+/** n è 1-based; l'ultimo livello è il boss (se presente). */
+export async function loadLesson(worldId, n) {
+  const key = `${worldId}/${n}`;
+  if (lessonCache.has(key)) return lessonCache.get(key);
+  const p = (async () => {
+    const w = await getWorld(worldId);
+    if (!w) throw new Error(`Mondo sconosciuto: ${worldId}`);
+    const file = w.levelFiles[n - 1];
+    if (!file) throw new Error(`Livello inesistente: ${key}`);
+    const lesson = parseLesson(await getText(`${worldId}/${file}`), { id: key, world: worldId });
+    lesson.key = key;
+    lesson.n = n;
+    lesson.isBoss = !!w.boss && n === w.levelFiles.length;
+    if (lesson.isBoss) lesson.type = lesson.type === 'code' ? 'boss' : lesson.type;
+    return lesson;
+  })();
+  lessonCache.set(key, p);
+  p.catch(() => lessonCache.delete(key));
+  return p;
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Python",
+  "badge": "PY",
+  "color": "#3166d6",
+  "runtime": "python",
+  "editor": "python",
+  "indent": "    ",
+  "description": "Python è il linguaggio perfetto per cominciare: si legge quasi come l'inglese. Qui il codice gira davvero, con **CPython** compilato in WebAssembly direttamente nel tuo browser, anche offline.",
+  "levels": ["01-ciao.md", "02-variabili.md", "03-stringhe.md", "04-condizioni.md", "05-cicli.md", "06-funzioni.md", "07-liste-dizionari.md"],
+  "boss": "boss.md"
+}
