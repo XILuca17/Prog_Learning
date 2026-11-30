@@ -1,0 +1,11 @@
+{
+  "name": "Ruby",
+  "badge": "RB",
+  "color": "#b8283b",
+  "runtime": "ruby",
+  "editor": "ruby",
+  "indent": "  ",
+  "description": "Ruby è stato creato per rendere felici i programmatori: è elegante e si legge come una frase. Qui gira il vero **CRuby 3.4** compilato in WebAssembly.",
+  "levels": ["01-puts.md", "02-stringhe.md", "03-condizioni.md", "04-blocchi.md", "05-classi.md"],
+  "boss": "boss.md"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "C++",
+  "badge": "C++",
+  "color": "#3b5ba5",
+  "runtime": "cpp",
+  "editor": "cpp",
+  "indent": "    ",
+  "description": "C++ aggiunge al C classi, stringhe comode e una libreria standard ricchissima. Si usa per videogiochi, browser e programmi dove conta la velocità. Qui compili con il vero **Clang++** in WebAssembly (le eccezioni sono disattivate).",
+  "levels": ["01-cout.md", "02-string.md", "03-vector.md", "04-funzioni.md", "05-classi.md"],
+  "boss": "boss.md"
+}

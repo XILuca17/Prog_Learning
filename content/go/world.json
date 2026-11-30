@@ -1,0 +1,11 @@
+{
+  "name": "Go",
+  "badge": "GO",
+  "color": "#2a9fb5",
+  "runtime": "go",
+  "editor": "go",
+  "indent": "\t",
+  "description": "Go è un linguaggio semplice e veloce, nato per i server e gli strumenti di sviluppo. Qui il codice viene eseguito da **yaegi**, un interprete Go completo compilato in WebAssembly (a differenza del compilatore ufficiale, è un po' più permissivo con le variabili non usate).",
+  "levels": ["01-ciao.md", "02-variabili.md", "03-cicli.md", "04-slice-map.md", "05-struct.md"],
+  "boss": "boss.md"
+}

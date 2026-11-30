@@ -1,0 +1,11 @@
+{
+  "name": "PHP",
+  "badge": "PHP",
+  "color": "#6a5fb0",
+  "runtime": "php",
+  "editor": "php",
+  "indent": "    ",
+  "description": "PHP fa funzionare una buona fetta dei siti web (blog, negozi, forum). Qui gira il vero **PHP 8.3** compilato in WebAssembly, nel tuo browser.",
+  "levels": ["01-echo.md", "02-variabili.md", "03-array.md", "04-funzioni.md", "05-classi.md"],
+  "boss": "boss.md"
+}

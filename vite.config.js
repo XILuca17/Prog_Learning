@@ -36,6 +36,10 @@ function phpSlim() {
       if (/extensions\/intl\/intl\.so\?url$/.test(id) || /intl\.so$/.test(id)) return stub;
       return null;
     },
+    transform(code, id) {
+      if (/@php-wasm\/web-8-3\/asyncify\/php_8_3\.js/.test(id)) return code.replace(/from '(\.\/[^']+\.wasm)'/, "from '$1?url'");
+      return null;
+    },
     load(id) {
       if (id === '\0php-nojspi') return 'export const jspi = async () => false;';
       if (id === stub) return 'export default ""; export function getPHPLoaderModule(){ throw new Error("Versione PHP non inclusa"); } export function getIntlExtensionPath(){ return ""; }';

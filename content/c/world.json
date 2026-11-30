@@ -1,0 +1,11 @@
+{
+  "name": "C",
+  "badge": "C",
+  "color": "#5c6f8a",
+  "runtime": "c",
+  "editor": "c",
+  "indent": "    ",
+  "description": "C è il nonno di molti linguaggi: è vicino alla macchina, veloce e preciso. Qui compili con il vero **Clang/LLVM** in WebAssembly e il programma gira in una sandbox con memoria limitata. La prima volta il compilatore va scaricato (≈100 MB).",
+  "levels": ["01-printf.md", "02-tipi.md", "03-condizioni.md", "04-array.md", "05-puntatori.md"],
+  "boss": "boss.md"
+}

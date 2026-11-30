@@ -88,8 +88,8 @@ self.onmessage = async (e) => {
     const wasi = new WASI([], [], fds, { debug: false });
     const { vm } = await RubyVM.instantiateModule({ module, wasip1: wasi });
     vm.eval(HARNESS);
-    const runFn = vm.eval('method(:__pc_run)');
-    const out = runFn.call('call', vm.wrap(code), vm.wrap(mode === 'test' ? tests || '' : ''), vm.wrap(mode === 'test' && tests ? 'test' : 'run')).toString();
+    const lit = (s) => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'.force_encoding('UTF-8')";
+    const out = vm.eval(`__pc_run(${lit(code)}, ${lit(mode === 'test' ? tests || '' : '')}, ${lit(mode === 'test' && tests ? 'test' : 'run')})`).toString();
     const keep = [];
     result = { stdout: '', stderr };
     for (const ln of out.split('\n')) {
