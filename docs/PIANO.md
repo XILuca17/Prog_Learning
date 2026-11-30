@@ -105,3 +105,20 @@ un messaggio chiaro: **nessuna esecuzione simulata**.
 
 La prima versione è completa quando tutti i 16 mondi hanno almeno 5 livelli + boss ed
 esecuzione reale funzionante (nel browser o tramite runner locale).
+
+## 6. Stato della prima versione
+
+Tutte le fasi sono completate. **16 mondi, 98 livelli** (5–7 livelli + boss per mondo),
+tutti validati automaticamente con `npm run validate` eseguendo davvero il codice:
+la soluzione supera i test e il codice iniziale no (98/98 OK).
+
+Collaudo dei linguaggi locali: Java 21, .NET 8, Kotlin 2.1, Swift 6.0, Rust 1.97 e Bash 5.2
+sono stati provati sotto Linux con la sandbox `unshare`. La sandbox macOS (`sandbox-exec`)
+è implementata ma non è stata provata su un Mac reale: al primo avvio `npm start` mostra
+quali toolchain e quale sandbox sono attive.
+
+Differenze rispetto alle toolchain ufficiali, da conoscere:
+- **Go** usa l'interprete yaegi: è più permissivo con variabili/import non usati.
+- **C++** nel browser non supporta le eccezioni (`-fno-exceptions`).
+- **Limite di memoria** nel browser: imposto davvero per C/C++ (128 MB); per gli altri
+  runtime il worker viene terminato allo scadere del tempo e vale il limite del browser.

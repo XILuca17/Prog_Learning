@@ -8,7 +8,7 @@ import { TYPE_LABELS, fillBlanks, countBlanks, shuffleLines, BLANK_RE } from '..
 import { evaluate, comparePrediction } from '../engine/test-protocol.js';
 import { describeFailure } from '../engine/errors.js';
 import { execute, warmUp, RUNTIMES } from '../runtimes/registry.js';
-import { buildSrcdoc } from '../runtimes/html.js';
+import { buildDoc, renderInto } from '../runtimes/html.js';
 import { createEditor, highlightToHTML } from '../editor/editor.js';
 import { renderMarkdown, esc } from './markdown.js';
 import { sprite } from '../art/sprites.js';
@@ -45,6 +45,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   const editorLang = world.editor || rtId;
   const alreadyDone = !!save.levels[key]?.done;
 
+  if (review && !save.review[key] && !alreadyDone) review = false;
   if (!review && !isUnlocked(save, world, n)) {
     main.innerHTML = `<div class="panel"><h1>${sprite('lock', { size: 20 })} Livello bloccato</h1><p>Completa prima il livello precedente.</p><a class="btn" href="#/mondo/${world.id}">Torna alla mappa</a></div>`;
     return;
@@ -155,7 +156,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   const refreshPreview = (code) => {
     if (!preview) return;
     clearTimeout(previewTimer);
-    previewTimer = setTimeout(() => (preview.srcdoc = buildSrcdoc(code)), 250);
+    previewTimer = setTimeout(() => renderInto(preview, buildDoc(code)), 300);
   };
 
   if (lesson.type === 'fill') state.widget = makeFill(widgetEl, lesson, draft, saveDraft, editorLang);
@@ -240,7 +241,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
       const code = state.widget.getCode();
       const res = await execute(rtId, { code, tests: lesson.tests, setup: lesson.setup, mode, timeout: lesson.timeout || undefined }, { onStatus: (t) => setStatus(t) });
       setStatus('');
-      if (isHtml && res.preview && preview) preview.srcdoc = res.preview;
+      if (isHtml && res.preview && preview) renderInto(preview, res.preview);
       return res;
     } finally {
       state.running = false;

@@ -141,6 +141,9 @@ const CSP = [
   "form-action 'none'",
 ].join('; ');
 
+// L'anteprima HTML ha una CSP propria: script inline sì (sono quelli dell'utente), rete no.
+const PREVIEW_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data:; form-action 'none'";
+
 function allowedOrigin(req) {
   const origin = req.headers.origin;
   if (!origin) return true;
@@ -209,7 +212,7 @@ const server = http.createServer(async (req, res) => {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Content-Length': fs.statSync(file).size,
     'Cache-Control': immutable ? 'public, max-age=604800' : 'no-cache',
-    'Content-Security-Policy': CSP,
+    'Content-Security-Policy': path.basename(file) === 'preview.html' ? PREVIEW_CSP : CSP,
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
   });

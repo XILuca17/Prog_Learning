@@ -33,7 +33,7 @@ function phpSlim() {
       if (/^@php-wasm\/web-(?!8-3$)\d-\d$/.test(id)) return stub;
       if (id === 'wasm-feature-detect' && importer && importer.includes('@php-wasm')) return '\0php-nojspi';
       if (importer && importer.includes('web-8-3') && /jspi\/php_8_3\.js$/.test(id)) return path.resolve('node_modules/@php-wasm/web-8-3/asyncify/php_8_3.js');
-      if (/extensions\/intl\/intl\.so\?url$/.test(id) || /intl\.so$/.test(id)) return stub;
+      if (/extensions\/intl\/intl\.so\?url$/.test(id) || /intl\.so$/.test(id) || /icu\.dat$/.test(id)) return stub;
       return null;
     },
     transform(code, id) {

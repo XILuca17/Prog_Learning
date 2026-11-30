@@ -31,6 +31,7 @@ const routes = [
 
 async function route() {
   leaveLevel();
+  document.querySelectorAll('.modal-back').forEach((m) => m.remove());
   const h = location.hash || '#/';
   main.innerHTML = '<p class="loading">Caricamento</p>';
   window.scrollTo(0, 0);
