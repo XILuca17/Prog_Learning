@@ -1,0 +1,11 @@
+{
+  "name": "JavaScript",
+  "badge": "JS",
+  "color": "#c98f1c",
+  "runtime": "javascript",
+  "editor": "javascript",
+  "indent": "  ",
+  "description": "JavaScript è il linguaggio del web: gira in ogni browser. Qui il tuo codice viene eseguito davvero in un **Web Worker isolato**, senza accesso alla rete né ai tuoi dati.",
+  "levels": ["01-console.md", "02-variabili.md", "03-condizioni.md", "04-array.md", "05-oggetti.md"],
+  "boss": "boss.md"
+}

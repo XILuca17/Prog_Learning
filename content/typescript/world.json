@@ -1,0 +1,11 @@
+{
+  "name": "TypeScript",
+  "badge": "TS",
+  "color": "#3a6fc4",
+  "runtime": "typescript",
+  "editor": "typescript",
+  "indent": "  ",
+  "description": "TypeScript è JavaScript con i **tipi**: il compilatore controlla il codice prima ancora di eseguirlo. Qui usi il compilatore TypeScript ufficiale (modalità `strict`) direttamente nel browser.",
+  "levels": ["01-tipi.md", "02-funzioni.md", "03-interfacce.md", "04-unioni.md", "05-generici.md"],
+  "boss": "boss.md"
+}

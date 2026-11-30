@@ -1,0 +1,11 @@
+{
+  "name": "HTML e CSS",
+  "badge": "</>",
+  "color": "#d0442f",
+  "runtime": "htmlcss",
+  "editor": "html",
+  "indent": "  ",
+  "description": "HTML dà la **struttura** a una pagina web, CSS le dà lo **stile**. L'anteprima si aggiorna mentre scrivi, in un riquadro isolato: la pagina non può uscire su Internet né toccare l'app. I test controllano davvero la pagina generata.",
+  "levels": ["01-tag.md", "02-liste-link.md", "03-selettori.md", "04-struttura.md", "05-flexbox.md"],
+  "boss": "boss.md"
+}

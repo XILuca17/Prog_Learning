@@ -1,0 +1,11 @@
+{
+  "name": "SQL",
+  "badge": "SQL",
+  "color": "#2f9e55",
+  "runtime": "sql",
+  "editor": "sql",
+  "indent": "  ",
+  "description": "SQL è la lingua dei **database**: serve a fare domande ai dati. Qui usi un vero database **SQLite** compilato in WebAssembly; a ogni esecuzione viene creato da zero con i dati della lezione.",
+  "levels": ["01-select.md", "02-where.md", "03-order.md", "04-aggregati.md", "05-join.md"],
+  "boss": "boss.md"
+}

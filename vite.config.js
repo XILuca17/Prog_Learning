@@ -31,11 +31,13 @@ function phpSlim() {
     enforce: 'pre',
     resolveId(id, importer) {
       if (/^@php-wasm\/web-(?!8-3$)\d-\d$/.test(id)) return stub;
+      if (id === 'wasm-feature-detect' && importer && importer.includes('@php-wasm')) return '\0php-nojspi';
       if (importer && importer.includes('web-8-3') && /jspi\/php_8_3\.js$/.test(id)) return path.resolve('node_modules/@php-wasm/web-8-3/asyncify/php_8_3.js');
       if (/extensions\/intl\/intl\.so\?url$/.test(id) || /intl\.so$/.test(id)) return stub;
       return null;
     },
     load(id) {
+      if (id === '\0php-nojspi') return 'export const jspi = async () => false;';
       if (id === stub) return 'export default ""; export function getPHPLoaderModule(){ throw new Error("Versione PHP non inclusa"); } export function getIntlExtensionPath(){ return ""; }';
       return null;
     },
@@ -47,7 +49,7 @@ export default defineConfig({
   plugins: [contentPlugin(), phpSlim()],
   worker: { format: 'es', plugins: () => [phpSlim()] },
   build: { target: 'es2022', chunkSizeWarningLimit: 12000, assetsInlineLimit: 0 },
-  optimizeDeps: { exclude: ['@yowasp/clang', '@php-wasm/web', '@ruby/wasm-wasi', 'pyodide', 'sql.js'] },
+  optimizeDeps: { exclude: ['@yowasp/clang', '@php-wasm/web', '@ruby/wasm-wasi', 'pyodide'] },
   server: {
     proxy: { '/api': 'http://127.0.0.1:5178' },
   },
