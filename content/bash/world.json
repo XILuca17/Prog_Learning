@@ -1,0 +1,11 @@
+{
+  "name": "Bash",
+  "badge": "$_",
+  "color": "#2b2b38",
+  "runtime": "bash",
+  "editor": "bash",
+  "indent": "  ",
+  "description": "Bash è la **shell**: il linguaggio del Terminale, perfetto per automatizzare compiti ripetitivi. Gli script vengono eseguiti dal `bash` del tuo Mac dentro una sandbox (niente rete, niente accesso ai tuoi file). Le lezioni funzionano anche con il bash 3.2 incluso in macOS.",
+  "levels": ["01-echo.md", "02-variabili.md", "03-if.md", "04-cicli.md", "05-funzioni.md"],
+  "boss": "boss.md"
+}

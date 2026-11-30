@@ -1,0 +1,11 @@
+{
+  "name": "Kotlin",
+  "badge": "KT",
+  "color": "#7f52ff",
+  "runtime": "kotlin",
+  "editor": "kotlin",
+  "indent": "    ",
+  "description": "Kotlin è il linguaggio preferito per le app Android: moderno, conciso e sicuro contro gli errori di `null`. Il codice viene compilato da `kotlinc` sul tuo Mac (la compilazione richiede qualche secondo) ed eseguito in sandbox.",
+  "levels": ["01-println.md", "02-val-var.md", "03-when.md", "04-collezioni.md", "05-null.md"],
+  "boss": "boss.md"
+}

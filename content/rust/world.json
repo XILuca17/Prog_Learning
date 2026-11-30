@@ -1,0 +1,11 @@
+{
+  "name": "Rust",
+  "badge": "RS",
+  "color": "#b7410e",
+  "runtime": "rust",
+  "editor": "rust",
+  "indent": "    ",
+  "description": "Rust è veloce come il C ma ti protegge dagli errori di memoria grazie al **borrow checker**. Il compilatore è severo ma i suoi messaggi sono tra i più gentili che esistano! Il codice viene compilato da `rustc` sul tuo Mac ed eseguito in sandbox.",
+  "levels": ["01-println.md", "02-variabili.md", "03-match.md", "04-vec.md", "05-ownership.md"],
+  "boss": "boss.md"
+}

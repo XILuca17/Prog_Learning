@@ -1,0 +1,11 @@
+{
+  "name": "Java",
+  "badge": "JV",
+  "color": "#c4622d",
+  "runtime": "java",
+  "editor": "java",
+  "indent": "    ",
+  "description": "Java è usato ovunque: app Android, banche, server enormi. È ordinato e rigoroso: ogni cosa vive dentro una **classe**. Il codice viene compilato con `javac` ed eseguito dalla JVM installata sul tuo Mac, dentro una sandbox.",
+  "levels": ["01-main.md", "02-tipi.md", "03-condizioni.md", "04-array.md", "05-oggetti.md"],
+  "boss": "boss.md"
+}

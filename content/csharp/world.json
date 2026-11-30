@@ -1,0 +1,11 @@
+{
+  "name": "C#",
+  "badge": "C#",
+  "color": "#68217a",
+  "runtime": "csharp",
+  "editor": "csharp",
+  "indent": "    ",
+  "description": "C# (si legge \"C sharp\") è il linguaggio di .NET: app per Windows, server e tantissimi videogiochi. Il codice viene compilato con il compilatore ufficiale Roslyn del .NET SDK installato sul tuo Mac, in una sandbox.",
+  "levels": ["01-console.md", "02-tipi.md", "03-condizioni.md", "04-liste.md", "05-classi.md"],
+  "boss": "boss.md"
+}

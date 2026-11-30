@@ -1,0 +1,11 @@
+{
+  "name": "Swift",
+  "badge": "SW",
+  "color": "#f05138",
+  "runtime": "swift",
+  "editor": "swift",
+  "indent": "    ",
+  "description": "Swift è il linguaggio di Apple per le app di iPhone, iPad e Mac: sicuro, veloce e piacevole da leggere. Il codice viene compilato da `swiftc` (strumenti di Xcode) sul tuo Mac ed eseguito in sandbox.",
+  "levels": ["01-print.md", "02-let-var.md", "03-switch.md", "04-array.md", "05-optional.md"],
+  "boss": "boss.md"
+}
