@@ -10,6 +10,7 @@ import {
 } from '@codemirror/language';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
 import { tags as t } from '@lezer/highlight';
+import { isPhone } from '../ui/device.js';
 import { highlightTree } from '@lezer/highlight';
 
 export const pixelHighlight = HighlightStyle.define([
@@ -126,11 +127,12 @@ export async function createEditor(parent, { doc = '', language, readOnly = fals
         syntaxHighlighting(pixelHighlight),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
         theme,
+        isPhone() ? EditorView.lineWrapping : [],
         lang,
         errorLinePlugin(() => errorLine),
         ro.of([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]),
         placeholder ? cmPlaceholder(placeholder) : [],
-        EditorView.contentAttributes.of({ 'aria-label': 'Editor di codice', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
+        EditorView.contentAttributes.of({ 'aria-label': 'Editor di codice', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', enterkeyhint: 'enter' }),
         EditorView.updateListener.of((u) => {
           if (u.docChanged) {
             if (errorLine) {

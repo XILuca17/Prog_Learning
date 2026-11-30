@@ -14,6 +14,12 @@ import { getSave } from './game/store.js';
 import { setMusic } from './audio/sfx.js';
 import { esc } from './ui/markdown.js';
 
+import { watchDevice } from './ui/device.js';
+
+watchDevice(() => {
+  // passando da telefono a computer (o viceversa) ridisegniamo la schermata corrente
+  if (!/^#\/livello|^#\/ripasso\//.test(location.hash)) route();
+});
 StyleModule.mount(document, pixelHighlight.module);
 const main = mountShell(document.getElementById('app'));
 

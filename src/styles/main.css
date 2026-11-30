@@ -133,7 +133,7 @@ code { font-family: var(--font-mono); background: var(--code-bg); padding: 1px 5
 .hud .mini-avatar { width: 32px; height: 36px; border: 2px solid var(--line); background: var(--bg2); }
 .bottom-nav { display: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .hud { gap: 8px; }
   .hud .logo .name { display: none; }
   .hud nav { display: none; }
@@ -238,7 +238,7 @@ th { background: var(--panel2); font-family: var(--font-mono); }
 .status-line { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .keys { display: none; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
 .keys button { font-family: var(--font-mono); font-size: 16px; min-width: 40px; min-height: 40px; background: var(--panel2); color: var(--fg); border: 2px solid #0a0918; }
-@media (hover: none) and (pointer: coarse) { .keys { display: flex; } }
+
 
 .console { background: #0b0a1c; border: 3px solid #0a0918; box-shadow: var(--shadow); font-family: var(--font-mono); font-size: 14px; }
 .console .head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel2); font-family: var(--font-pixel); font-size: 9px; }
@@ -278,7 +278,8 @@ th { background: var(--panel2); font-family: var(--font-mono); }
 /* Mobile: schede */
 .tabs { display: none; }
 @media (max-width: 900px) {
-  .level-grid { grid-template-columns: 1fr; }
+  .level-grid { grid-template-columns: minmax(0, 1fr); }
+  .lesson-panel, .work { min-width: 0; }
   .tabs { display: flex; gap: 6px; margin-bottom: 12px; position: sticky; top: 58px; z-index: 10; background: var(--bg); padding: 6px 0; }
   .tabs button { flex: 1; font-family: var(--font-pixel); font-size: 9px; padding: 10px 4px; background: var(--panel); color: var(--fg); border: 3px solid #0a0918; }
   .tabs button[aria-selected='true'] { background: var(--accent); color: #15142a; }
@@ -348,3 +349,56 @@ th { background: var(--panel2); font-family: var(--font-mono); }
 .no-anim *, .no-anim *::before, .no-anim *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 110; }
+
+/* ============ Adattamento al dispositivo (impostato da src/ui/device.js) ============ */
+kbd { font-family: var(--font-mono); font-size: 12px; background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 3px; padding: 0 5px; }
+.shortcuts { margin: -4px 0 0; font-size: 12px; color: var(--muted); }
+.order-list li .handle { display: none; font-size: 22px; color: var(--muted); padding: 4px 6px; cursor: grab; }
+
+/* Tutti i dispositivi touch (telefono e tablet) */
+[data-touch='yes'] .keys { display: flex; }
+[data-touch='yes'] .order-list li { touch-action: auto; cursor: default; }
+[data-touch='yes'] .order-list li .handle { display: block; touch-action: none; }
+[data-touch='yes'] .order-list li .arrows button { width: 40px; height: 30px; font-size: 14px; }
+[data-touch='yes'] .choices button, [data-touch='yes'] .swatches button { min-height: 44px; min-width: 44px; }
+[data-touch='yes'] .tests li, [data-touch='yes'] .review-item { padding-top: 8px; padding-bottom: 8px; }
+
+/* Telefono: testo a 16px nelle caselle (evita lo zoom automatico di iPhone), controlli grandi */
+[data-touch='yes'] input, [data-touch='yes'] textarea, [data-touch='yes'] select,
+[data-touch='yes'] .cm-content, [data-touch='yes'] .fill-code, [data-touch='yes'] .fill-code input {
+  font-size: 16px !important;
+}
+[data-device='phone'] .fill-code { line-height: 2.4; }
+[data-device='phone'] .fill-code .ln { white-space: pre-wrap; word-break: break-word; }
+[data-device='phone'] .fill-code input { min-height: 34px; padding: 2px 6px; min-width: 6ch; }
+[data-device='phone'] .predict textarea { min-height: 160px; }
+[data-device='phone'] .editor-wrap { min-height: 45vh; max-height: none; }
+[data-device='phone'] .editor-wrap .cm-editor { min-height: 45vh; }
+[data-device='phone'] .settings input[type='text'], [data-device='phone'] .settings input[type='url'],
+[data-device='phone'] .settings input[type='password'] { width: 100%; padding: 12px; }
+[data-device='phone'] .level-top h1 { font-size: 15px; flex-basis: 100%; order: -1; }
+/* barra dei comandi sempre a portata di pollice, sopra la navigazione */
+[data-device='phone'] .work .toolbar {
+  position: sticky; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 15;
+  background: var(--bg); padding: 8px 0; margin: 0 calc(var(--gutter) * -1); padding-left: var(--gutter); padding-right: var(--gutter);
+  border-top: 3px solid var(--line);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+[data-device='phone'] .work .toolbar .spacer { display: none; }
+[data-device='phone'] .work .toolbar .btn { width: 100%; font-size: 10px; padding: 12px 6px; }
+[data-device='phone'] .work .toolbar [data-act='hint'] { grid-column: span 1; }
+[data-device='phone'] .modal .actions .btn { width: 100%; }
+[data-device='phone'] .keys { position: sticky; top: 52px; z-index: 12; background: var(--bg); padding: 4px 0; }
+[data-device='phone'] .preview { height: 260px; }
+[data-device='phone'] .bottom-nav { display: flex; }
+[data-device='phone'] .hud nav { display: none; }
+[data-device='phone'] main { padding-bottom: 150px !important; }
+
+/* Tablet: due colonne in orizzontale, schede in verticale */
+[data-device='tablet'] .editor-wrap { max-height: 55vh; }
+[data-device='tablet'] .btn { min-height: 48px; }
+
+/* Computer: niente barra simboli, più spazio per il codice */
+[data-device='desktop'] .keys { display: none !important; }
+[data-device='desktop'] .editor-wrap { min-height: 320px; }
+[data-device='desktop'] .editor-wrap .cm-editor { min-height: 320px; }

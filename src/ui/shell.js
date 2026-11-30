@@ -6,6 +6,7 @@ import { avatarCanvas } from '../art/avatar.js';
 import { esc } from './markdown.js';
 import { sfx } from '../audio/sfx.js';
 import { APP_NAME } from '../config.js';
+import { isTouch } from './device.js';
 
 const NAV = [
   { href: '#/', label: 'Mondi', icon: 'globe', match: /^#\/(mondo|livello)?/ },
@@ -41,7 +42,9 @@ export function mountShell(root) {
     const c = avatarCanvas(s.profile.avatar, 2, 'mini-avatar');
     el.querySelector('.mini-avatar-link').appendChild(c);
     document.body.classList.toggle('no-anim', !s.settings.animations);
-    document.documentElement.style.setProperty('--code-size', `${s.settings.fontSize || 15}px`);
+    const fs = s.settings.fontSize || 15;
+    // su telefono e tablet mai sotto i 16px: Safari su iPhone altrimenti ingrandisce la pagina quando scrivi
+    document.documentElement.style.setProperty('--code-size', `${isTouch() ? Math.max(16, fs) : fs}px`);
   };
   renderStats();
   subscribe(renderStats);

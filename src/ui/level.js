@@ -15,6 +15,7 @@ import { sprite } from '../art/sprites.js';
 import { sfx } from '../audio/sfx.js';
 import { modal, toast, confirmBox, confetti } from './shell.js';
 import { isUnlocked } from './map.js';
+import { isTouch, isPhone } from './device.js';
 
 const KEYS_BAR = ['(', ')', '{', '}', '[', ']', ':', ';', '"', "'", '=', '<', '>', '+', '-', '*', '/', '_', '.', ',', '#', '$', '&', '|', '!', '⇥'];
 
@@ -91,6 +92,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
           <span class="spacer"></span>
           ${isPredict ? '' : `<button class="btn small ghost" data-act="reset" title="Ripristina il codice iniziale">↺ Ripristina</button>`}
         </div>
+        ${isTouch() ? '' : '<p class="shortcuts">Scorciatoie: <kbd>Ctrl/⌘</kbd>+<kbd>Invio</kbd> esegue · <kbd>Ctrl/⌘</kbd>+<kbd>Shift</kbd>+<kbd>Invio</kbd> verifica</p>'}
         <div class="status-line" aria-live="polite"></div>
         ${isHtml ? '<iframe class="preview" title="Anteprima della pagina" sandbox="allow-scripts"></iframe>' : ''}
         <div class="console" aria-live="polite">
@@ -229,6 +231,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     if (isHtml && mode === 'run') out.push('<p class="muted">Guarda l\'anteprima qui sopra.</p>');
     out.push(`<p class="muted" style="font-size:12px">${verdict.durationMs ? `${verdict.durationMs} ms` : ''}</p>`);
     consoleBody.innerHTML = out.join('');
+    if (isPhone()) main.querySelector('.console')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const runCode = async (mode) => {
@@ -435,15 +438,24 @@ function makeFill(el, lesson, draft, saveDraft) {
         let s = esc(p);
         if (j < pieces.length - 1) {
           const idx = k++;
-          s += `<input type="text" data-i="${idx}" aria-label="Spazio ${idx + 1}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(answers[idx] || '')}" size="${Math.max(4, (answers[idx] || '').length + 1)}">`;
+          s += `<input type="text" data-i="${idx}" aria-label="Spazio ${idx + 1}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(answers[idx] || '')}" size="${Math.max(4, (answers[idx] || '').length + 1)}">`;
         }
         return s;
       })
       .join('');
     return `<span class="ln" data-n="${i + 1}">${html}</span>`;
   });
-  el.innerHTML = `<div class="fill-code">${lines.join('')}</div><p class="muted" style="font-size:13px">Scrivi negli spazi evidenziati. Tab per passare al successivo.</p>`;
+  el.innerHTML = `<div class="fill-code">${lines.join('')}</div><p class="muted" style="font-size:13px">${isTouch() ? 'Tocca uno spazio evidenziato e scrivi. "Avanti" sulla tastiera passa al successivo.' : 'Scrivi negli spazi evidenziati. Tab o Invio per passare al successivo.'}</p>`;
   const inputs = [...el.querySelectorAll('input')];
+  inputs.forEach((inp, i) =>
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        (inputs[i + 1] || inp).focus();
+        if (!inputs[i + 1]) inp.blur();
+      }
+    }),
+  );
   inputs.forEach((inp) =>
     inp.addEventListener('input', () => {
       answers[Number(inp.dataset.i)] = inp.value;
@@ -482,12 +494,12 @@ function makeOrder(el, lesson, draft, saveDraft, seed) {
   const lines = lesson.code.split('\n').filter((l) => l.trim() !== '');
   let order = Array.isArray(draft) && draft.length === lines.length ? draft : shuffleLines(lines, seed);
   const render = () => {
-    el.innerHTML = `<p class="muted" style="font-size:13px;margin:0 0 8px">Trascina le righe (o usa le frecce) per metterle nell'ordine giusto. Il rientro è già corretto.</p>
+    el.innerHTML = `<p class="muted" style="font-size:13px;margin:0 0 8px">${isTouch() ? 'Tieni premuta una riga e trascinala, oppure usa le frecce ▲▼.' : 'Trascina le righe con il mouse (o usa le frecce) per metterle nell\'ordine giusto.'} Il rientro è già corretto.</p>
       <ol class="order-list">${order
         .map(
           (li, pos) => `<li data-pos="${pos}" draggable="true">
             <span class="arrows"><button type="button" data-up="${pos}" aria-label="Sposta su">▲</button><button type="button" data-down="${pos}" aria-label="Sposta giù">▼</button></span>
-            <pre>${esc(lines[li])}</pre></li>`,
+            <pre>${esc(lines[li])}</pre><span class="handle" aria-hidden="true">⠿</span></li>`,
         )
         .join('')}</ol>`;
     el.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => move(Number(b.dataset.up), -1)));
@@ -496,6 +508,7 @@ function makeOrder(el, lesson, draft, saveDraft, seed) {
     el.querySelectorAll('.order-list li').forEach((li) => {
       li.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button')) return;
+        if (isTouch() && !e.target.closest('.handle')) return; // sul telefono si trascina dalla maniglia: il resto scorre la pagina
         e.preventDefault();
         const from = Number(li.dataset.pos);
         li.classList.add('dragging');
@@ -562,7 +575,7 @@ async function makePredict(el, lesson, draft, saveDraft, lang) {
   el.innerHTML = `<div class="predict">
     <pre class="code-block"><code>${await highlightToHTML(lesson.code, lang)}</code></pre>
     <label for="pred" class="pixel" style="font-size:10px;color:var(--accent)">Cosa stampa questo programma?</label>
-    <textarea id="pred" spellcheck="false" autocapitalize="off" placeholder="Scrivi qui l'output, riga per riga"></textarea>
+    <textarea id="pred" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="Scrivi qui l'output, riga per riga"></textarea>
     <div class="real"></div></div>`;
   const ta = el.querySelector('textarea');
   ta.value = typeof draft === 'string' ? draft : '';

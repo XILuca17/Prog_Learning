@@ -6,6 +6,7 @@ import { loadWorlds } from '../engine/content.js';
 import { setMusic, sfx } from '../audio/sfx.js';
 import { esc } from './markdown.js';
 import { confirmBox, toast } from './shell.js';
+import { isPhone, device } from './device.js';
 
 export async function renderSettings(main) {
   const s = getSave().settings;
@@ -16,7 +17,7 @@ export async function renderSettings(main) {
     <div class="row"><div><b>Effetti sonori</b><br><span class="muted">Suoni 8 bit per azioni, vittorie ed errori.</span></div><input type="checkbox" class="switch" data-set="sound" ${s.sound ? 'checked' : ''} aria-label="Effetti sonori"></div>
     <div class="row"><div><b>Musica</b><br><span class="muted">Una melodia chiptune originale in sottofondo.</span></div><input type="checkbox" class="switch" data-set="music" ${s.music ? 'checked' : ''} aria-label="Musica"></div>
     <div class="row"><div><b>Animazioni</b><br><span class="muted">Coriandoli, rimbalzi e scosse.</span></div><input type="checkbox" class="switch" data-set="animations" ${s.animations ? 'checked' : ''} aria-label="Animazioni"></div>
-    <div class="row"><div><b>Dimensione del codice</b></div><div class="choices">${[13, 15, 17, 19].map((n) => `<button type="button" data-font="${n}" aria-pressed="${s.fontSize === n}">${n}px</button>`).join('')}</div></div>
+    <div class="row"><div><b>Dimensione del codice</b><br><span class="muted">Dispositivo riconosciuto: ${device.type === 'phone' ? 'telefono 📱' : device.type === 'tablet' ? 'tablet' : 'computer 💻'}</span></div><div class="choices">${(device.touch ? [16, 18, 20] : [13, 15, 17, 19]).map((n) => `<button type="button" data-font="${n}" aria-pressed="${s.fontSize === n}">${n}px</button>`).join('')}</div></div>
   </div>
   <div class="panel settings" style="margin-top:18px">
     <h2 style="margin-top:0">Salvataggi</h2>
