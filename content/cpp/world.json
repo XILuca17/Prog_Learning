@@ -6,6 +6,54 @@
   "editor": "cpp",
   "indent": "    ",
   "description": "C++ aggiunge al C classi, stringhe comode e una libreria standard ricchissima. Si usa per videogiochi, browser e programmi dove conta la velocità. Qui compili con il vero **Clang++** in WebAssembly (le eccezioni sono disattivate).",
-  "levels": ["01-cout.md", "02-string.md", "03-vector.md", "04-funzioni.md", "05-classi.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "cout, string, vector, funzioni e classi",
+      "levels": [
+        "01-cout.md",
+        "02-string.md",
+        "03-vector.md",
+        "04-funzioni.md",
+        "05-classi.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "La libreria standard",
+      "description": "riferimenti, map e set, lambda e algoritmi, iteratori, optional",
+      "levels": [
+        "s2/01-riferimenti.md",
+        "s2/02-map.md",
+        "s2/03-lambda.md",
+        "s2/04-iteratori.md",
+        "s2/05-pair.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Oggetti e memoria",
+      "description": "ereditarietà, operatori, RAII, smart pointer e template",
+      "levels": [
+        "s3/01-ereditarieta.md",
+        "s3/02-operatori.md",
+        "s3/03-raii.md",
+        "s3/04-smart.md",
+        "s3/05-template.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "C++ moderno",
+      "description": "move, variant, constexpr, ranges e gestione degli errori",
+      "levels": [
+        "s4/01-move.md",
+        "s4/02-variant.md",
+        "s4/03-constexpr.md",
+        "s4/04-ranges.md",
+        "s4/05-nonesc.md"
+      ],
+      "boss": "s4/boss.md"
+    }
+  ]
 }
