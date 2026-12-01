@@ -6,6 +6,54 @@
   "editor": "go",
   "indent": "\t",
   "description": "Go è un linguaggio semplice e veloce, nato per i server e gli strumenti di sviluppo. Qui il codice viene eseguito da **yaegi**, un interprete Go completo compilato in WebAssembly (a differenza del compilatore ufficiale, è un po' più permissivo con le variabili non usate).",
-  "levels": ["01-ciao.md", "02-variabili.md", "03-cicli.md", "04-slice-map.md", "05-struct.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "package, variabili, cicli, slice, map, struct",
+      "levels": [
+        "01-ciao.md",
+        "02-variabili.md",
+        "03-cicli.md",
+        "04-slice-map.md",
+        "05-struct.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Funzioni ed errori",
+      "description": "errori, closure, defer/panic/recover, stringhe, sort",
+      "levels": [
+        "s2/01-errori.md",
+        "s2/02-closure.md",
+        "s2/03-defer.md",
+        "s2/04-stringhe.md",
+        "s2/05-ordinare.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Tipi e interfacce",
+      "description": "ricevitori, interfacce, type switch, embedding, iota",
+      "levels": [
+        "s3/01-ricevitori.md",
+        "s3/02-interfacce.md",
+        "s3/03-type-switch.md",
+        "s3/04-embedding.md",
+        "s3/05-stringer.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Concorrenza e generici",
+      "description": "goroutine, canali, select, generici, pipeline",
+      "levels": [
+        "s4/01-goroutine.md",
+        "s4/02-canali.md",
+        "s4/03-select.md",
+        "s4/04-generici.md",
+        "s4/05-pipeline.md"
+      ],
+      "boss": "s4/boss.md"
+    }
+  ]
 }
