@@ -38,18 +38,41 @@ class Pizzeria {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `ordina`, `incasso()` e `perPianeta()`.
+
+# Test 1
 ```kotlin
-val p = Pizzeria()
-eq("vuota: nessuna pizza cara", p.pizzaPiuCara(), null)
-p.ordina(Ordine("Marte", "Margherita", 8))
-p.ordina(Ordine("Giove", "Quattro lune", 15))
-p.ordina(Ordine("Marte", "Diavola", 10))
-eq("incasso", p.incasso(), 33)
-eq("per pianeta", p.perPianeta(), mapOf("Marte" to 2, "Giove" to 1))
-eq("più cara", p.pizzaPiuCara(), "Quattro lune")
-eq("verso Marte", p.consegneVerso("Marte"), listOf("Diavola", "Margherita"))
-eq("verso Saturno", p.consegneVerso("Saturno"), listOf<String>())
+val p1 = Pizzeria()
+p1.ordina(Ordine("Marte", "Margherita", 8))
+p1.ordina(Ordine("Giove", "Quattro lune", 15))
+p1.ordina(Ordine("Marte", "Diavola", 10))
+eq("incasso", p1.incasso(), 33)
+eq("per pianeta", p1.perPianeta(), mapOf("Marte" to 2, "Giove" to 1))
+```
+
+# Fase 2
+Scrivi `pizzaPiuCara()`.
+
+# Test 2
+```kotlin
+val p2 = Pizzeria()
+eq("vuota: nessuna pizza cara", p2.pizzaPiuCara(), null)
+p2.ordina(Ordine("Marte", "Margherita", 8))
+p2.ordina(Ordine("Giove", "Quattro lune", 15))
+eq("più cara", p2.pizzaPiuCara(), "Quattro lune")
+```
+
+# Fase 3
+Scrivi `consegneVerso(pianeta)`.
+
+# Test 3
+```kotlin
+val p3 = Pizzeria()
+p3.ordina(Ordine("Marte", "Margherita", 8))
+p3.ordina(Ordine("Marte", "Diavola", 10))
+eq("verso Marte", p3.consegneVerso("Marte"), listOf("Diavola", "Margherita"))
+eq("verso Saturno", p3.consegneVerso("Saturno"), listOf<String>())
 ```
 
 # Suggerimenti

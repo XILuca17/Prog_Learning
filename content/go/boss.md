@@ -51,21 +51,46 @@ type Richiesta struct {
 // scrivi qui il tipo Coda e i suoi metodi
 ```
 
-# Test
+# Fase 1
+Scrivi il tipo `Coda` con `Aggiungi` e `PerPriorita`.
+
+# Test 1
 ```go
-c := &Coda{}
-_, err := c.Prossima()
+c1 := &Coda{}
+c1.Aggiungi(Richiesta{"/home", 1})
+c1.Aggiungi(Richiesta{"/login", 2})
+c1.Aggiungi(Richiesta{"/shop", 1})
+eq("per priorità", c1.PerPriorita(), map[int]int{1: 2, 2: 1})
+```
+
+# Fase 2
+Scrivi `Prossima()`: restituisce la prima richiesta, oppure un errore se la coda è vuota.
+
+# Test 2
+```go
+c2 := &Coda{}
+_, err := c2.Prossima()
 check("coda vuota: errore", err != nil, "con la coda vuota Prossima deve restituire un errore")
-c.Aggiungi(Richiesta{"/home", 1})
-c.Aggiungi(Richiesta{"/login", 2})
-c.Aggiungi(Richiesta{"/shop", 1})
-eq("per priorità", c.PerPriorita(), map[int]int{1: 2, 2: 1})
-r, err := c.Prossima()
-check("nessun errore", err == nil, "c'erano richieste: l'errore deve essere nil")
-eq("prima arrivata", r.Percorso, "/home")
-r, _ = c.Prossima()
-eq("seconda arrivata", r.Percorso, "/login")
-eq("ne resta una", c.PerPriorita(), map[int]int{1: 1})
+c2.Aggiungi(Richiesta{"/home", 1})
+r, err := c2.Prossima()
+check("nessun errore", err == nil, "c'era una richiesta: l'errore deve essere nil")
+eq("la richiesta giusta", r.Percorso, "/home")
+```
+
+# Fase 3
+Fai funzionare tutto insieme: l'ordine di arrivo va rispettato e `PerPriorita` deve tenere conto delle richieste già tolte.
+
+# Test 3
+```go
+c3 := &Coda{}
+c3.Aggiungi(Richiesta{"/a", 1})
+c3.Aggiungi(Richiesta{"/b", 2})
+c3.Aggiungi(Richiesta{"/c", 1})
+r1, _ := c3.Prossima()
+r2, _ := c3.Prossima()
+eq("prima arrivata", r1.Percorso, "/a")
+eq("seconda arrivata", r2.Percorso, "/b")
+eq("ne resta una", c3.PerPriorita(), map[int]int{1: 1})
 ```
 
 # Suggerimenti

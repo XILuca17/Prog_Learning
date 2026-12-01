@@ -11,6 +11,34 @@ async function getText(path) {
   return r.text();
 }
 
+/**
+ * Un mondo è diviso in sezioni, ognuna con i suoi livelli e il suo boss.
+ * Formato vecchio (levels + boss) = una sola sezione. Le chiavi dei livelli restano
+ * "mondo/numero" progressivo, così i progressi salvati restano validi.
+ */
+export function normalizeWorld(id, w) {
+  const sections = w.sections || [{ title: w.sectionTitle || 'Le basi', levels: w.levels || [], boss: w.boss }];
+  w.id = id;
+  w.levelFiles = [];
+  w.bossIndexes = new Set();
+  w.sectionOf = [];
+  w.sections = sections.map((s, si) => {
+    const start = w.levelFiles.length + 1;
+    for (const f of s.levels) {
+      w.levelFiles.push(f);
+      w.sectionOf.push(si);
+    }
+    if (s.boss) {
+      w.levelFiles.push(s.boss);
+      w.sectionOf.push(si);
+      w.bossIndexes.add(w.levelFiles.length);
+    }
+    return { ...s, index: si, start, end: w.levelFiles.length };
+  });
+  w.levelKeys = w.levelFiles.map((_, i) => `${id}/${i + 1}`);
+  return w;
+}
+
 export function loadWorlds() {
   if (!worldsPromise) {
     worldsPromise = (async () => {
@@ -24,10 +52,7 @@ export function loadWorlds() {
             console.warn(`Mondo ${id} non caricato:`, e.message);
             return null;
           }
-          w.id = id;
-          w.levelFiles = [...w.levels, ...(w.boss ? [w.boss] : [])];
-          w.levelKeys = w.levelFiles.map((_, i) => `${id}/${i + 1}`);
-          return w;
+          return normalizeWorld(id, w);
         }),
       );
       return worlds.filter(Boolean);
@@ -53,7 +78,9 @@ export async function loadLesson(worldId, n) {
     const lesson = parseLesson(await getText(`${worldId}/${file}`), { id: key, world: worldId });
     lesson.key = key;
     lesson.n = n;
-    lesson.isBoss = !!w.boss && n === w.levelFiles.length;
+    lesson.isBoss = w.bossIndexes.has(n);
+    lesson.section = w.sections[w.sectionOf[n - 1]];
+    lesson.isFinalBoss = lesson.isBoss && n === w.levelFiles.length;
     if (lesson.isBoss) lesson.type = lesson.type === 'code' ? 'boss' : lesson.type;
     return lesson;
   })();

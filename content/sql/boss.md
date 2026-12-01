@@ -51,18 +51,35 @@ INSERT INTO ordini VALUES (1, 1, 1, 2), (2, 1, 2, 3), (3, 2, 3, 1), (4, 3, 2, 1)
 
 ```
 
-# Test
+# Fase 1
+Scrivi i due `INSERT`: il cliente Zelda (id 4) e il suo ordine (id 7, 2 pozioni).
+
+# Test 1
 ```sql
 -- Zelda è tra i clienti
 SELECT COUNT(*) = 1 FROM clienti WHERE id = 4 AND nome = 'Zelda';
 -- l'ordine di Zelda esiste
 SELECT COUNT(*) = 1 FROM ordini WHERE id = 7 AND cliente_id = 4 AND prodotto_id = 1 AND quantita = 2;
+```
+
+# Fase 2
+Aggiungi l'`UPDATE` del prezzo del pane e il `DELETE` degli ordini vuoti.
+
+# Test 2
+```sql
 -- il pane costa 3
 SELECT prezzo = 3 FROM prodotti WHERE nome = 'Pane';
 -- niente ordini vuoti
 SELECT COUNT(*) = 0 FROM ordini WHERE quantita = 0;
 -- ordini rimasti: 6
 SELECT COUNT(*) = 6 FROM ordini;
+```
+
+# Fase 3
+Scrivi la `SELECT` finale con la classifica della spesa (almeno 10, dal più spendaccione).
+
+# Test 3
+```sql
 -- colonne cliente e spesa
 SELECT group_concat(name, ',') = 'cliente,spesa' FROM pragma_table_info('risultato');
 -- classifica: Link 19, Mira 12, Zelda 10

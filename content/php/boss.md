@@ -36,17 +36,42 @@ class Forum {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `pubblica()` (restituisce il numero del messaggio) e `messaggiDi()`.
+
+# Test 1
 ```php
-$f = new Forum();
-eq("primo messaggio", $f->pubblica("Ada", "Ciao a tutti!"), 1);
-eq("secondo messaggio", $f->pubblica("Bob", "Che noia questo drago"), 2);
-$f->pubblica("Ada", "Il drago dorme");
-eq("messaggi di Ada", $f->messaggiDi("Ada"), ["Ciao a tutti!", "Il drago dorme"]);
-eq("nessun messaggio", $f->messaggiDi("Zed"), []);
-eq("censura", $f->censura("drago"), 2);
-eq("testo censurato", $f->messaggiDi("Bob"), ["Che noia questo *****"]);
-eq("riassunto", $f->riassunto(), "3 messaggi da 2 autori");
+$f1 = new Forum();
+eq("primo messaggio", $f1->pubblica("Ada", "Ciao a tutti!"), 1);
+eq("secondo messaggio", $f1->pubblica("Bob", "Che noia"), 2);
+$f1->pubblica("Ada", "Il drago dorme");
+eq("messaggi di Ada", $f1->messaggiDi("Ada"), ["Ciao a tutti!", "Il drago dorme"]);
+eq("nessun messaggio", $f1->messaggiDi("Zed"), []);
+```
+
+# Fase 2
+Scrivi `censura($parola)`: asterischi al posto della parola, restituisce quanti messaggi sono cambiati.
+
+# Test 2
+```php
+$f2 = new Forum();
+$f2->pubblica("Ada", "Ciao a tutti!");
+$f2->pubblica("Bob", "Che noia questo drago");
+$f2->pubblica("Ada", "Il DRAGO dorme");
+eq("censura", $f2->censura("drago"), 2);
+eq("testo censurato", $f2->messaggiDi("Bob"), ["Che noia questo *****"]);
+```
+
+# Fase 3
+Scrivi `riassunto()`: `"N messaggi da M autori"`.
+
+# Test 3
+```php
+$f3 = new Forum();
+$f3->pubblica("Ada", "uno");
+$f3->pubblica("Bob", "due");
+$f3->pubblica("Ada", "tre");
+eq("riassunto", $f3->riassunto(), "3 messaggi da 2 autori");
 ```
 
 # Suggerimenti

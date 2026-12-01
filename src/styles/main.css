@@ -402,3 +402,81 @@ kbd { font-family: var(--font-mono); font-size: 12px; background: var(--panel2);
 [data-device='desktop'] .keys { display: none !important; }
 [data-device='desktop'] .editor-wrap { min-height: 320px; }
 [data-device='desktop'] .editor-wrap .cm-editor { min-height: 320px; }
+
+/* ============ Palco animato (personaggio, compagno, boss) ============ */
+.stage { position: relative; height: 128px; margin: 0 0 14px; border: 3px solid #0a0918; box-shadow: var(--shadow); overflow: hidden;
+  background: linear-gradient(#1c1a3d, #2a2850); }
+.stage.boss-stage { height: 170px; }
+.stage-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: repeating-linear-gradient(90deg, #3a3780 0 16px, #322f70 16px 32px); border-top: 3px solid #0a0918; }
+.actor { position: absolute; bottom: 20px; }
+.actor.hero { left: 6%; display: flex; align-items: flex-end; gap: 2px; animation: bob 1.4s steps(2) infinite; }
+.actor.hero .hero-cv { width: 88px; height: 72px; }
+.actor.hero .pet-cv { width: 30px; height: 30px; margin-left: -18px; }
+.actor.hero.enter { animation: walk-in 0.9s steps(9) both; }
+.actor.hero.jump { animation: hop 0.34s steps(4) 2; }
+.actor.hero.ouch { animation: shake 0.15s steps(2) 3; filter: drop-shadow(0 0 0 #ff6b7f) sepia(1) saturate(6) hue-rotate(-40deg); }
+.actor.hero.dash { transform: translateX(40px); transition: transform 0.2s steps(3); }
+.actor.boss { right: 6%; text-align: center; }
+.actor.boss .boss-cv { width: 100px; height: 90px; display: block; margin: 0 auto; animation: bob 1s steps(2) infinite; }
+.actor.boss .boss-hp { display: flex; justify-content: center; gap: 2px; margin-bottom: 2px; }
+.actor.boss .boss-name { font-family: var(--font-pixel); font-size: 8px; color: var(--fg); background: #0a0918cc; padding: 2px 4px; margin-top: 2px; }
+.actor.boss.roar .boss-cv { animation: roar 0.25s steps(2) 4; }
+.actor.boss.lunge .boss-cv { transform: translateX(-40px); transition: transform 0.15s steps(2); }
+.actor.boss.hit .boss-cv { animation: shake 0.12s steps(2) 3; }
+.actor.boss.defeated .boss-cv { animation: none; transform: translateY(30px) rotate(90deg) scale(0.6); opacity: 0.25; transition: all 0.8s steps(6); }
+.dmg { position: absolute; top: 10px; left: 50%; font-family: var(--font-pixel); font-size: 14px; color: var(--bad); text-shadow: 2px 2px 0 #000; animation: float-up 1s steps(6) forwards; }
+.projectile { position: absolute; left: 22%; bottom: 60px; font-family: var(--font-pixel); font-size: 16px; color: var(--accent); text-shadow: 2px 2px 0 #000; animation: fly 0.42s steps(6) forwards; }
+.power { position: absolute; left: 8px; top: 6px; font-family: var(--font-pixel); font-size: 8px; background: #0a0918cc; padding: 4px 6px; display: flex; gap: 4px; align-items: center; }
+.stage-banner { position: absolute; left: 50%; top: 14px; transform: translateX(-50%) scale(0.6); opacity: 0; font-family: var(--font-pixel); font-size: 11px; background: #0a0918ee; border: 3px solid var(--accent); padding: 8px 12px; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; transition: all 0.2s steps(3); color: var(--accent); }
+.stage-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.fx { position: absolute; inset: 0; pointer-events: none; }
+.particle { position: absolute; font-size: 14px; font-family: var(--font-mono); animation: burst 1.1s steps(8) forwards; text-shadow: 1px 1px 0 #000; }
+@keyframes walk-in { from { transform: translateX(-160px); } to { transform: translateX(0); } }
+@keyframes hop { 50% { transform: translateY(-28px); } }
+@keyframes roar { 50% { transform: scale(1.12); } }
+@keyframes float-up { to { transform: translate(-50%, -40px); opacity: 0; } }
+@keyframes fly { from { transform: translateX(0); } to { transform: translateX(calc(min(60vw, 700px) - 120px)); opacity: 0.2; } }
+@keyframes burst { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+/* Sfondi del palco e del profilo (acquistabili) */
+.bg-foresta { background: linear-gradient(#24482f 0 60%, #1d3a26 60%); }
+.bg-foresta::before, .bg-castello::before, .bg-spazio::before, .bg-mare::before, .bg-lava::before, .bg-tramonto::before, .bg-matrice::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.bg-foresta::before { background: repeating-linear-gradient(90deg, transparent 0 40px, #2f6e3a 40px 56px, transparent 56px 90px); opacity: 0.6; }
+.bg-castello { background: linear-gradient(#3b3f63, #2a2d48); }
+.bg-castello::before { background: repeating-linear-gradient(0deg, transparent 0 14px, #ffffff10 14px 16px), repeating-linear-gradient(90deg, transparent 0 30px, #ffffff10 30px 32px); }
+.bg-spazio { background: #0b0a1c; }
+.bg-spazio::before { background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#ffd35c 1px, transparent 1.5px); background-size: 37px 29px, 53px 41px; background-position: 0 0, 17px 11px; }
+.bg-mare { background: linear-gradient(#5cc8ff 0 45%, #3166d6 45%); }
+.bg-mare::before { background: repeating-linear-gradient(90deg, #ffffff30 0 8px, transparent 8px 24px); top: 45%; height: 4px; }
+.bg-lava { background: linear-gradient(#3a1420, #9c2a3f 70%, #f28c38); }
+.bg-lava::before { background: radial-gradient(#ffd35c 2px, transparent 3px); background-size: 31px 23px; opacity: 0.5; }
+.bg-tramonto { background: linear-gradient(#6a3ab2, #e0475b 55%, #f28c38); }
+.bg-matrice { background: #071a0e; }
+.bg-matrice::before { background: repeating-linear-gradient(90deg, transparent 0 10px, #2f9e5555 10px 12px); }
+.avatar-stage .bg-preview { width: 160px; height: 180px; position: relative; overflow: hidden; border: 3px solid #0a0918; box-shadow: var(--shadow); display: flex; align-items: flex-end; justify-content: center; }
+.avatar-stage .bg-preview canvas.avatar-big { width: 140px; height: 115px; background: none; border: 0; box-shadow: none; position: relative; }
+.avatar-stage .bg-preview canvas.pet { position: absolute; right: 8px; bottom: 6px; width: 40px; height: 40px; }
+.boss-phases { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.boss-phases li { border: 2px solid var(--line); padding: 8px 10px; background: var(--bg2); }
+.boss-phases li.done { border-color: var(--good-dark); opacity: 0.75; }
+.boss-phases li.current { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.boss-phases li.locked { color: var(--muted); }
+.boss-phases b { font-family: var(--font-pixel); font-size: 9px; display: block; margin-bottom: 4px; }
+.section-head { font-family: var(--font-pixel); font-size: 11px; text-align: center; padding: 10px 6px; background: #0a0918cc; border-top: 3px solid #0a0918; border-bottom: 3px solid #0a0918; position: relative; z-index: 2; }
+.section-head small { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+@media (max-width: 600px) { .stage { height: 112px; } .stage.boss-stage { height: 150px; } .actor.hero .hero-cv { width: 70px; height: 57px; } .actor.boss .boss-cv { width: 80px; height: 72px; } }
+.no-anim .actor.hero.dash { transform: none; }
+.shop .pv { width: 100%; height: 100px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid var(--line); }
+.shop .pv canvas { position: relative; width: 70px; height: 79px; background: none; border: 0; }
+.shop .pv canvas.pet { width: 60px; height: 60px; }
+.effect-pv, .title-pv { position: relative; font-family: var(--font-pixel); font-size: 10px; text-align: center; padding: 6px; }
+.locked-item { opacity: 0.7; }
+.shop-tabs button[aria-pressed='true'] { background: var(--accent); color: #15142a; }
+.map-wrap { max-width: 560px; margin: 16px auto; }
+.map-wrap .map { margin: 0 auto 0; }
+.map-wrap .section-head:first-child { margin-top: 0; }
+.map.desert { background: repeating-linear-gradient(45deg, #6b5a2e 0 10px, #5f4f28 10px 20px); }
+.map.snow { background: repeating-linear-gradient(45deg, #9fb3c8 0 10px, #8ea3ba 10px 20px); }
+.map.lava { background: repeating-linear-gradient(45deg, #4a1d1d 0 10px, #3d1616 10px 20px); }
+.map.night { background: repeating-linear-gradient(45deg, #23224a 0 10px, #1d1c40 10px 20px); }
+.map.forest2 { background: repeating-linear-gradient(45deg, #2d4a1e 0 10px, #263f19 10px 20px); }
+.shop .pv-slot { width: 100%; }

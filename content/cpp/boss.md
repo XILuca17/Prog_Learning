@@ -48,19 +48,44 @@ private:
 };
 ```
 
-# Test
+# Fase 1
+Scrivi `entra` e `classifica()` (forza decrescente, a parità ordine alfabetico).
+
+# Test 1
 ```cpp
-Arena a;
-a.entra({"Slime", "gelatina", 2, 10});
-a.entra({"Golem", "pietra", 9, 50});
-a.entra({"Gargoyle", "pietra", 9, 30});
-a.entra({"Pipistrello", "volante", 4, 8});
-eq("classifica", a.classifica(), std::vector<std::string>{"Gargoyle", "Golem", "Pipistrello", "Slime"});
-eq("sopravvivono a 9", a.sopravvissuti(9), 3);
-eq("sopravvivono a 100", a.sopravvissuti(100), 0);
-eq("per tipo", a.perTipo().size(), (size_t)3);
-eq("pietra", a.perTipo().at("pietra"), 2);
-eq("volante", a.perTipo().at("volante"), 1);
+Arena a1;
+a1.entra({"Slime", "gelatina", 2, 10});
+a1.entra({"Golem", "pietra", 9, 50});
+a1.entra({"Gargoyle", "pietra", 9, 30});
+a1.entra({"Pipistrello", "volante", 4, 8});
+eq("classifica", a1.classifica(), std::vector<std::string>{"Gargoyle", "Golem", "Pipistrello", "Slime"});
+```
+
+# Fase 2
+Scrivi `sopravvissuti(danno)`.
+
+# Test 2
+```cpp
+Arena a2;
+a2.entra({"Slime", "gelatina", 2, 10});
+a2.entra({"Golem", "pietra", 9, 50});
+a2.entra({"Pipistrello", "volante", 4, 8});
+eq("sopravvivono a 9", a2.sopravvissuti(9), 2);
+eq("sopravvivono a 100", a2.sopravvissuti(100), 0);
+```
+
+# Fase 3
+Scrivi `perTipo()`.
+
+# Test 3
+```cpp
+Arena a3;
+a3.entra({"Golem", "pietra", 9, 50});
+a3.entra({"Gargoyle", "pietra", 9, 30});
+a3.entra({"Pipistrello", "volante", 4, 8});
+eq("per tipo", a3.perTipo().size(), (size_t)2);
+eq("pietra", a3.perTipo().at("pietra"), 2);
+eq("volante", a3.perTipo().at("volante"), 1);
 ```
 
 # Suggerimenti

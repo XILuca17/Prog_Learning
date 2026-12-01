@@ -1,35 +1,74 @@
-// Negozio: accessori per il personaggio, pagati con le monete guadagnate.
+// Negozio: cosmetici per il personaggio divisi in categorie, pagati con le monete.
+// Alcuni oggetti si sbloccano sconfiggendo boss o salendo di livello.
 import { getSave, update } from '../game/store.js';
-import { SHOP, buyItem, checkBadges } from '../game/rules.js';
-import { avatarCanvas } from '../art/avatar.js';
+import { SHOP, SHOP_CATEGORIES, buyItem, checkBadges, lockedReason } from '../game/rules.js';
+import { avatarCanvas, petCanvas, EFFECTS } from '../art/avatar.js';
 import { sprite } from '../art/sprites.js';
 import { esc } from './markdown.js';
 import { sfx } from '../audio/sfx.js';
-import { toast } from './shell.js';
+import { toast, confetti } from './shell.js';
 import { loadWorlds } from '../engine/content.js';
+
+let currentCat = 'hat';
+
+function preview(item, avatar) {
+  const box = document.createElement('div');
+  box.className = `pv bg-${item.slot === 'bg' ? item.id : avatar.bg || 'nessuno'}`;
+  if (item.slot === 'pet') {
+    const p = petCanvas(item.id, 6);
+    if (p) box.appendChild(p);
+  } else if (item.slot === 'effect') {
+    box.innerHTML = `<span class="effect-pv">${esc(EFFECTS[item.id] || '')}</span>`;
+  } else if (item.slot === 'title') {
+    box.innerHTML = `<span class="title-pv">«${esc(item.name)}»</span>`;
+  } else {
+    box.appendChild(avatarCanvas({ ...avatar, [item.slot]: item.id }, 5, 'avatar', { pose: 'up' }));
+  }
+  return box;
+}
 
 export function renderShop(main) {
   const s = getSave();
+  const a = s.profile.avatar;
+  const items = SHOP.filter((i) => i.slot === currentCat);
   main.innerHTML = `<h1>${sprite('bag', { size: 22 })} Negozio</h1>
-    <p>Hai ${sprite('coin', { size: 16 })} <b>${s.coins}</b> monete. Le monete si guadagnano completando livelli, boss, ripassi e mantenendo la serie.</p>
-    <div class="shop">${SHOP.map((it) => {
-      const owned = s.profile.owned.includes(it.id);
-      return `<div class="panel item" data-id="${it.id}"><div class="pv"></div><b>${esc(it.name)}</b>
-        ${owned ? `<button class="btn small green" data-wear="${it.id}">Indossa</button>` : `<button class="btn small" data-buy="${it.id}" ${s.coins < it.price ? 'disabled' : ''}>${sprite('coin', { size: 12 })} ${it.price}</button>`}
-      </div>`;
-    }).join('')}</div>`;
+    <p>Hai ${sprite('coin', { size: 16 })} <b>${s.coins}</b> monete. Le guadagni completando livelli, togliendo vite ai boss, facendo ripassi e mantenendo la serie. Alcuni oggetti si sbloccano solo sconfiggendo i boss!</p>
+    <div class="choices shop-tabs" role="tablist">${Object.entries(SHOP_CATEGORIES)
+      .map(([k, v]) => `<button type="button" role="tab" data-cat="${k}" aria-pressed="${k === currentCat}">${esc(v)}</button>`)
+      .join('')}</div>
+    <div class="shop" style="margin-top:14px">${items
+      .map((it) => {
+        const owned = s.profile.owned.includes(it.id) || (it.price === 0 && !lockedReason(s, it));
+        const locked = lockedReason(s, it);
+        const worn = a[it.slot] === it.id;
+        let action;
+        if (worn) action = `<span class="chip good">In uso</span>`;
+        else if (owned) action = `<button class="btn small green" data-wear="${it.id}">Usa</button>`;
+        else if (locked) action = `<span class="chip">🔒 ${esc(locked)}</span>`;
+        else action = `<button class="btn small" data-buy="${it.id}" ${s.coins < it.price ? 'disabled' : ''}>${sprite('coin', { size: 12 })} ${it.price}</button>`;
+        return `<div class="panel item${locked && !owned ? ' locked-item' : ''}" data-id="${it.id}"><div class="pv-slot"></div><b>${esc(it.name)}</b>${action}</div>`;
+      })
+      .join('')}</div>`;
   main.querySelectorAll('.item').forEach((el) => {
     const it = SHOP.find((x) => x.id === el.dataset.id);
-    const a = { ...s.profile.avatar, [it.slot]: it.id };
-    el.querySelector('.pv').appendChild(avatarCanvas(a, 5));
+    el.querySelector('.pv-slot').appendChild(preview(it, a));
   });
+  main.querySelectorAll('[data-cat]').forEach((b) =>
+    b.addEventListener('click', () => {
+      currentCat = b.dataset.cat;
+      sfx('click');
+      renderShop(main);
+    }),
+  );
   main.querySelectorAll('[data-buy]').forEach((b) =>
     b.addEventListener('click', async () => {
       let res;
       update((st) => (res = buyItem(st, b.dataset.buy)));
       if (res.ok) {
         sfx('coin');
-        toast(`Hai comprato: <b>${esc(res.item.name)}</b>!`, { icon: 'bag' });
+        update((st) => (st.profile.avatar[res.item.slot] = res.item.id));
+        toast(`Hai comprato: <b>${esc(res.item.name)}</b>! Lo stai già indossando.`, { icon: 'bag' });
+        if (res.item.slot === 'effect') confetti(res.item.id);
         const worlds = await loadWorlds();
         update((st) => checkBadges(st, worlds).forEach((bd) => toast(`Nuovo badge: <b>${esc(bd.name)}</b>`, { icon: bd.icon })));
       } else toast(esc(res.reason), { icon: 'coin' });
@@ -41,7 +80,8 @@ export function renderShop(main) {
       const it = SHOP.find((x) => x.id === b.dataset.wear);
       update((st) => (st.profile.avatar[it.slot] = it.id));
       sfx('click');
-      toast(`Indossi: <b>${esc(it.name)}</b>`, { icon: 'star' });
+      if (it.slot === 'effect') confetti(it.id);
+      renderShop(main);
     }),
   );
 }

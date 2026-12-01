@@ -7,6 +7,7 @@ import { sprite } from '../art/sprites.js';
 import { avatarCanvas } from '../art/avatar.js';
 import { esc, renderMarkdown } from './markdown.js';
 import { whereLabel } from './home.js';
+import { sectionPower } from '../game/rules.js';
 
 const XS = [50, 72, 78, 56, 30, 22, 44, 70, 76, 52, 28, 24];
 
@@ -28,21 +29,38 @@ export async function renderMap(main, worldId) {
   const current = w.levelKeys.findIndex((k) => !s.levels[k]?.done);
   const rows = w.levelKeys.map((key, i) => {
     const lvl = i + 1;
-    const isBoss = !!w.boss && lvl === n;
+    const isBoss = w.bossIndexes.has(lvl);
     const done = !!s.levels[key]?.done;
     const unlocked = isUnlocked(s, w, lvl);
-    const x = isBoss ? 50 : XS[i % XS.length];
+    const x = isBoss ? 50 : XS[(i - w.sections[w.sectionOf[i]].start + 1) % XS.length];
+    const bp = s.bossProgress?.[key];
     const stars = done ? Array.from({ length: 3 }, (_, j) => sprite(j < s.levels[key].stars ? 'star' : 'starEmpty', { size: 12 })).join('') : '';
     const cls = ['node', done ? 'done' : '', !unlocked ? 'locked' : '', isBoss ? 'boss' : '', i === current ? 'current' : ''].join(' ');
     const title = titles[i] || (isBoss ? 'Boss' : `Livello ${lvl}`);
-    const inner = isBoss ? sprite('castle', { size: 60 }) : !unlocked ? sprite('lock', { size: 22 }) : `<span>${lvl}</span>`;
-    const label = `${isBoss ? 'Boss finale' : `Livello ${lvl}`}: ${title}${done ? ', completato' : unlocked ? '' : ', bloccato'}`;
+    const inner = isBoss ? sprite('castle', { size: 60 }) + (bp && !done ? `<span class="tag" style="top:-22px">vite tolte ${bp}/3</span>` : '') : !unlocked ? sprite('lock', { size: 22 }) : `<span>${lvl}</span>`;
+    const label = `${isBoss ? 'Boss' : `Livello ${lvl}`}: ${title}${done ? ', completato' : unlocked ? '' : ', bloccato'}`;
     const tag = `<span class="tag">${esc(title)}</span>`;
     const body = `${inner}${stars ? `<span class="stars">${stars}</span>` : ''}${tag}`;
-    return { x, html: unlocked ? `<a class="${cls}" href="#/livello/${w.id}/${lvl}" style="left:${x}%" aria-label="${esc(label)}">${body}</a>` : `<span class="${cls}" style="left:${x}%" aria-label="${esc(label)}" role="img">${body}</span>` };
+    return { x, section: w.sectionOf[i], html: unlocked ? `<a class="${cls}" href="#/livello/${w.id}/${lvl}" style="left:${x}%" aria-label="${esc(label)}">${body}</a>` : `<span class="${cls}" style="left:${x}%" aria-label="${esc(label)}" role="img">${body}</span>` };
   });
   const rowH = 104;
-  const pts = rows.map((r, i) => `${r.x},${30 + i * rowH + 36}`).join(' ');
+  const terrains = ['', 'water', 'desert', 'snow', 'lava', 'night', 'forest2'];
+  const sectionMaps = w.sections
+    .map((sec) => {
+      const srows = rows.filter((r) => r.section === sec.index);
+      const pts = srows.map((r, i) => `${r.x},${30 + i * rowH + 36}`).join(' ');
+      const done = w.levelKeys.slice(sec.start - 1, sec.end).filter((k) => s.levels[k]?.done).length;
+      const power = sectionPower(s, w, sec);
+      const h = 30 + srows.length * rowH + 40;
+      return `<div class="section-head">Sezione ${sec.index + 1}: ${esc(sec.title || '')}<small>${done}/${sec.end - sec.start + 1} completati · ${sprite('sword', { size: 10 })} potenza ${power}${sec.description ? ` · ${esc(sec.description)}` : ''}</small></div>
+      <div class="map ${terrains[sec.index % terrains.length]}" style="height:${h}px">
+        <svg class="path" viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="${pts}" fill="none" stroke="#e8d7a0" stroke-width="3" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" style="stroke-width:10px"/>
+        </svg>
+        ${srows.map((r) => `<div class="node-row">${r.html}</div>`).join('')}
+      </div>`;
+    })
+    .join('');
   main.innerHTML = `
     <div class="map-head">
       <div>
@@ -53,12 +71,7 @@ export async function renderMap(main, worldId) {
     <h1>Mondo ${esc(w.name)}</h1>
     <div class="lesson intro"></div>
     <div class="runner-warning"></div>
-    <div class="map${w.terrain === 'water' ? ' water' : ''}" style="height:${30 + rows.length * rowH + 40}px">
-      <svg class="path" viewBox="0 0 100 ${30 + rows.length * rowH + 40}" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points="${pts}" fill="none" stroke="#e8d7a0" stroke-width="3" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" style="stroke-width:10px"/>
-      </svg>
-      ${rows.map((r) => `<div class="node-row">${r.html}</div>`).join('')}
-    </div>`;
+    <div class="map-wrap">${sectionMaps}</div>`;
   main.querySelector('.intro').innerHTML = await renderMarkdown(w.description || '');
   if (current !== -1) {
     const node = main.querySelectorAll('.node-row')[current]?.querySelector('.node');

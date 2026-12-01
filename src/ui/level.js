@@ -16,6 +16,9 @@ import { sfx } from '../audio/sfx.js';
 import { modal, toast, confirmBox, confetti } from './shell.js';
 import { isUnlocked } from './map.js';
 import { isTouch, isPhone } from './device.js';
+import { createStage } from './stage.js';
+import { sectionPower } from '../game/rules.js';
+import { BOSS_DESIGNS } from '../art/bosses.js';
 
 const KEYS_BAR = ['(', ')', '{', '}', '[', ']', ':', ';', '"', "'", '=', '<', '>', '+', '-', '*', '/', '_', '.', ',', '#', '$', '&', '|', '!', '⇥'];
 
@@ -61,7 +64,14 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     return;
   }
 
-  const state = { attempts: 0, hintsUsed: 0, solutionSeen: false, running: false, widget: null, lastVerdict: null };
+  const phases = lesson.phases || [];
+  const isPhased = phases.length > 0;
+  const state = {
+    attempts: 0, fails: 0, hintsUsed: 0, hintsTotal: 0, solutionSeen: false, running: false, widget: null, lastVerdict: null,
+    // fase del boss da cui ripartire (le vite tolte restano salvate)
+    phase: isPhased && !alreadyDone ? Math.min(save.bossProgress?.[key] || 0, phases.length - 1) : 0,
+  };
+  const currentHints = () => (isPhased && phases[state.phase].hints.length ? phases[state.phase].hints : lesson.hints);
   const typeLabel = TYPE_LABELS[lesson.type] || lesson.type;
   const isPredict = lesson.type === 'predict';
   const isHtml = rt.where === 'iframe';
@@ -75,6 +85,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
       ${review ? '<span class="chip good">Ripasso</span>' : ''}
       ${alreadyDone ? `<span class="chip good">${sprite('check', { size: 12 })} completato</span>` : ''}
     </div>
+    <div class="stage-slot"></div>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-tab="lesson">Lezione</button>
       <button role="tab" aria-selected="false" data-tab="code">${isPredict ? 'Prevedi' : 'Codice'}</button>
@@ -128,7 +139,28 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     }`);
   if (lesson.setup) parts.push(`<div class="section-title">${sprite('stack', { size: 12 })} Tabelle disponibili</div><pre class="code-block"><code>${await highlightToHTML(lesson.setup, 'sql')}</code></pre>`);
   parts.push(`<div class="section-title">${sprite('flag', { size: 12 })} Esercizio</div>${await renderMarkdown(lesson.task, editorLang)}`);
+  if (isPhased) parts.push(`<div class="section-title">${sprite('skull', { size: 12 })} Le 3 vite del boss</div><ol class="boss-phases"></ol>`);
   lessonEl.innerHTML = parts.join('');
+  const renderPhases = async () => {
+    if (!isPhased) return;
+    const items = [];
+    for (const [i, ph] of phases.entries()) {
+      const cls = i < state.phase ? 'done' : i === state.phase ? 'current' : 'locked';
+      const body = i <= state.phase ? await renderMarkdown(ph.task, editorLang) : '<p>??? Togli prima la vita precedente.</p>';
+      items.push(`<li class="${cls}"><b>${i < state.phase ? '✔' : i === state.phase ? '⚔' : '🔒'} Vita ${i + 1}</b>${body}</li>`);
+    }
+    lessonEl.querySelector('.boss-phases').innerHTML = items.join('');
+    const cur = phases[state.phase];
+    main.querySelector('.task-mobile').innerHTML = `<div class="hint" style="border-style:solid"><b>Obiettivo ${state.phase + 1}/${phases.length}</b>${await renderMarkdown(cur.task, editorLang)}</div>`;
+  };
+  await renderPhases();
+
+  // ----- Palco animato -----
+  const bossLives = isPhased ? phases.length : 0;
+  const power = lesson.isBoss ? sectionPower(save, world, lesson.section) : 0;
+  const stage = createStage(main.querySelector('.stage-slot'), { world, lesson, bossLives, bossLivesLeft: bossLives - state.phase, power });
+  const bossName = isPhased ? BOSS_DESIGNS[((lesson.section?.index ?? 0) + (lesson.isFinalBoss ? 2 : 0)) % BOSS_DESIGNS.length].name : '';
+  stage.intro(isPhased ? `${bossName}: «Toglimi 3 vite, se ci riesci!»` : `Livello ${n}: si parte!`);
   const goCode = document.createElement('button');
   goCode.className = 'btn green go-code';
   goCode.textContent = isPredict ? 'Vai a prevedere →' : 'Vai al codice →';
@@ -242,7 +274,8 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     sfx('run');
     try {
       const code = state.widget.getCode();
-      const res = await execute(rtId, { code, tests: lesson.tests, setup: lesson.setup, mode, timeout: lesson.timeout || undefined }, { onStatus: (t) => setStatus(t) });
+      const tests = isPhased ? phases[state.phase].tests : lesson.tests;
+      const res = await execute(rtId, { code, tests, setup: lesson.setup, mode, timeout: lesson.timeout || undefined }, { onStatus: (t) => setStatus(t) });
       setStatus('');
       if (isHtml && res.preview && preview) renderInto(preview, res.preview);
       return res;
@@ -287,9 +320,12 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     state.attempts += 1;
     state.lastVerdict = verdict;
     update((s) => (s.stats.checks += 1));
+    if (verdict.passed && isPhased && state.phase < phases.length - 1) return phaseCleared(verdict);
     if (verdict.passed) return win(verdict);
     // sconfitta
     sfx('fail');
+    state.fails += 1;
+    stage.hurt();
     showResult(verdict, { mode: 'test' });
     main.querySelector('.work').classList.add('shake');
     setTimeout(() => main.querySelector('.work')?.classList.remove('shake'), 500);
@@ -306,18 +342,34 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
       }
       scheduleMistake(s, key);
     });
-    if (state.attempts === 2 && state.hintsUsed === 0 && lesson.hints.length) toast('Bloccato? Prova un <b>suggerimento</b>!', { icon: 'bulb' });
+    if (state.attempts === 2 && state.hintsUsed === 0 && currentHints().length) toast('Bloccato? Prova un <b>suggerimento</b>!', { icon: 'bulb' });
   };
 
-  const win = (verdict) => {
+  const phaseCleared = async (verdict) => {
     showResult(verdict, { mode: 'test' });
+    const left = await stage.hit(`-1 ♥  (potenza ${power})`);
+    state.phase += 1;
+    if (!alreadyDone && !review) update((s) => ((s.bossProgress = s.bossProgress || {})[key] = state.phase));
+    state.hintsTotal += state.hintsUsed;
+    state.hintsUsed = 0;
+    await renderPhases();
+    await renderHints();
+    toast(`Colpito! Al boss restano <b>${left}</b> vite. Nuovo obiettivo sbloccato.`, { icon: 'sword' });
+    main.querySelector('.task-mobile')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const win = async (verdict) => {
+    showResult(verdict, { mode: 'test' });
+    if (isPhased) await stage.hit('K.O.!');
+    await stage.celebrate();
     let rewards;
     let badges = [];
     let reviewOutcome = null;
     let levelUp = false;
     update((s) => {
       const before = playerLevel(s.xp);
-      rewards = completeLevel(s, { key, type: lesson.type, baseXp: lesson.xp, attempts: state.attempts, hintsUsed: state.hintsUsed, solutionSeen: state.solutionSeen, isReview: review });
+      if (s.bossProgress) delete s.bossProgress[key];
+      rewards = completeLevel(s, { key, type: lesson.type, baseXp: lesson.xp, attempts: state.fails + 1, hintsUsed: state.hintsTotal + state.hintsUsed, solutionSeen: state.solutionSeen, isReview: review });
       if (review || s.review[key]) {
         if (review) {
           reviewOutcome = reviewSuccess(s, key);
@@ -336,7 +388,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
 
   const showWinModal = (rewards, badges, levelUp, reviewOutcome) => {
     sfx(lesson.isBoss ? 'levelup' : 'success');
-    confetti();
+    confetti(getSave().profile.avatar.effect);
     const stars = Array.from({ length: 3 }, (_, i) => `<img class="px" src="" data-star="${i < rewards.stars ? 'star' : 'starEmpty'}" style="animation-delay:${i * 0.15}s" alt="">`).join('');
     const nextN = n + 1;
     const hasNext = !!world.levelKeys[nextN - 1];
@@ -345,6 +397,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
        <div class="big-stars" aria-label="${rewards.stars} stelle su 3">${stars}</div>
        <div class="rewards">
          <span>+${rewards.xp} XP</span>
+         <span>${sprite('star', { size: 18 })} +${rewards.points} punti</span>
          <span>${sprite('coin', { size: 18 })} +${rewards.coins}</span>
          ${review ? `<span>${sprite('heart', { size: 18 })} +1</span>` : ''}
          ${rewards.streak.extended ? `<span>${sprite('flame', { size: 18 })} ${rewards.streak.current}</span>` : ''}
@@ -369,20 +422,21 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   // ----- Suggerimenti -----
   const hintsEl = $('.hints');
   const renderHints = async () => {
-    const shown = lesson.hints.slice(0, state.hintsUsed);
+    const hintList = currentHints();
+    const shown = hintList.slice(0, state.hintsUsed);
     const html = [];
-    for (let i = 0; i < shown.length; i++) html.push(`<div class="hint"><b>Suggerimento ${i + 1}/${lesson.hints.length}</b>${await renderMarkdown(shown[i], editorLang)}</div>`);
+    for (let i = 0; i < shown.length; i++) html.push(`<div class="hint"><b>Suggerimento ${i + 1}/${hintList.length}</b>${await renderMarkdown(shown[i], editorLang)}</div>`);
     if (state.solutionSeen && lesson.solution)
       html.push(`<div class="hint"><b>Soluzione</b><pre class="code-block"><code>${await highlightToHTML(lesson.solution, editorLang)}</code></pre><p class="muted">Ora prova a scriverla (o ricopiarla) tu e premi Verifica: capire il perché vale più delle stelle!</p></div>`);
     hintsEl.innerHTML = html.join('');
     const hb = main.querySelector('[data-act="hint"]');
-    if (state.hintsUsed >= lesson.hints.length) {
+    if (state.hintsUsed >= hintList.length) {
       hb.innerHTML = state.solutionSeen ? `${sprite('bulb', { size: 12 })} Soluzione mostrata` : `${sprite('eye', { size: 12 })} Mostra soluzione`;
       hb.disabled = state.solutionSeen;
-    } else hb.innerHTML = `${sprite('bulb', { size: 12 })} Suggerimento (${state.hintsUsed}/${lesson.hints.length})`;
+    } else hb.innerHTML = `${sprite('bulb', { size: 12 })} Suggerimento (${state.hintsUsed}/${hintList.length})`;
   };
   const onHint = async () => {
-    if (state.hintsUsed < lesson.hints.length) {
+    if (state.hintsUsed < currentHints().length) {
       state.hintsUsed++;
       sfx('hint');
     } else if (!state.solutionSeen) {
@@ -421,6 +475,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   active = () => {
     document.removeEventListener('keydown', onKey);
     state.widget?.destroy?.();
+    stage.destroy();
     clearTimeout(previewTimer);
   };
 }

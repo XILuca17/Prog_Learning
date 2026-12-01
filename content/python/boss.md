@@ -40,15 +40,34 @@ def scontrino(carrello, magazzino):
     pass
 ```
 
-# Test
+# Fase 1
+Scrivi `totale(carrello, magazzino)`: la somma dei prezzi degli oggetti nel carrello.
+
+# Test 1
 ```python
 m = {"spada": (30, 2), "pozione": (5, 10), "mappa": (12, 1)}
 eq("totale vuoto", totale([], m), 0)
 eq("totale spada+pozione", totale(["spada", "pozione"], m), 35)
 eq("totale con ripetizioni", totale(["pozione", "pozione", "mappa"], m), 22)
+```
+
+# Fase 2
+Scrivi `disponibile(carrello, magazzino)`: `True` solo se ogni oggetto esiste e ce ne sono abbastanza pezzi.
+
+# Test 2
+```python
+m = {"spada": (30, 2), "pozione": (5, 10), "mappa": (12, 1)}
 eq("disponibile ok", disponibile(["spada", "spada"], m), True)
 eq("troppe spade", disponibile(["spada", "spada", "spada"], m), False)
 eq("oggetto inesistente", disponibile(["drago"], m), False)
+```
+
+# Fase 3
+Scrivi `scontrino(carrello, magazzino)` con lo sconto del 10% sopra i 50.
+
+# Test 3
+```python
+m = {"spada": (30, 2), "pozione": (5, 10), "mappa": (12, 1)}
 eq("scontrino senza sconto", scontrino(["spada", "pozione"], m), "Totale: 35")
 eq("scontrino con sconto", scontrino(["spada", "spada"], m), "Totale: 60 - sconto 6 = 54")
 eq("esattamente 50: niente sconto", scontrino(["pozione"] * 10, m), "Totale: 50")

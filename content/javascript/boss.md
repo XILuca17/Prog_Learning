@@ -31,20 +31,45 @@ class Diario {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `aggiungi(titolo, premio)`: id progressivo da 1, restituisce l'id. E `daFare()`: i titoli delle missioni non fatte.
+
+# Test 1
 ```javascript
-const d = new Diario();
-eq("primo id", d.aggiungi("Sconfiggi lo slime", 10), 1);
-eq("secondo id", d.aggiungi("Trova la chiave", 25), 2);
-d.aggiungi("Apri il forziere", 40);
-eq("tre da fare", d.daFare(), ["Sconfiggi lo slime", "Trova la chiave", "Apri il forziere"]);
-eq("completa 2", d.completa(2), true);
-eq("non due volte", d.completa(2), false);
-eq("id inesistente", d.completa(99), false);
-eq("da fare dopo", d.daFare(), ["Sconfiggi lo slime", "Apri il forziere"]);
-eq("tesoro 25", d.tesoro(), 25);
-d.completa(3);
-eq("tesoro 65", d.tesoro(), 65);
+const d1 = new Diario();
+eq("primo id", d1.aggiungi("Sconfiggi lo slime", 10), 1);
+eq("secondo id", d1.aggiungi("Trova la chiave", 25), 2);
+eq("da fare", d1.daFare(), ["Sconfiggi lo slime", "Trova la chiave"]);
+```
+
+# Fase 2
+Scrivi `completa(id)`: `true` se la missione esiste e non era già fatta, altrimenti `false`.
+
+# Test 2
+```javascript
+const d2 = new Diario();
+d2.aggiungi("A", 1);
+d2.aggiungi("B", 2);
+eq("completa 2", d2.completa(2), true);
+eq("non due volte", d2.completa(2), false);
+eq("id inesistente", d2.completa(99), false);
+eq("da fare dopo", d2.daFare(), ["A"]);
+```
+
+# Fase 3
+Scrivi `tesoro()`: la somma dei premi delle missioni fatte.
+
+# Test 3
+```javascript
+const d3 = new Diario();
+d3.aggiungi("Sconfiggi lo slime", 10);
+d3.aggiungi("Trova la chiave", 25);
+d3.aggiungi("Apri il forziere", 40);
+eq("tesoro vuoto", d3.tesoro(), 0);
+d3.completa(2);
+eq("tesoro 25", d3.tesoro(), 25);
+d3.completa(3);
+eq("tesoro 65", d3.tesoro(), 65);
 ```
 
 # Suggerimenti

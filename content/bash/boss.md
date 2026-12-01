@@ -45,18 +45,38 @@ elenco() {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `archivia NOME TESTO`.
+
+# Test 1
 ```bash
 archivia spesa "pane"
 archivia spesa "latte"
-archivia idee "un gioco in Bash"
-archivia compiti "esercizio di Python"
+check "il file esiste" test -f archivio/spesa.txt
+eq "contenuto" "$(cat archivio/spesa.txt | tr '\n' ' ')" "pane latte "
+```
+
+# Fase 2
+Scrivi `conta_note NOME`.
+
+# Test 2
+```bash
+mkdir -p archivio
+printf 'a\nb\n' > archivio/spesa.txt
+echo x > archivio/idee.txt
 eq "due note di spesa" "$(conta_note spesa)" "2"
 eq "una idea" "$(conta_note idee)" "1"
 eq "file inesistente" "$(conta_note vacanze)" "0"
+```
+
+# Fase 3
+Scrivi `elenco`.
+
+# Test 3
+```bash
+mkdir -p archivio
+touch archivio/spesa.txt archivio/idee.txt archivio/compiti.txt
 eq "elenco ordinato" "$(elenco | tr '\n' ',')" "compiti,idee,spesa,"
-check "il file esiste" test -f archivio/spesa.txt
-eq "contenuto" "$(cat archivio/spesa.txt | tr '\n' ' ')" "pane latte "
 ```
 
 # Suggerimenti

@@ -47,21 +47,43 @@ impl Magazzino {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `carica` e `quantita`.
+
+# Test 1
 ```rust
-let mut m = Magazzino::nuovo();
-m.carica("viti", 10);
-m.carica("bulloni", 3);
-m.carica("viti", 5);
-eq("viti", m.quantita("viti"), Some(15));
-eq("chiodi", m.quantita("chiodi"), None);
-eq("preleva ok", m.preleva("viti", 4), Ok(11));
-eq("troppi", m.preleva("bulloni", 9), Err("scorta insufficiente".to_string()));
-eq("bulloni intatti", m.quantita("bulloni"), Some(3));
-eq("sconosciuto", m.preleva("razzi", 1), Err("articolo sconosciuto".to_string()));
-eq("finiti", m.preleva("bulloni", 3), Ok(0));
-m.carica("dadi", 0);
-eq("esauriti", m.esauriti(), vec!["bulloni".to_string(), "dadi".to_string()]);
+let mut m1 = Magazzino::nuovo();
+m1.carica("viti", 10);
+m1.carica("viti", 5);
+eq("viti", m1.quantita("viti"), Some(15));
+eq("chiodi", m1.quantita("chiodi"), None);
+```
+
+# Fase 2
+Scrivi `preleva`, con i due errori possibili.
+
+# Test 2
+```rust
+let mut m2 = Magazzino::nuovo();
+m2.carica("viti", 10);
+m2.carica("bulloni", 3);
+eq("preleva ok", m2.preleva("viti", 4), Ok(6));
+eq("troppi", m2.preleva("bulloni", 9), Err("scorta insufficiente".to_string()));
+eq("bulloni intatti", m2.quantita("bulloni"), Some(3));
+eq("sconosciuto", m2.preleva("razzi", 1), Err("articolo sconosciuto".to_string()));
+```
+
+# Fase 3
+Scrivi `esauriti`.
+
+# Test 3
+```rust
+let mut m3 = Magazzino::nuovo();
+m3.carica("bulloni", 3);
+m3.carica("viti", 2);
+m3.carica("dadi", 0);
+m3.preleva("bulloni", 3).unwrap();
+eq("esauriti", m3.esauriti(), vec!["bulloni".to_string(), "dadi".to_string()]);
 ```
 
 # Suggerimenti

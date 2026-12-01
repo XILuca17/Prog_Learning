@@ -55,7 +55,9 @@ function splitSections(body) {
     }
     const h = !fence && !f && line.match(/^#\s+(.+?)\s*$/);
     if (h) {
-      const key = SECTION_ALIASES[h[1].toLowerCase()];
+      const low = h[1].toLowerCase();
+      const ph = low.match(/^(fase|test|suggerimenti) (\d)$/);
+      const key = ph ? `${ph[1]}:${ph[2]}` : SECTION_ALIASES[low];
       current = key || `extra:${h[1]}`;
       sections[current] = [];
       continue;
@@ -137,6 +139,14 @@ export function parseLesson(src, { id = '', world = '' } = {}) {
     hints: parseHints(s.hints),
     solution: solution ? solution.code : '',
   };
+  // Boss a fasi: "# Fase 1" (obiettivo), "# Test 1", facoltativo "# Suggerimenti 1"
+  lesson.phases = [];
+  for (let k = 1; k <= 5; k++) {
+    if (!s[`fase:${k}`] && !s[`test:${k}`]) break;
+    const t = firstCodeBlock(s[`test:${k}`]);
+    lesson.phases.push({ task: s[`fase:${k}`] || '', tests: t ? t.code : '', hints: parseHints(s[`suggerimenti:${k}`]) });
+  }
+  if (lesson.phases.length && !lesson.tests) lesson.tests = lesson.phases.map((p) => p.tests).join('\n');
   if (!EXERCISE_TYPES.includes(type)) lesson.errors = [`tipo sconosciuto: ${type}`];
   return lesson;
 }
@@ -153,6 +163,11 @@ export function lintLesson(l) {
   } else {
     if (!l.solution) problems.push('manca la Soluzione');
     if (!l.tests && l.expectedOutput == null) problems.push('servono Test o Output atteso');
+    if (l.type === 'boss' && l.phases.length && l.phases.length !== 3) problems.push('il boss deve avere 3 fasi');
+    for (const [i, p] of l.phases.entries()) {
+      if (!p.task) problems.push(`fase ${i + 1}: manca l'obiettivo`);
+      if (!p.tests) problems.push(`fase ${i + 1}: mancano i test`);
+    }
   }
   if (l.type === 'fill' && !/_{3,}/.test(l.code)) problems.push('fill: nessuno spazio ___ nel codice');
   if (l.type === 'order' && l.code.split('\n').filter((x) => x.trim()).length < 3)

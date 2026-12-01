@@ -49,20 +49,43 @@ struct Agenda {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `aggiungi` e `daFare()` (priorità più alta prima, poi ordine di inserimento).
+
+# Test 1
 ```swift
-var a = Agenda()
-eq("vuota", a.piuUrgente(), nil)
-a.aggiungi("Comprare il latte", .bassa)
-a.aggiungi("Consegnare il progetto", .alta)
-a.aggiungi("Chiamare la nonna", .media)
-a.aggiungi("Pagare la bolletta", .alta)
-eq("ordine", a.daFare(), ["Consegnare il progetto", "Pagare la bolletta", "Chiamare la nonna", "Comprare il latte"])
-eq("più urgente", a.piuUrgente(), "Consegnare il progetto")
-eq("completa", a.completa("Consegnare il progetto"), true)
-eq("non esiste", a.completa("Volare"), false)
-eq("dopo", a.piuUrgente(), "Pagare la bolletta")
-eq("rimasti", a.daFare().count, 3)
+var a1 = Agenda()
+a1.aggiungi("Comprare il latte", .bassa)
+a1.aggiungi("Consegnare il progetto", .alta)
+a1.aggiungi("Chiamare la nonna", .media)
+a1.aggiungi("Pagare la bolletta", .alta)
+eq("ordine", a1.daFare(), ["Consegnare il progetto", "Pagare la bolletta", "Chiamare la nonna", "Comprare il latte"])
+```
+
+# Fase 2
+Scrivi `piuUrgente()`.
+
+# Test 2
+```swift
+var a2 = Agenda()
+eq("vuota", a2.piuUrgente(), nil)
+a2.aggiungi("Comprare il latte", .bassa)
+a2.aggiungi("Consegnare il progetto", .alta)
+eq("più urgente", a2.piuUrgente(), "Consegnare il progetto")
+```
+
+# Fase 3
+Scrivi `completa(_:)`.
+
+# Test 3
+```swift
+var a3 = Agenda()
+a3.aggiungi("Consegnare il progetto", .alta)
+a3.aggiungi("Pagare la bolletta", .alta)
+eq("completa", a3.completa("Consegnare il progetto"), true)
+eq("non esiste", a3.completa("Volare"), false)
+eq("dopo", a3.piuUrgente(), "Pagare la bolletta")
+eq("rimasti", a3.daFare().count, 1)
 ```
 
 # Suggerimenti

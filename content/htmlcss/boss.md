@@ -34,14 +34,31 @@ Crea una pagina con:
 
 ```
 
-# Test
+# Fase 1
+Crea la **struttura**: `<article class="scheda">` con un `<h2>` e una `<ul class="stats">` con almeno 3 voci.
+
+# Test 1
 ```javascript
 check("article.scheda", el("article.scheda") !== null, "serve un <article class=\"scheda\">");
+check("nome h2", el(".scheda h2") !== null && text(".scheda h2").length > 0, "serve un <h2> con il nome dentro la scheda");
+check("almeno 3 statistiche", all(".scheda ul.stats li").length >= 3, "servono almeno 3 <li> dentro ul.stats");
+```
+
+# Fase 2
+Dai **stile** alla scheda: flex in colonna e bordo di 4px.
+
+# Test 2
+```javascript
 check("flex", css(".scheda", "display") === "flex", "la scheda deve avere display: flex");
 check("in colonna", css(".scheda", "flex-direction") === "column", "la scheda deve avere flex-direction: column");
 check("bordo di 4px", css(".scheda", "border-top-width") === "4px", "la scheda deve avere un bordo di 4px");
-check("nome h2", el(".scheda h2") !== null && text(".scheda h2").length > 0, "serve un <h2> con il nome dentro la scheda");
-check("almeno 3 statistiche", all(".scheda ul.stats li").length >= 3, "servono almeno 3 <li> dentro ul.stats");
+```
+
+# Fase 3
+Aggiungi il **motto** in corsivo (`p.motto`) e un link a `#inizio`.
+
+# Test 3
+```javascript
 check("motto in corsivo", el(".scheda .motto") !== null && css(".motto", "font-style") === "italic", "il paragrafo .motto deve essere in corsivo");
 check("link a #inizio", all(".scheda a").some((a) => a.getAttribute("href") === "#inizio"), "serve un link con href=\"#inizio\"");
 ```

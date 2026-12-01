@@ -41,23 +41,47 @@ public class Biblioteca {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `aggiungi` e `disponibili()` (in ordine alfabetico).
+
+# Test 1
 ```java
-Biblioteca b = new Biblioteca();
-b.aggiungi("Zanne di bit");
-b.aggiungi("Algoritmi incantati");
-b.aggiungi("Il drago Java");
-eq("tutti disponibili", b.disponibili(), List.of("Algoritmi incantati", "Il drago Java", "Zanne di bit"));
-eq("prestito ok", b.presta("Il drago Java", "Ada"), true);
-eq("già prestato", b.presta("Il drago Java", "Bob"), false);
-eq("libro inesistente", b.presta("Boh", "Ada"), false);
-b.presta("Zanne di bit", "Ada");
-eq("prestiti di Ada", b.prestitiDi("Ada"), 2);
-eq("prestiti di Bob", b.prestitiDi("Bob"), 0);
-eq("disponibili dopo", b.disponibili(), List.of("Algoritmi incantati"));
-eq("restituzione", b.restituisci("Zanne di bit"), true);
-eq("restituzione doppia", b.restituisci("Zanne di bit"), false);
-eq("prestiti di Ada dopo", b.prestitiDi("Ada"), 1);
+Biblioteca b1 = new Biblioteca();
+b1.aggiungi("Zanne di bit");
+b1.aggiungi("Algoritmi incantati");
+b1.aggiungi("Il drago Java");
+eq("tutti disponibili", b1.disponibili(), List.of("Algoritmi incantati", "Il drago Java", "Zanne di bit"));
+```
+
+# Fase 2
+Scrivi `presta` e `prestitiDi` (e aggiorna `disponibili`).
+
+# Test 2
+```java
+Biblioteca b2 = new Biblioteca();
+b2.aggiungi("Zanne di bit");
+b2.aggiungi("Il drago Java");
+eq("prestito ok", b2.presta("Il drago Java", "Ada"), true);
+eq("già prestato", b2.presta("Il drago Java", "Bob"), false);
+eq("libro inesistente", b2.presta("Boh", "Ada"), false);
+b2.presta("Zanne di bit", "Ada");
+eq("prestiti di Ada", b2.prestitiDi("Ada"), 2);
+eq("prestiti di Bob", b2.prestitiDi("Bob"), 0);
+eq("nessuno disponibile", b2.disponibili(), List.of());
+```
+
+# Fase 3
+Scrivi `restituisci`.
+
+# Test 3
+```java
+Biblioteca b3 = new Biblioteca();
+b3.aggiungi("Zanne di bit");
+b3.presta("Zanne di bit", "Ada");
+eq("restituzione", b3.restituisci("Zanne di bit"), true);
+eq("restituzione doppia", b3.restituisci("Zanne di bit"), false);
+eq("prestiti di Ada dopo", b3.prestitiDi("Ada"), 0);
+eq("di nuovo disponibile", b3.disponibili(), List.of("Zanne di bit"));
 ```
 
 # Suggerimenti

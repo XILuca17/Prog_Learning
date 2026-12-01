@@ -36,18 +36,42 @@ class Biblioteca
 end
 ```
 
-# Test
+# Fase 1
+Scrivi `aggiungi` (restituisce quanti libri ci sono) e `di(autore)`, ordinato per anno.
+
+# Test 1
 ```ruby
-b = Biblioteca.new
-eq("vuota: nessun libro antico", b.piu_antico, nil)
-eq("primo libro", b.aggiungi("Il codice nel castello", "Ada", 1999), 1)
-b.aggiungi("Draghi e algoritmi", "Grace", 2021)
-b.aggiungi("La macchina analitica", "Ada", 1843)
-b.aggiungi("Bit leggendari", "Ada", 2001)
-eq("libri di Ada per anno", b.di("Ada"), ["La macchina analitica", "Il codice nel castello", "Bit leggendari"])
-eq("autore sconosciuto", b.di("Zed"), [])
-eq("più antico", b.piu_antico, "La macchina analitica")
-eq("per secolo", b.per_secolo, { 19 => 1, 20 => 1, 21 => 2 })
+b1 = Biblioteca.new
+eq("primo libro", b1.aggiungi("Il codice nel castello", "Ada", 1999), 1)
+b1.aggiungi("La macchina analitica", "Ada", 1843)
+b1.aggiungi("Bit leggendari", "Ada", 2001)
+eq("libri di Ada per anno", b1.di("Ada"), ["La macchina analitica", "Il codice nel castello", "Bit leggendari"])
+eq("autore sconosciuto", b1.di("Zed"), [])
+```
+
+# Fase 2
+Scrivi `piu_antico`: il titolo del libro più vecchio (`nil` se non ci sono libri).
+
+# Test 2
+```ruby
+b2 = Biblioteca.new
+eq("vuota: nessun libro antico", b2.piu_antico, nil)
+b2.aggiungi("Draghi e algoritmi", "Grace", 2021)
+b2.aggiungi("La macchina analitica", "Ada", 1843)
+eq("più antico", b2.piu_antico, "La macchina analitica")
+```
+
+# Fase 3
+Scrivi `per_secolo`: hash secolo → numero di libri.
+
+# Test 3
+```ruby
+b3 = Biblioteca.new
+b3.aggiungi("Il codice nel castello", "Ada", 1999)
+b3.aggiungi("Draghi e algoritmi", "Grace", 2021)
+b3.aggiungi("La macchina analitica", "Ada", 1843)
+b3.aggiungi("Bit leggendari", "Ada", 2001)
+eq("per secolo", b3.per_secolo, { 19 => 1, 20 => 1, 21 => 2 })
 ```
 
 # Suggerimenti

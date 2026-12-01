@@ -47,7 +47,10 @@ int palindroma(const char *s) {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `cesare(s, k)`: sposta ogni lettera di `k` posizioni, ricominciando dopo la z.
+
+# Test 1
 ```c
 char m1[] = "abc";
 cesare(m1, 1);
@@ -58,9 +61,23 @@ eq_str("ricomincia dopo la z", m2, "Abc, Fldr!");
 char m3[] = "zz";
 cesare(m3, 0);
 eq_str("k = 0", m3, "zz");
+```
+
+# Fase 2
+Scrivi `conta_vocali(s)`.
+
+# Test 2
+```c
 eq_int("vocali in Castello", conta_vocali("Castello"), 3);
 eq_int("vocali in AEIOU", conta_vocali("AEIOU"), 5);
 eq_int("nessuna vocale", conta_vocali("xyz"), 0);
+```
+
+# Fase 3
+Scrivi `palindroma(s)`.
+
+# Test 3
+```c
 eq_int("radar", palindroma("radar"), 1);
 eq_int("castello", palindroma("castello"), 0);
 eq_int("stringa vuota", palindroma(""), 1);

@@ -29,7 +29,10 @@ export function newSave(now = Date.now()) {
     createdAt: now,
     profile: {
       name: 'Pixel',
-      avatar: { skin: 1, hair: 0, hairColor: 0, shirt: 0, hat: 'nessuno', acc: 'nessuno' },
+      avatar: {
+        skin: 1, hair: 0, hairColor: 0, shirt: 0, pattern: 'nessuno', pants: 0, shoes: 0,
+        hat: 'nessuno', acc: 'nessuno', cape: 'nessuno', pet: 'nessuno', bg: 'nessuno', effect: 'coriandoli', title: 'apprendista',
+      },
       owned: ['nessuno'],
     },
     xp: 0,
@@ -37,6 +40,7 @@ export function newSave(now = Date.now()) {
     hearts: { count: MAX_HEARTS, updatedAt: now },
     streak: { current: 0, best: 0, lastDay: null },
     levels: {},
+    bossProgress: {},
     drafts: {},
     review: {},
     badges: {},
@@ -53,12 +57,18 @@ export function migrateSave(raw, now = Date.now()) {
   out.profile = { ...base.profile, ...(raw.profile || {}) };
   out.profile.avatar = { ...base.profile.avatar, ...((raw.profile || {}).avatar || {}) };
   if (!Array.isArray(out.profile.owned)) out.profile.owned = ['nessuno'];
+  // versione 1: il mantello era un accessorio
+  if (out.profile.avatar.acc === 'mantello') {
+    out.profile.avatar.acc = 'nessuno';
+    out.profile.avatar.cape = 'mantello-rosso';
+  }
+  out.profile.owned = out.profile.owned.map((id) => (id === 'mantello' ? 'mantello-rosso' : id));
   out.hearts = { ...base.hearts, ...(raw.hearts || {}) };
   out.streak = { ...base.streak, ...(raw.streak || {}) };
   out.stats = { ...base.stats, ...(raw.stats || {}) };
   out.stats.byType = { ...(raw.stats?.byType || {}) };
   out.settings = { ...base.settings, ...(raw.settings || {}) };
-  for (const k of ['levels', 'drafts', 'review', 'badges']) out[k] = { ...(raw[k] || {}) };
+  for (const k of ['levels', 'drafts', 'review', 'badges', 'bossProgress']) out[k] = { ...(raw[k] || {}) };
   out.version = 1;
   return out;
 }
@@ -207,27 +217,123 @@ export function completeLevel(save, ctx, now = Date.now()) {
   };
   save.stats.passes += 1;
   save.stats.byType[ctx.type] = (save.stats.byType[ctx.type] || 0) + (first ? 1 : 0);
-  return { xp, coins, stars, first, streak };
+  // Punti: si accumulano nei livelli normali e danno potenza contro il boss della sezione.
+  const points = stars * 100 + (ctx.hintsUsed === 0 && !ctx.solutionSeen ? 50 : 0) + (ctx.type === 'boss' ? 300 : 0);
+  save.levels[ctx.key].points = Math.max(points, prev?.points || 0);
+  return { xp, coins, stars, first, streak, points };
+}
+
+/** Somma dei punti dei livelli normali di una sezione (la "potenza" dell'eroe contro il boss). */
+export function sectionPower(save, world, section) {
+  if (!section) return 0;
+  let tot = 0;
+  for (let n = section.start; n <= section.end; n++) {
+    if (world.bossIndexes?.has(n)) continue;
+    tot += save.levels[`${world.id}/${n}`]?.points || 0;
+  }
+  return tot;
+}
+
+export function totalPoints(save) {
+  return Object.values(save.levels).reduce((t, l) => t + (l.points || 0), 0);
+}
+
+export function bossesDefeated(save) {
+  return Object.values(save.levels).filter((l) => l.done && l.type === 'boss').length;
 }
 
 // ---------- Negozio ----------
+// Categorie del negozio. "unlock" = condizione per poterlo comprare/usare.
+export const SHOP_CATEGORIES = {
+  hat: 'Cappelli', acc: 'Accessori', pattern: 'Fantasie', cape: 'Mantelli', pet: 'Compagni', bg: 'Sfondi', effect: 'Effetti vittoria', title: 'Titoli',
+};
+
 export const SHOP = [
+  // Cappelli
   { id: 'berretto', slot: 'hat', name: 'Berretto', price: 30 },
   { id: 'fascia', slot: 'hat', name: 'Fascia da ninja', price: 40 },
+  { id: 'fiocco', slot: 'hat', name: 'Fiocco', price: 40 },
   { id: 'cuffie', slot: 'hat', name: 'Cuffie chiptune', price: 60 },
+  { id: 'antenne', slot: 'hat', name: 'Antenne aliene', price: 70 },
   { id: 'cilindro', slot: 'hat', name: 'Cilindro', price: 80 },
+  { id: 'cappello-pirata', slot: 'hat', name: 'Cappello pirata', price: 100 },
   { id: 'mago', slot: 'hat', name: 'Cappello da mago', price: 120 },
-  { id: 'corona', slot: 'hat', name: 'Corona pixel', price: 250 },
+  { id: 'elmo', slot: 'hat', name: 'Elmo del cavaliere', price: 150, unlock: { bosses: 1 } },
+  { id: 'casco-spazio', slot: 'hat', name: 'Casco spaziale', price: 180, unlock: { level: 5 } },
+  { id: 'aureola', slot: 'hat', name: 'Aureola di bit', price: 200, unlock: { stars3: 15 } },
+  { id: 'corona', slot: 'hat', name: 'Corona pixel', price: 250, unlock: { bosses: 3 } },
+  // Accessori
   { id: 'occhiali', slot: 'acc', name: 'Occhiali', price: 35 },
-  { id: 'occhiali-sole', slot: 'acc', name: 'Occhiali da sole', price: 70 },
+  { id: 'guance', slot: 'acc', name: 'Guance rosse', price: 25 },
+  { id: 'baffi', slot: 'acc', name: 'Baffi', price: 40 },
+  { id: 'farfallino', slot: 'acc', name: 'Farfallino', price: 50 },
   { id: 'sciarpa', slot: 'acc', name: 'Sciarpa', price: 50 },
-  { id: 'mantello', slot: 'acc', name: 'Mantello', price: 150 },
+  { id: 'occhiali-sole', slot: 'acc', name: 'Occhiali da sole', price: 70 },
+  { id: 'benda', slot: 'acc', name: 'Benda da pirata', price: 80 },
+  { id: 'visore-vr', slot: 'acc', name: 'Visore VR', price: 160, unlock: { level: 6 } },
+  // Fantasie della maglia
+  { id: 'strisce', slot: 'pattern', name: 'Strisce', price: 30 },
+  { id: 'stella', slot: 'pattern', name: 'Stella', price: 40 },
+  { id: 'cuore', slot: 'pattern', name: 'Cuore', price: 40 },
+  { id: 'fulmine', slot: 'pattern', name: 'Fulmine', price: 60 },
+  { id: 'codice', slot: 'pattern', name: 'Codice </>', price: 80 },
+  { id: 'teschio', slot: 'pattern', name: 'Teschio', price: 100, unlock: { bosses: 2 } },
+  // Mantelli
+  { id: 'mantello-rosso', slot: 'cape', name: 'Mantello rosso', price: 150 },
+  { id: 'mantello-blu', slot: 'cape', name: 'Mantello blu', price: 150 },
+  { id: 'mantello-viola', slot: 'cape', name: 'Mantello viola', price: 180, unlock: { bosses: 2 } },
+  { id: 'mantello-oro', slot: 'cape', name: 'Mantello d\'oro', price: 400, unlock: { bosses: 8 } },
+  // Compagni
+  { id: 'papera', slot: 'pet', name: 'Papera di gomma', price: 90 },
+  { id: 'gatto', slot: 'pet', name: 'Gattino pixel', price: 120 },
+  { id: 'slime', slot: 'pet', name: 'Slime amico', price: 120, unlock: { bosses: 1 } },
+  { id: 'gufo', slot: 'pet', name: 'Gufo saggio', price: 150, unlock: { reviews: 5 } },
+  { id: 'robot', slot: 'pet', name: 'Robottino', price: 200, unlock: { level: 8 } },
+  { id: 'fantasmino', slot: 'pet', name: 'Fantasmino', price: 220, unlock: { bosses: 4 } },
+  { id: 'drago', slot: 'pet', name: 'Draghetto', price: 300, unlock: { bosses: 6 } },
+  // Sfondi
+  { id: 'foresta', slot: 'bg', name: 'Foresta', price: 60 },
+  { id: 'mare', slot: 'bg', name: 'Mare', price: 60 },
+  { id: 'castello', slot: 'bg', name: 'Castello', price: 90 },
+  { id: 'tramonto', slot: 'bg', name: 'Tramonto', price: 90 },
+  { id: 'matrice', slot: 'bg', name: 'Pioggia di codice', price: 120, unlock: { level: 4 } },
+  { id: 'spazio', slot: 'bg', name: 'Spazio', price: 150, unlock: { bosses: 2 } },
+  { id: 'lava', slot: 'bg', name: 'Vulcano', price: 180, unlock: { bosses: 5 } },
+  // Effetti di vittoria
+  { id: 'stelle', slot: 'effect', name: 'Pioggia di stelle', price: 60 },
+  { id: 'cuori', slot: 'effect', name: 'Cuori', price: 60 },
+  { id: 'bit', slot: 'effect', name: 'Bit 0 e 1', price: 80 },
+  { id: 'monete', slot: 'effect', name: 'Monete d\'oro', price: 120, unlock: { level: 5 } },
+  { id: 'fuochi', slot: 'effect', name: 'Fuochi d\'artificio', price: 150, unlock: { bosses: 3 } },
+  // Titoli (gratis, si sbloccano giocando)
+  { id: 'esploratore', slot: 'title', name: 'Esploratore di bit', price: 0, unlock: { level: 3 } },
+  { id: 'debugger', slot: 'title', name: 'Cacciatore di bug', price: 0, unlock: { badge: 'debugger' } },
+  { id: 'ammazzaboss', slot: 'title', name: 'Ammazzaboss', price: 0, unlock: { bosses: 5 } },
+  { id: 'poliglotta', slot: 'title', name: 'Poliglotta', price: 0, unlock: { badge: 'poliglotta' } },
+  { id: 'mago-codice', slot: 'title', name: 'Mago del codice', price: 0, unlock: { level: 10 } },
+  { id: 'leggenda', slot: 'title', name: 'Leggenda 8 bit', price: 0, unlock: { bosses: 20 } },
 ];
+
+export const TITLE_NAMES = { apprendista: 'Apprendista', ...Object.fromEntries(SHOP.filter((i) => i.slot === 'title').map((i) => [i.id, i.name])) };
+
+/** Restituisce null se l'oggetto è sbloccato, altrimenti la condizione mancante in italiano. */
+export function lockedReason(save, item) {
+  const u = item.unlock;
+  if (!u) return null;
+  if (u.bosses && bossesDefeated(save) < u.bosses) return `Sconfiggi ${u.bosses} boss`;
+  if (u.level && playerLevel(save.xp) < u.level) return `Raggiungi LV ${u.level}`;
+  if (u.badge && !save.badges[u.badge]) return 'Ottieni il badge richiesto';
+  if (u.reviews && (save.stats.reviewsDone || 0) < u.reviews) return `Completa ${u.reviews} ripassi`;
+  if (u.stars3 && Object.values(save.levels).filter((l) => l.stars === 3).length < u.stars3) return `${u.stars3} livelli con 3 stelle`;
+  return null;
+}
 
 export function buyItem(save, id) {
   const item = SHOP.find((i) => i.id === id);
   if (!item) return { ok: false, reason: 'Oggetto inesistente.' };
   if (save.profile.owned.includes(id)) return { ok: false, reason: 'Ce l\'hai già!' };
+  const locked = lockedReason(save, item);
+  if (locked) return { ok: false, reason: `Bloccato: ${locked}.` };
   if (save.coins < item.price) return { ok: false, reason: 'Monete insufficienti.' };
   save.coins -= item.price;
   save.profile.owned.push(id);

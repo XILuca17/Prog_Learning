@@ -10,7 +10,7 @@ async function checkLesson(world, n) {
   const l = await loadLesson(world.id, n);
   const problems = lintLesson(l);
   const rt = world.runtime;
-  const run = (code, mode) => execute(rt, { code, tests: l.tests, setup: l.setup, mode, timeout: l.timeout || undefined });
+  const run = (code, mode, tests = l.tests) => execute(rt, { code, tests, setup: l.setup, mode, timeout: l.timeout || undefined });
   const t0 = performance.now();
   try {
     if (l.type === 'predict') {
@@ -19,10 +19,14 @@ async function checkLesson(world, n) {
       if (!r.stdout.trim()) problems.push('il programma da prevedere non stampa nulla');
       if (l.solution && r.stdout.trim() !== l.solution.trim()) problems.push(`la "Soluzione" scritta (${JSON.stringify(l.solution)}) non coincide con l'output reale (${JSON.stringify(r.stdout.trim())})`);
     } else {
-      const sol = evaluate(l, await run(l.solution, 'test'));
-      if (!sol.passed) {
-        const why = sol.compileError || sol.error || (sol.timedOut ? 'timeout' : null) || sol.tests.filter((t) => !t.ok);
-        problems.push(`la soluzione NON passa: ${JSON.stringify(why).slice(0, 600)}`);
+      // boss a fasi: la soluzione deve superare ogni fase separatamente
+      const groups = l.phases?.length ? l.phases.map((p, i) => ({ name: `fase ${i + 1}`, tests: p.tests })) : [{ name: '', tests: l.tests }];
+      for (const g of groups) {
+        const sol = evaluate(l, await run(l.solution, 'test', g.tests));
+        if (!sol.passed) {
+          const why = sol.compileError || sol.error || (sol.timedOut ? 'timeout' : null) || sol.tests.filter((t) => !t.ok);
+          problems.push(`la soluzione NON passa ${g.name}: ${JSON.stringify(why).slice(0, 600)}`);
+        }
       }
       let starter = l.code;
       if (l.type === 'fill') {
@@ -38,7 +42,7 @@ async function checkLesson(world, n) {
         starter = idx.map((i) => lines[i]).join('\n');
       }
       if (starter.trim()) {
-        const st = evaluate(l, await run(starter, 'test'));
+        const st = evaluate(l, await run(starter, 'test', l.phases?.length ? l.phases[0].tests : l.tests));
         if (st.passed) problems.push('il codice iniziale passa già i test (esercizio troppo facile o test deboli)');
       }
     }

@@ -119,22 +119,33 @@ export function confirmBox(text, { ok = 'Sì', cancel = 'Annulla' } = {}) {
   });
 }
 
-export function confetti() {
+const EFFECT_STYLE = {
+  coriandoli: { colors: ['#ffd35c', '#7ee07a', '#5cc8ff', '#ff6b7f', '#b36bff'] },
+  stelle: { colors: ['#ffd35c', '#fff2b8'], glyph: '★' },
+  cuori: { colors: ['#ff6b7f', '#ff8fd0'], glyph: '♥' },
+  monete: { colors: ['#ffd35c', '#c98f1c'], glyph: '●' },
+  fuochi: { colors: ['#ffd35c', '#ff6b7f', '#5cc8ff', '#7ee07a'], glyph: '✸' },
+  bit: { colors: ['#7ee07a', '#2f9e55'], glyph: '01' },
+};
+
+export function confetti(kind = 'coriandoli') {
   if (!getSave().settings.animations || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const st = EFFECT_STYLE[kind] || EFFECT_STYLE.coriandoli;
   const c = document.createElement('canvas');
   c.className = 'confetti';
   c.width = innerWidth;
   c.height = innerHeight;
   document.body.appendChild(c);
   const ctx = c.getContext('2d');
-  const colors = ['#ffd35c', '#7ee07a', '#5cc8ff', '#ff6b7f', '#b36bff'];
+  ctx.font = '18px monospace';
   const parts = Array.from({ length: 80 }, () => ({
     x: Math.random() * c.width,
     y: -20 - Math.random() * c.height * 0.5,
     vy: 2 + Math.random() * 3,
     vx: -1 + Math.random() * 2,
     s: 6 + Math.floor(Math.random() * 3) * 3,
-    c: colors[Math.floor(Math.random() * colors.length)],
+    c: st.colors[Math.floor(Math.random() * st.colors.length)],
+    g: st.glyph ? st.glyph[Math.floor(Math.random() * st.glyph.length)] : null,
   }));
   let frames = 0;
   const tick = () => {
@@ -143,7 +154,8 @@ export function confetti() {
       p.x += p.vx;
       p.y += p.vy;
       ctx.fillStyle = p.c;
-      ctx.fillRect(Math.round(p.x / 3) * 3, Math.round(p.y / 3) * 3, p.s, p.s);
+      if (p.g) ctx.fillText(p.g, Math.round(p.x / 3) * 3, Math.round(p.y / 3) * 3);
+      else ctx.fillRect(Math.round(p.x / 3) * 3, Math.round(p.y / 3) * 3, p.s, p.s);
     }
     if (++frames < 150) requestAnimationFrame(tick);
     else c.remove();

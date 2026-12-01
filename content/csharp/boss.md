@@ -34,19 +34,40 @@ public class Torneo {
 }
 ```
 
-# Test
+# Fase 1
+Scrivi `Registra` e `Punti`.
+
+# Test 1
 ```csharp
-var t = new Torneo();
-eq("vuoto", t.Vincitore(), "nessuno");
-t.Registra("Merla", 10);
-t.Registra("Gandolfo", 7);
-t.Registra("Merla", 5);
-t.Registra("Abra", 15);
-t.Registra("Gandolfo", 1);
-eq("punti di Merla", t.Punti("Merla"), 15);
-eq("mago sconosciuto", t.Punti("Zot"), 0);
-eq("classifica", t.Classifica(), new List<string> { "Abra", "Merla", "Gandolfo" });
-eq("vincitore", t.Vincitore(), "Abra");
+var t1 = new Torneo();
+t1.Registra("Merla", 10);
+t1.Registra("Merla", 5);
+eq("punti di Merla", t1.Punti("Merla"), 15);
+eq("mago sconosciuto", t1.Punti("Zot"), 0);
+```
+
+# Fase 2
+Scrivi `Classifica()`.
+
+# Test 2
+```csharp
+var t2 = new Torneo();
+t2.Registra("Merla", 15);
+t2.Registra("Gandolfo", 8);
+t2.Registra("Abra", 15);
+eq("classifica", t2.Classifica(), new List<string> { "Abra", "Merla", "Gandolfo" });
+```
+
+# Fase 3
+Scrivi `Vincitore()`.
+
+# Test 3
+```csharp
+var t3 = new Torneo();
+eq("vuoto", t3.Vincitore(), "nessuno");
+t3.Registra("Gandolfo", 7);
+t3.Registra("Abra", 15);
+eq("vincitore", t3.Vincitore(), "Abra");
 ```
 
 # Suggerimenti
