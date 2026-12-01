@@ -6,6 +6,54 @@
   "editor": "c",
   "indent": "    ",
   "description": "C è il nonno di molti linguaggi: è vicino alla macchina, veloce e preciso. Qui compili con il vero **Clang/LLVM** in WebAssembly e il programma gira in una sandbox con memoria limitata. La prima volta il compilatore va scaricato (≈100 MB).",
-  "levels": ["01-printf.md", "02-tipi.md", "03-condizioni.md", "04-array.md", "05-puntatori.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "printf, tipi, condizioni, array e puntatori",
+      "levels": [
+        "01-printf.md",
+        "02-tipi.md",
+        "03-condizioni.md",
+        "04-array.md",
+        "05-puntatori.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Memoria e struct",
+      "description": "struct, aritmetica dei puntatori, stringhe, malloc e ricorsione",
+      "levels": [
+        "s2/01-struct.md",
+        "s2/02-aritmetica.md",
+        "s2/03-stringhe.md",
+        "s2/04-malloc.md",
+        "s2/05-ricorsione.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "C da professionisti",
+      "description": "enum, bit, puntatori a funzione, preprocessore e visibilità",
+      "levels": [
+        "s3/01-enum.md",
+        "s3/02-bit.md",
+        "s3/03-funzptr.md",
+        "s3/04-macro.md",
+        "s3/05-static.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Strutture dati",
+      "description": "liste, code, tabelle hash, union ed errori",
+      "levels": [
+        "s4/01-lista.md",
+        "s4/02-pila.md",
+        "s4/03-hash.md",
+        "s4/04-variadic.md",
+        "s4/05-errori.md"
+      ],
+      "boss": "s4/boss.md"
+    }
+  ]
 }
