@@ -43,7 +43,7 @@ export function mountShell(root) {
       <span class="stat xp" title="Livello ${lvl} · ${s.xp}/${next} XP">LV${lvl} <small class="muted">${s.xp}xp</small></span>
       <span class="stat" title="Punti da spendere nel negozio">${sprite('coin', { size: 16 })}${s.wallet ?? 0}</span>
       ${boost ? `<span class="stat boost" title="Boost di esperienza attivo">XP×${String(boost.mult).replace('.', ',')} <small class="muted">${Math.max(1, Math.ceil((boost.until - Date.now()) / 60000))}m</small></span>` : ''}
-      ${pet ? `<a class="stat" href="#/pet" title="Pet attivo: ${esc(pet.name)}">🐾<small>${esc(pet.name)}</small></a>` : ''}
+      ${pet ? `<a class="stat" href="#/pet" title="Pet attivo: ${esc(pet.name)}">🐾<small class="pet-name">${esc(pet.name)}</small></a>` : ''}
       <span class="stat pv-hud" title="Punti vita${s.fight ? ' (boss fight in corso)' : ''}: ${pv}/${PV.max}" aria-label="PV ${pv} su ${PV.max}">PV<span class="pv-mini"><span style="width:${pct}%"></span></span><small>${pv}</small></span>
       <a href="#/profilo" class="mini-avatar-link" aria-label="Profilo"></a>`;
     const c = avatarCanvas(s.profile.avatar, 2, 'mini-avatar');

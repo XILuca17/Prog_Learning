@@ -27,6 +27,8 @@ watchDevice(() => {
 });
 StyleModule.mount(document, pixelHighlight.module);
 const main = mountShell(document.getElementById('app'));
+// i blocchi di codice che scorrono devono essere raggiungibili anche da tastiera (accessibilità)
+new MutationObserver(() => main.querySelectorAll('pre:not([tabindex])').forEach((p) => p.setAttribute('tabindex', '0'))).observe(main, { childList: true, subtree: true });
 
 const routes = [
   [/^#?\/?$/, () => renderHome(main)],

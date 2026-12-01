@@ -29,7 +29,7 @@
   --syn-kw: #ff8fd0;
   --syn-str: #a5f08a;
   --syn-num: #ffb86b;
-  --syn-com: #7f7bb0;
+  --syn-com: #a6a2d6;
   --syn-fn: #6fd3ff;
   --syn-type: #ffd35c;
   --syn-prop: #b9b2ff;
@@ -622,3 +622,46 @@ html.kb-open[data-touch='yes'] .keys {
   bottom: calc(var(--kb-bottom, 0px) + 58px); padding: 4px 8px; background: var(--panel); border-top: 2px solid #0a0918;
 }
 html.kb-open[data-touch='yes'] main { padding-bottom: 140px !important; }
+
+/* ---------- Schermi e tocco (Fase 4) ---------- */
+[data-touch='yes'] .btn, [data-touch='yes'] .btn.small, [data-touch='yes'] .tabs button, [data-touch='yes'] .choices button, [data-touch='yes'] .shop-tabs button { min-height: 44px; }
+[data-touch='yes'] .btn.small { padding-top: 10px; padding-bottom: 10px; }
+[data-touch='yes'] .switch { width: 76px; height: 44px; }
+[data-touch='yes'] .switch::after { width: 32px; height: 32px; }
+[data-touch='yes'] .switch:checked::after { left: 36px; }
+.hud .stats { min-width: 0; flex-shrink: 1; }
+@media (max-width: 1300px) { .hud .pet-name, .hud .xp small { display: none; } .hud .stats { gap: 10px; } }
+@media (max-width: 1100px) { .hud nav a { padding: 8px 6px; } }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.shop-tabs button[aria-selected='true'] { background: var(--accent); color: #15142a; }
+/* telefono in orizzontale: arena più bassa per lasciare spazio al codice */
+@media (max-height: 500px) and (orientation: landscape) {
+  .stage { height: 96px; } .stage.boss-stage { height: 120px; }
+  .actor.hero .hero-cv { width: 60px; height: 49px; } .actor.boss .boss-cv { width: 70px; height: 63px; }
+  .tabs { top: 48px; }
+}
+/* schermi molto grandi: contenuto centrato e leggibile */
+@media (min-width: 1800px) { main { max-width: 1600px; margin-left: auto; margin-right: auto; } }
+/* telefono in orizzontale: nelle schede Codice/Risultato l'arena si nasconde, la barra in basso si compatta */
+@media (max-height: 500px) and (orientation: landscape) {
+  main:has(.level-grid:not([data-tab='lesson'])) .stage-slot { display: none; }
+  .bottom-nav a { flex-direction: row; justify-content: center; padding: 6px 2px; font-size: 0; }
+  .bottom-nav a img { width: 20px; }
+  [data-device='phone'] main { padding-bottom: 110px !important; }
+  [data-device='phone'] .work .toolbar { bottom: calc(44px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) { .stage-banner { font-size: 8px; top: 34px; max-width: 96%; white-space: normal; } .stage .power { top: 26px; font-size: 7px; } }
+/* monitor molto grandi: interfaccia proporzionata invece che minuscola */
+@media (min-width: 2000px) { html { zoom: 1.3; } }
+
+/* ---------- Grafica e stati (Fase 5) ---------- */
+.state-error { border-color: var(--bad, #e8455a); }
+.state-error h1 { color: var(--bad, #e8455a); }
+.state-empty { text-align: center; padding: 28px 16px; color: var(--muted, #a6a2d6); }
+.state-empty img { width: 48px; margin-bottom: 8px; }
+.loading::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: dots 1s steps(4) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation: none !important; transition: none !important; }

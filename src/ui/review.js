@@ -28,7 +28,7 @@ export async function renderReview(main) {
     <h2>In programma</h2>
     <div class="review-list later"></div>`;
   const dueHtml = (await Promise.all(due.map((r) => row(r, true)))).join('');
-  main.querySelector('.due').innerHTML = dueHtml || '<p class="muted">Niente da ripassare oggi. Ottimo lavoro! 🎉</p>';
+  main.querySelector('.due').innerHTML = dueHtml || '<div class="state-empty"><p>Niente da ripassare oggi. Ottimo lavoro! 🎉</p><p class="muted">Gli esercizi sbagliati tornano qui dopo 1, 2, 4, 7 e 15 giorni.</p></div>';
   const laterHtml = (await Promise.all(later.map(([key, r]) => row({ key, ...r }, false)))).join('');
   main.querySelector('.later').innerHTML = laterHtml || '<p class="muted">Nessun ripasso in programma: quando sbagli un esercizio, comparirà qui.</p>';
 }

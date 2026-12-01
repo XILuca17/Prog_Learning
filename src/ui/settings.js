@@ -34,7 +34,7 @@ export async function renderSettings(main) {
     <p>Questi linguaggi usano i compilatori installati sul Mac, eseguiti in una <b>sandbox</b> senza rete e senza accesso ai tuoi file. Avvia sul Mac <code>npm start</code>.</p>
     <p class="muted">Dal telefono: avvia sul Mac <code>npm run start:lan</code>, apri dal telefono l'indirizzo che compare e inserisci qui il codice di abbinamento. Se apri l'app direttamente da quell'indirizzo, lascia vuoto il campo "Indirizzo".</p>
     <div class="row"><div><b>Indirizzo del runner</b><br><span class="muted">Vuoto = stesso indirizzo dell'app.</span></div><input type="url" data-runner-url placeholder="http://192.168.1.20:5178" value="${esc(s.runnerUrl)}"></div>
-    <div class="row"><div><b>Codice di abbinamento</b><br><span class="muted">Serve solo in modalità rete (telefono).</span></div><input type="password" data-runner-token value="${esc(s.runnerToken)}" autocomplete="off"></div>
+    <div class="row"><div><b>Codice di abbinamento</b><br><span class="muted">Serve solo in modalità rete (telefono).</span></div><input type="password" aria-label="Codice di abbinamento del runner" data-runner-token value="${esc(s.runnerToken)}" autocomplete="off"></div>
     <div class="toolbar"><button class="btn small blue" data-runner-check>Controlla</button><span class="runner-state muted"></span></div>
     <div class="table-wrap" style="margin-top:12px"><table class="feas"><thead><tr><th>Mondo</th><th>Esecuzione</th><th>Offline</th><th>Telefono</th><th>Stato</th></tr></thead><tbody>
       ${worlds

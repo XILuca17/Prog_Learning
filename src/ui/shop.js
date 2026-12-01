@@ -38,7 +38,7 @@ export function renderShop(main) {
       <p class="muted" style="margin:6px 0 0">La prima vittoria contro ogni boss dà due casse: una di <b>cosmetici</b> (un oggetto della sua rarità oppure un <b>boost di XP</b> a tempo, per esempio doppi XP per un'ora) e una di <b>pet</b>. Le probabilità sono nella pagina <a href="#/pet">Pet</a>.</p>
     </details>
     <div class="choices shop-tabs" role="tablist">${Object.entries(SHOP_CATEGORIES)
-      .map(([k, v]) => `<button type="button" role="tab" data-cat="${k}" aria-pressed="${k === currentCat}">${esc(v)}</button>`)
+      .map(([k, v]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${k === currentCat}">${esc(v)}</button>`)
       .join('')}</div>
     <div class="shop" style="margin-top:14px">${items
       .map((it) => {
