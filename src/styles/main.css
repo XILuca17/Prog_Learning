@@ -596,3 +596,29 @@ html.standalone .only-browser { display: none !important; }
   [data-device='tablet'] .editor-wrap { max-height: 55dvh; }
 }
 .modal-back { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+
+/* ---------- Editor su smartphone (Fase 3) ---------- */
+.keys button.wide { min-width: auto; padding: 0 10px; font-size: 13px; }
+.keys button { min-width: 44px; min-height: 44px; flex: 0 0 auto; }
+.keys { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.keys::-webkit-scrollbar { display: none; }
+.tabs .tab-badge { margin-left: 4px; }
+@media (max-width: 900px) {
+  .level-grid[data-tab='result'] .lesson-panel { display: none; }
+  .level-grid[data-tab='result'] .work > :not(.console):not(.hints):not(.pet-help):not(.toolbar):not(.preview):not(.status-line) { display: none; }
+  .level-grid[data-tab='code'] .work .console, .level-grid[data-tab='code'] .work .hints:empty,
+  .level-grid[data-tab='code'] .work .pet-help { display: none; }
+}
+/* tastiera aperta: barra simboli + Prova/Attacca agganciate sopra la tastiera */
+html.kb-open .bottom-nav { display: none !important; }
+html.kb-open[data-touch='yes'] .work .toolbar {
+  position: fixed; left: 0; right: 0; bottom: var(--kb-bottom, 0px); top: auto; z-index: 40; margin: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px max(8px, env(safe-area-inset-left)); background: var(--bg); border-top: 3px solid var(--line);
+}
+html.kb-open[data-touch='yes'] .work .toolbar > :not([data-act='run']):not([data-act='check']) { display: none; }
+html.kb-open[data-touch='yes'] .work .toolbar .btn { padding: 10px 6px; min-height: 44px; }
+html.kb-open[data-touch='yes'] .keys {
+  display: flex; position: fixed; left: 0; right: 0; top: auto; z-index: 41; margin: 0;
+  bottom: calc(var(--kb-bottom, 0px) + 58px); padding: 4px 8px; background: var(--panel); border-top: 2px solid #0a0918;
+}
+html.kb-open[data-touch='yes'] main { padding-bottom: 140px !important; }

@@ -17,6 +17,7 @@ import { esc } from './ui/markdown.js';
 import { pageLoadMessage } from './engine/net-errors.js';
 import { setupHealth, setupServiceWorker } from './ui/app-health.js';
 import { setupInstall, renderInstall } from './ui/install.js';
+import { setupKeyboardDock } from './ui/keyboard.js';
 
 import { watchDevice } from './ui/device.js';
 
@@ -70,5 +71,6 @@ route();
 window.addEventListener('pointerdown', () => getSave().settings.music && setMusic(true), { once: true });
 
 setupInstall();
+setupKeyboardDock();
 setupHealth();
 setupServiceWorker();

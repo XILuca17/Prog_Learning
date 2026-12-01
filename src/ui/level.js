@@ -7,6 +7,7 @@ import { PV, PET } from '../game/config.js';
 import { difficultyOf, newFight, takeDamage, registerSubmit, activePet, usesLeft, consumeUse } from '../game/pets.js';
 import { bugHelp, tartarugaHelp, gufoHelp, volpeHelp, gattoHelp, unicornoHelp } from '../engine/pet-help.js';
 import { petCanvas } from '../art/avatar.js';
+import { keysFor, applyKey } from '../editor/keys.js';
 import { parseAsciiTables, compareTables, queryIsOrdered, gridToText } from '../engine/table-compare.js';
 import { getWorld, loadLesson, loadWorlds } from '../engine/content.js';
 import { TYPE_LABELS, fillBlanks, countBlanks, shuffleLines, BLANK_RE } from '../engine/lesson-parser.js';
@@ -47,7 +48,6 @@ function chestHTML(c, i) {
   </button>`;
 }
 
-const KEYS_BAR = ['(', ')', '{', '}', '[', ']', ':', ';', '"', "'", '=', '<', '>', '+', '-', '*', '/', '_', '.', ',', '#', '$', '&', '|', '!', '⇥'];
 
 function hashStr(s) {
   let h = 2166136261;
@@ -108,6 +108,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-tab="lesson">Lezione</button>
       <button role="tab" aria-selected="false" data-tab="code">${isPredict ? 'Prevedi' : 'Codice'}</button>
+      <button role="tab" aria-selected="false" data-tab="result">Risultato <span class="tab-badge" aria-hidden="true"></span></button>
     </div>
     <div class="level-grid" data-tab="lesson">
       <section class="lesson-panel panel lesson" aria-label="Lezione"></section>
@@ -141,14 +142,14 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   const status = $('.status-line');
   const setStatus = (t) => (status.textContent = t || '');
 
-  // Schede (telefono)
-  main.querySelectorAll('.tabs button').forEach((b) =>
-    b.addEventListener('click', () => {
-      grid.dataset.tab = b.dataset.tab;
-      main.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-      if (b.dataset.tab === 'code') state.widget?.focus?.();
-    }),
-  );
+  // Schede (telefono): Lezione / Codice / Risultato
+  const showTab = (tab, { focus = false } = {}) => {
+    grid.dataset.tab = tab;
+    main.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === tab)));
+    if (tab === 'code' && focus) state.widget?.focus?.();
+    if (matchMedia('(max-width: 900px)').matches) main.querySelector('.tabs')?.scrollIntoView({ block: 'nearest' });
+  };
+  main.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab, { focus: true })));
 
   // ----- Lezione -----
   const lessonEl = $('.lesson-panel');
@@ -252,6 +253,8 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
       setErrorLine: (l) => ed.setErrorLine(l),
       focus: () => ed.focus(),
       insert: (t) => ed.insert(t),
+      insertPair: (a, b) => ed.insertPair(a, b),
+      command: (c) => ed.command(c),
       destroy: () => ed.destroy(),
     };
     if (isHtml) refreshPreview(ed.value);
@@ -260,14 +263,16 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   // Barra simboli per il telefono
   if (state.widget.insert) {
     const kb = $('.keys');
-    kb.innerHTML = KEYS_BAR.map((k) => `<button type="button" aria-label="Inserisci ${k === '⇥' ? 'tabulazione' : k}">${esc(k)}</button>`).join('');
-    kb.querySelectorAll('button').forEach((b, i) =>
-      b.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        const k = KEYS_BAR[i];
-        state.widget.insert(k === '⇥' ? world.indent || '    ' : k);
-      }),
-    );
+    const keys = keysFor(rtId).filter((k) => state.widget.command || !['undo', 'redo', 'left', 'right'].includes(k.k));
+    kb.innerHTML = keys.map((k, i) => `<button type="button" data-k="${i}" class="${k.label.length > 3 ? 'wide' : ''}" aria-label="${esc(k.aria)}">${esc(k.label)}</button>`).join('');
+    // pointerdown + preventDefault: il tocco non toglie il focus all'editor, quindi la tastiera resta aperta
+    kb.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('button[data-k]');
+      if (!b) return;
+      e.preventDefault();
+      applyKey(state.widget, keys[Number(b.dataset.k)].k, world.indent || '    ');
+    });
+    kb.addEventListener('click', (e) => e.preventDefault());
   }
 
   // ----- Console -----
@@ -300,7 +305,10 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     if (isHtml && mode === 'run') out.push('<p class="muted">Guarda l\'anteprima qui sopra.</p>');
     out.push(`<p class="muted" style="font-size:12px">${verdict.durationMs ? `${verdict.durationMs} ms` : ''}</p>`);
     consoleBody.innerHTML = out.join('');
-    if (isPhone()) main.querySelector('.console')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // telefono: si passa da solo alla scheda Risultato (con ✔ / ✘ sulla linguetta)
+    const badge = main.querySelector('.tabs .tab-badge');
+    if (badge) badge.textContent = mode === 'test' ? (verdict.passed ? '✔' : '✘') : problem ? '✘' : '•';
+    if (matchMedia('(max-width: 900px)').matches) showTab('result');
   };
 
   const runCode = async (mode) => {

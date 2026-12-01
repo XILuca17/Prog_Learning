@@ -4,3 +4,4 @@ public/runtimes/
 .DS_Store
 *.log
 .proglearn-sandbox/
+tests/e2e/screenshots/

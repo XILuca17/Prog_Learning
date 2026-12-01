@@ -4,7 +4,7 @@ import {
   EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter,
   drawSelection, Decoration, ViewPlugin, placeholder as cmPlaceholder,
 } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo, cursorCharLeft, cursorCharRight, indentMore } from '@codemirror/commands';
 import {
   bracketMatching, indentOnInput, syntaxHighlighting, HighlightStyle, StreamLanguage, indentUnit,
 } from '@codemirror/language';
@@ -163,6 +163,19 @@ export async function createEditor(parent, { doc = '', language, readOnly = fals
     insert(text) {
       const { from, to } = view.state.selection.main;
       view.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from + text.length } });
+      view.focus();
+    },
+    /** Inserisce una coppia (parentesi, virgolette) con il cursore in mezzo, o intorno alla selezione. */
+    insertPair(open, close) {
+      const { from, to } = view.state.selection.main;
+      const sel = view.state.sliceDoc(from, to);
+      view.dispatch({ changes: { from, to, insert: open + sel + close }, selection: sel ? { anchor: from + 1, head: from + 1 + sel.length } : { anchor: from + open.length } });
+      view.focus();
+    },
+    /** Comandi della barra del telefono: annulla, ripeti, frecce, rientro. */
+    command(name) {
+      const cmd = { undo, redo, left: cursorCharLeft, right: cursorCharRight, indent: indentMore }[name];
+      if (cmd) cmd(view);
       view.focus();
     },
     focus() {
