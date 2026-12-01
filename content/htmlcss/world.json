@@ -6,6 +6,54 @@
   "editor": "html",
   "indent": "  ",
   "description": "HTML dà la **struttura** a una pagina web, CSS le dà lo **stile**. L'anteprima si aggiorna mentre scrivi, in un riquadro isolato: la pagina non può uscire su Internet né toccare l'app. I test controllano davvero la pagina generata.",
-  "levels": ["01-tag.md", "02-liste-link.md", "03-selettori.md", "04-struttura.md", "05-flexbox.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "tag, liste, link, selettori, struttura, flexbox",
+      "levels": [
+        "01-tag.md",
+        "02-liste-link.md",
+        "03-selettori.md",
+        "04-struttura.md",
+        "05-flexbox.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Form e accessibilità",
+      "description": "moduli, tabelle, immagini, ARIA, head",
+      "levels": [
+        "s2/01-form.md",
+        "s2/02-tabelle.md",
+        "s2/03-media.md",
+        "s2/04-accessibilita.md",
+        "s2/05-meta.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "CSS avanzato",
+      "description": "selettori, specificità, variabili, box model, posizionamento",
+      "levels": [
+        "s3/01-selettori.md",
+        "s3/02-specificita.md",
+        "s3/03-variabili.md",
+        "s3/04-box-unita.md",
+        "s3/05-posizionamento.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Layout e responsive",
+      "description": "grid, flex avanzato, media query, animazioni, pseudo-elementi",
+      "levels": [
+        "s4/01-grid.md",
+        "s4/02-flex.md",
+        "s4/03-responsive.md",
+        "s4/04-animazioni.md",
+        "s4/05-pseudo.md"
+      ],
+      "boss": "s4/boss.md"
+    }
+  ]
 }
