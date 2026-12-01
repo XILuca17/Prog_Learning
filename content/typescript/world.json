@@ -6,6 +6,54 @@
   "editor": "typescript",
   "indent": "  ",
   "description": "TypeScript è JavaScript con i **tipi**: il compilatore controlla il codice prima ancora di eseguirlo. Qui usi il compilatore TypeScript ufficiale (modalità `strict`) direttamente nel browser.",
-  "levels": ["01-tipi.md", "02-funzioni.md", "03-interfacce.md", "04-unioni.md", "05-generici.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi dei tipi",
+      "description": "annotazioni, funzioni, interfacce, unioni, generici",
+      "levels": [
+        "01-tipi.md",
+        "02-funzioni.md",
+        "03-interfacce.md",
+        "04-unioni.md",
+        "05-generici.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Tipi avanzati",
+      "description": "tuple, enum, narrowing, unioni discriminate, readonly",
+      "levels": [
+        "s2/01-alias-tuple.md",
+        "s2/02-narrowing.md",
+        "s2/03-discriminate.md",
+        "s2/04-funzioni.md",
+        "s2/05-readonly.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Generici e utility",
+      "description": "vincoli, keyof, utility types, tipi mappati, type guard",
+      "levels": [
+        "s3/01-vincoli.md",
+        "s3/02-utility.md",
+        "s3/03-mapped.md",
+        "s3/04-guardie.md",
+        "s3/05-risultato.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Classi e architettura",
+      "description": "modificatori, astratte, classi generiche, tipi strutturali, moduli",
+      "levels": [
+        "s4/01-modificatori.md",
+        "s4/02-astratte.md",
+        "s4/03-generiche.md",
+        "s4/04-tipi-strutturali.md",
+        "s4/05-moduli.md"
+      ],
+      "boss": "s4/boss.md"
+    }
+  ]
 }
