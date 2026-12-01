@@ -546,3 +546,13 @@ kbd { font-family: var(--font-mono); font-size: 12px; background: var(--panel2);
   .stage .hero-pv .pvbar { height: 12px; }
   .stage .hero-pv .pv-text { font-size: 6px; line-height: 8px; }
 }
+
+/* ---------- Editor di tabelle (SQL: prevedi il risultato) ---------- */
+.tbl-editor { overflow-x: auto; max-width: 100%; }
+.tbl-grid { border-collapse: collapse; font-family: var(--font-mono); }
+.tbl-grid th, .tbl-grid td { border: 2px solid var(--line); padding: 0; }
+.tbl-grid .rn { padding: 0 6px; color: var(--muted, #8a87b0); font-size: 11px; border-color: transparent; }
+.tbl-grid input { width: 9em; min-width: 5em; background: var(--code-bg); color: var(--fg); border: 0; padding: 6px 8px; font: inherit; font-size: var(--code-size, 15px); }
+.tbl-grid thead input { font-weight: bold; color: var(--accent); background: #1d1b38; }
+.tbl-grid input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tbl-tools { margin-top: 8px; }

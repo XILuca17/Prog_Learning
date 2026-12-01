@@ -7,6 +7,7 @@ import { PV, PET } from '../game/config.js';
 import { difficultyOf, newFight, takeDamage, registerSubmit, activePet, usesLeft, consumeUse } from '../game/pets.js';
 import { bugHelp, tartarugaHelp, gufoHelp, volpeHelp, gattoHelp, unicornoHelp } from '../engine/pet-help.js';
 import { petCanvas } from '../art/avatar.js';
+import { parseAsciiTables, compareTables, queryIsOrdered, gridToText } from '../engine/table-compare.js';
 import { getWorld, loadLesson, loadWorlds } from '../engine/content.js';
 import { TYPE_LABELS, fillBlanks, countBlanks, shuffleLines, BLANK_RE } from '../engine/lesson-parser.js';
 import { evaluate, comparePrediction } from '../engine/test-protocol.js';
@@ -228,6 +229,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
 
   if (lesson.type === 'fill') state.widget = makeFill(widgetEl, lesson, draft, saveDraft, editorLang);
   else if (lesson.type === 'order') state.widget = makeOrder(widgetEl, lesson, draft, saveDraft, hashStr(key));
+  else if (isPredict && rtId === 'sql') state.widget = await makeTablePredict(widgetEl, lesson, draft, saveDraft, editorLang);
   else if (isPredict) state.widget = await makePredict(widgetEl, lesson, draft, saveDraft, editorLang);
   else {
     const wrap = document.createElement('div');
@@ -290,7 +292,9 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
       const d = describeFailure(rtId, verdict);
       out.unshift(`<div class="explain"><h4>${esc(d.title)}</h4><p>${esc(d.body)}</p></div>`);
     }
-    if (verdict.stdout) out.push(`<pre class="stdout">${esc(verdict.stdout)}</pre>`);
+    // negli esercizi "prevedi" l'output reale si mostra solo a risposta giusta (o soluzione vista): altrimenti svelerebbe la risposta
+    const hideOutput = isPredict && !verdict.passed && !state.solutionSeen;
+    if (verdict.stdout && !hideOutput) out.push(`<pre class="stdout">${esc(verdict.stdout)}</pre>`);
     if (verdict.stderr && !verdict.compileError) out.push(`<pre class="stderr">${esc(verdict.stderr)}</pre>`);
     if (!verdict.stdout && !problem && mode === 'run' && !isHtml) out.push('<p class="muted">(il programma non ha stampato nulla)</p>');
     if (isHtml && mode === 'run') out.push('<p class="muted">Guarda l\'anteprima qui sopra.</p>');
@@ -332,7 +336,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     if (isPredict) {
       const prediction = state.widget.getPrediction();
       if (!prediction.trim()) {
-        toast('Scrivi prima cosa pensi che stampi il programma.', { icon: 'eye' });
+        toast(state.widget.isTable ? 'Compila prima la tabella con il risultato che ti aspetti.' : 'Scrivi prima cosa pensi che stampi il programma.', { icon: 'eye' });
         return;
       }
       state.lastPrediction = prediction;
@@ -340,8 +344,17 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
       if (!res) return;
       verdict = evaluate({ expectedOutput: null }, res, 'run');
       const problem = verdict.compileError || verdict.error || verdict.timedOut;
-      const ok = !problem && comparePrediction(prediction, verdict.stdout);
-      verdict.tests = [{ name: 'La tua previsione coincide con l\'output reale', ok, message: ok ? '' : 'L\'output reale è diverso. Rileggi il codice riga per riga.' }];
+      let ok;
+      let message = 'L\'output reale è diverso. Rileggi il codice riga per riga.';
+      if (state.widget.isTable) {
+        // confronto elastico tra la tabella compilata e quella reale (ultima tabella stampata)
+        const tables = parseAsciiTables(verdict.stdout);
+        const cmp = compareTables(state.widget.getTable(), tables[tables.length - 1], { ordered: queryIsOrdered(lesson.code) });
+        ok = !problem && cmp.ok;
+        state.tableDiff = cmp.diff;
+        message = cmp.reason;
+      } else ok = !problem && comparePrediction(prediction, verdict.stdout);
+      verdict.tests = [{ name: state.widget.isTable ? 'La tua tabella coincide con il risultato reale' : 'La tua previsione coincide con l\'output reale', ok, message: ok ? '' : message }];
       verdict.passed = ok;
       if (ok || state.solutionSeen) state.widget.reveal(verdict.stdout);
     } else {
@@ -587,6 +600,10 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     else if (pet.id === 'gufo') help = gufoHelp(lesson);
     else if (pet.id === 'volpe') help = volpeHelp(rtId, lesson);
     else if (pet.id === 'gatto') help = gattoHelp(rtId, v);
+    else if (pet.id === 'unicorno' && state.widget.isTable)
+      help = state.tableDiff
+        ? { ok: true, html: `✨ La tua tabella è giusta fino a qui: la prima cella diversa è nella <b>riga ${state.tableDiff.row}</b>${state.tableDiff.row === 0 ? ' (intestazioni)' : ''}, <b>colonna ${state.tableDiff.col}</b>.` }
+        : { ok: false, html: '✨ Non c\'è una cella precisa da indicare: controlla il numero di righe e di colonne.' };
     else if (pet.id === 'unicorno') help = unicornoHelp(v, { isPredict, prediction: state.lastPrediction, actual: v.stdout });
     if (!help) return;
     if (help.ok) {
@@ -769,6 +786,103 @@ function makeOrder(el, lesson, draft, saveDraft, seed) {
       }
     },
     focus: () => el.querySelector('button')?.focus(),
+  };
+}
+
+// "Prevedi il risultato" per SQL: una griglia modificabile al posto del testo libero.
+async function makeTablePredict(el, lesson, draft, saveDraft, lang) {
+  let grid = { columns: ['', ''], rows: [['', ''], ['', '']] };
+  try {
+    const d = typeof draft === 'string' && draft.startsWith('{') ? JSON.parse(draft) : null;
+    if (d && Array.isArray(d.columns) && Array.isArray(d.rows)) grid = d;
+  } catch {
+    /* bozza illeggibile: si riparte dalla griglia vuota */
+  }
+  el.innerHTML = `<div class="predict">
+    <pre class="code-block"><code>${await highlightToHTML(lesson.code, lang)}</code></pre>
+    <p class="pixel" style="font-size:10px;color:var(--accent)">Quale tabella restituisce la query?</p>
+    <p class="muted" style="margin:4px 0 8px;font-size:13px">Scrivi nella prima riga i <b>nomi delle colonne</b> e sotto i valori. Maiuscole, spazi e formato dei numeri non contano; NULL si può lasciare vuoto.${queryIsOrdered(lesson.code) ? ' La query ha un <b>ORDER BY</b>: l\'ordine delle righe conta.' : ' Senza ORDER BY l\'ordine delle righe non conta.'}</p>
+    <div class="tbl-editor"></div>
+    <div class="toolbar tbl-tools">
+      <button type="button" class="btn small" data-t="addrow">+ Riga</button>
+      <button type="button" class="btn small ghost" data-t="delrow">− Riga</button>
+      <button type="button" class="btn small" data-t="addcol">+ Colonna</button>
+      <button type="button" class="btn small ghost" data-t="delcol">− Colonna</button>
+    </div>
+    <div class="real"></div></div>`;
+  const box = el.querySelector('.tbl-editor');
+  let focusCell = null;
+  const save = () => saveDraft(JSON.stringify(grid));
+  const render = () => {
+    const ncol = grid.columns.length;
+    box.innerHTML = `<table class="tbl-grid"><thead><tr><th class="rn"></th>${grid.columns
+      .map((c, j) => `<th><input aria-label="Nome della colonna ${j + 1}" data-r="-1" data-c="${j}" value="${esc(c)}" placeholder="colonna ${j + 1}"></th>`)
+      .join('')}</tr></thead><tbody>${grid.rows
+      .map((r, i) => `<tr><td class="rn">${i + 1}</td>${Array.from({ length: ncol }, (_, j) => `<td><input aria-label="Riga ${i + 1}, colonna ${j + 1}" data-r="${i}" data-c="${j}" value="${esc(r[j] ?? '')}"></td>`).join('')}</tr>`)
+      .join('')}</tbody></table>`;
+    box.querySelectorAll('input').forEach((inp) => {
+      inp.setAttribute('autocapitalize', 'off');
+      inp.setAttribute('autocomplete', 'off');
+      inp.setAttribute('spellcheck', 'false');
+      inp.addEventListener('focus', () => (focusCell = inp));
+      inp.addEventListener('input', () => {
+        const r = Number(inp.dataset.r);
+        const c = Number(inp.dataset.c);
+        if (r < 0) grid.columns[c] = inp.value;
+        else grid.rows[r][c] = inp.value;
+        save();
+      });
+      inp.addEventListener('keydown', (e) => {
+        // Invio sull'ultima riga ne aggiunge una nuova
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const r = Number(inp.dataset.r);
+          if (r === grid.rows.length - 1) {
+            grid.rows.push(Array(grid.columns.length).fill(''));
+            save();
+            render();
+          }
+          box.querySelector(`input[data-r="${r + 1}"][data-c="${inp.dataset.c}"]`)?.focus();
+        }
+      });
+    });
+  };
+  render();
+  el.querySelector('.tbl-tools').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-t]')?.dataset.t;
+    if (!t) return;
+    if (t === 'addrow') grid.rows.push(Array(grid.columns.length).fill(''));
+    if (t === 'delrow' && grid.rows.length > 1) grid.rows.pop();
+    if (t === 'addcol') {
+      grid.columns.push('');
+      grid.rows.forEach((r) => r.push(''));
+    }
+    if (t === 'delcol' && grid.columns.length > 1) {
+      grid.columns.pop();
+      grid.rows.forEach((r) => r.pop());
+    }
+    save();
+    render();
+  });
+  return {
+    isTable: true,
+    getCode: () => lesson.code,
+    getTable: () => grid,
+    getPrediction: () => (grid.columns.concat(...grid.rows).some((x) => String(x).trim()) ? gridToText(grid) : ''),
+    reveal: (out) => (el.querySelector('.real').innerHTML = `<p class="pixel" style="font-size:10px;margin-top:12px">Risultato reale:</p><pre class="code-block output">${esc(out)}</pre>`),
+    reset: () => {
+      grid = { columns: ['', ''], rows: [['', ''], ['', '']] };
+      save();
+      render();
+    },
+    focus: () => (focusCell || box.querySelector('input'))?.focus(),
+    insert: (t) => {
+      const inp = focusCell;
+      if (!inp) return;
+      const s = inp.selectionStart ?? inp.value.length;
+      inp.value = inp.value.slice(0, s) + t + inp.value.slice(inp.selectionEnd ?? s);
+      inp.dispatchEvent(new Event('input'));
+    },
   };
 }
 

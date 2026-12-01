@@ -25,7 +25,7 @@ SELECT giorno, incasso, incasso - LAG(incasso) OVER (ORDER BY giorno) AS differe
 ```
 
 # Esercizio
-Prevedi la tabella stampata dalla query.
+Prevedi la tabella restituita dalla query e compilala nell'editor qui sotto (nomi delle colonne nella prima riga, poi i valori).
 
 # Dati
 ```sql
@@ -45,7 +45,6 @@ ORDER BY punti DESC, nome;
 # Suggerimenti
 1. Ada e Cid sono pari merito: entrambi hanno r = 1 e d = 1.
 2. `RANK` poi salta al 3 (due persone prima); `DENSE_RANK` passa al 2.
-3. La colonna `punti` è larga 5 caratteri (la parola "punti").
 
 # Soluzione
 ```

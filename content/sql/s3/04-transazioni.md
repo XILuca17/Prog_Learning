@@ -26,7 +26,7 @@ ROLLBACK;                -- salvi: gli ordini sono tornati
 ```
 
 # Esercizio
-Prevedi la tabella stampata alla fine dello script.
+Prevedi la tabella restituita dall'ultima query dello script e compilala nell'editor qui sotto (nomi delle colonne nella prima riga, poi i valori).
 
 # Dati
 ```sql
@@ -50,7 +50,6 @@ SELECT nome, saldo FROM conti ORDER BY nome;
 # Suggerimenti
 1. La prima transazione viene confermata: Ada 70, Bob 80.
 2. La seconda viene annullata con `ROLLBACK`: come se non fosse mai successa.
-3. Le colonne sono larghe quanto il testo più lungo ("saldo" ha 5 lettere).
 
 # Soluzione
 ```

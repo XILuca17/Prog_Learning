@@ -25,16 +25,7 @@ SELECT COUNT(*) AS quanti, MAX(livello) AS massimo FROM eroi;
 ```
 
 # Esercizio
-Guarda i dati e prevedi la tabella che stampa questa query. Scrivila **esattamente** come la mostra la console, bordi compresi. Ecco il formato per una query con due colonne:
-
-```output
-+--------+--------+
-| classe | totale |
-+--------+--------+
-| ...    | ...    |
-+--------+--------+
-(N righe)
-```
+Guarda i dati e prevedi la tabella restituita dalla query. Compilala nell'editor qui sotto: nella prima riga i **nomi delle colonne** (con `AS` la colonna prende il nome dell'alias), poi una riga per ogni risultato. Puoi aggiungere o togliere righe e colonne; maiuscole e spazi non contano.
 
 # Dati
 ```sql
@@ -53,7 +44,6 @@ ORDER BY totale DESC;
 # Suggerimenti
 1. Ci sono due gruppi: `maga` e `guerriero`.
 2. Le maghe hanno 300 + 200 = 500 d'oro; il gruppo con più oro viene per primo.
-3. Le colonne sono larghe quanto il testo più lungo: "guerriero" ha 9 lettere.
 
 # Soluzione
 ```

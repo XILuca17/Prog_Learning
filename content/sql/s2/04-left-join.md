@@ -24,7 +24,7 @@ SELECT c.nome FROM clienti c LEFT JOIN ordini o ON o.cliente_id = c.id WHERE o.i
 ```
 
 # Esercizio
-Prevedi la tabella stampata dalla console (con i bordi, come al solito; i NULL sono scritti `NULL`).
+Guarda i dati e prevedi la tabella restituita dalla query. Compilala nell'editor qui sotto: nella prima riga i **nomi delle colonne** (con `AS` la colonna prende il nome dell'alias), poi una riga per ogni risultato. Puoi aggiungere o togliere righe e colonne; maiuscole e spazi non contano. I valori NULL si possono lasciare vuoti.
 
 # Dati
 ```sql
@@ -46,7 +46,6 @@ ORDER BY g.nome;
 # Suggerimenti
 1. Bob non ha trofei, ma con il `LEFT JOIN` compare comunque.
 2. `COUNT(t.id)` non conta i NULL: per Bob fa 0.
-3. Le colonne sono larghe quanto il testo più lungo: "trofei" ha 6 lettere.
 
 # Soluzione
 ```
