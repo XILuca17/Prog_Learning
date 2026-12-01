@@ -16,6 +16,7 @@ export async function renderSettings(main) {
     <h2 style="margin-top:0">Gioco</h2>
     <div class="row"><div><b>Effetti sonori</b><br><span class="muted">Suoni 8 bit per azioni, vittorie ed errori.</span></div><input type="checkbox" class="switch" data-set="sound" ${s.sound ? 'checked' : ''} aria-label="Effetti sonori"></div>
     <div class="row"><div><b>Musica</b><br><span class="muted">Una melodia chiptune originale in sottofondo.</span></div><input type="checkbox" class="switch" data-set="music" ${s.music ? 'checked' : ''} aria-label="Musica"></div>
+    <div class="row only-browser"><div><b>Installa come app</b><br><span class="muted">Schermo intero, funziona offline e i progressi non vengono cancellati dal browser.</span></div><a class="btn small green" href="#/installa">Come si fa</a></div>
     <div class="row"><div><b>Animazioni</b><br><span class="muted">Coriandoli, rimbalzi e scosse.</span></div><input type="checkbox" class="switch" data-set="animations" ${s.animations ? 'checked' : ''} aria-label="Animazioni"></div>
     <div class="row"><div><b>Dimensione del codice</b><br><span class="muted">Dispositivo riconosciuto: ${device.type === 'phone' ? 'telefono 📱' : device.type === 'tablet' ? 'tablet' : 'computer 💻'}</span></div><div class="choices">${(device.touch ? [16, 18, 20] : [13, 15, 17, 19]).map((n) => `<button type="button" data-font="${n}" aria-pressed="${s.fontSize === n}">${n}px</button>`).join('')}</div></div>
   </div>

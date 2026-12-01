@@ -48,6 +48,7 @@ export async function renderHome(main) {
         </div>
       </div>
     </section>
+    ${document.documentElement.dataset.touch === 'yes' ? '<aside class="tip only-browser install-tip">📲 Installa PixelCode come app: schermo intero, funziona offline e i progressi restano al sicuro. <a href="#/installa">Scopri come</a></aside>' : ''}
     <h2>Scegli un mondo</h2>
     <div class="worlds">
       ${worlds

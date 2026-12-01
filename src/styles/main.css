@@ -562,3 +562,37 @@ kbd { font-family: var(--font-mono); font-size: 12px; background: var(--panel2);
 .app-banner { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: min(92vw, 560px); background: var(--panel); border: 3px solid #0a0918; box-shadow: 4px 4px 0 #0a0918; padding: 10px 12px; font-size: 14px; }
 #offline-banner { bottom: auto; top: calc(64px + env(safe-area-inset-top)); border-color: #ffd35c; }
 @media (min-width: 1001px) { .app-banner { bottom: 20px; } }
+
+/* ---------- Esperienza da app (Fase 2) ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; }
+html, body { overscroll-behavior: none; } /* niente rimbalzo e niente "trascina per ricaricare" */
+body {
+  min-height: 100vh; min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent; /* niente flash grigio al tocco */
+  touch-action: manipulation; /* niente zoom con il doppio tocco */
+  padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+}
+.hud { padding-top: max(8px, env(safe-area-inset-top)); }
+/* i controlli non si selezionano e non aprono il menu "copia/condividi" con la pressione lunga */
+button, .btn, .chip, .tabs, .hud, .bottom-nav, .keys, .toolbar, .stage, .node, .choices, .shop-tabs, img.px, canvas {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+/* niente pinch-zoom sull'interfaccia di gioco (il testo delle lezioni resta ingrandibile) */
+.hud, .bottom-nav, .stage, .keys, .toolbar, .tabs, .map, .modal-back { touch-action: pan-x pan-y; }
+/* il codice e i testi lunghi restano selezionabili */
+.cm-content, .lesson, pre, code, textarea, input { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img.px, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+@media (display-mode: standalone) { .only-browser { display: none !important; } }
+html.standalone .only-browser { display: none !important; }
+.install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.install-grid .mine { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 4px 4px 0 #0a0918; }
+.install-steps { padding-left: 1.3em; line-height: 1.6; }
+.install-steps li { margin: 6px 0; }
+/* altezza dinamica: con la barra del browser o la tastiera che compaiono, le misure seguono lo schermo reale */
+@supports (height: 100dvh) {
+  .editor-wrap { max-height: 62dvh; }
+  .modal { max-height: 90dvh; }
+  [data-device='phone'] .editor-wrap, [data-device='phone'] .editor-wrap .cm-editor { min-height: 40dvh; }
+  [data-device='tablet'] .editor-wrap { max-height: 55dvh; }
+}
+.modal-back { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }

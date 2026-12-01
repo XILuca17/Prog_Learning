@@ -16,6 +16,7 @@ import { setMusic } from './audio/sfx.js';
 import { esc } from './ui/markdown.js';
 import { pageLoadMessage } from './engine/net-errors.js';
 import { setupHealth, setupServiceWorker } from './ui/app-health.js';
+import { setupInstall, renderInstall } from './ui/install.js';
 
 import { watchDevice } from './ui/device.js';
 
@@ -36,6 +37,7 @@ const routes = [
   [/^#\/pet$/, () => renderCollection(main)],
   [/^#\/negozio$/, () => renderShop(main)],
   [/^#\/impostazioni$/, () => renderSettings(main)],
+  [/^#\/installa$/, () => renderInstall(main)],
   [/^#\/__selftest(?:\/([\w,-]+))?$/, async (m) => (await import('./ui/selftest.js')).renderSelfTest(main, m[1])],
 ];
 
@@ -67,5 +69,6 @@ route();
 // La musica parte solo dopo un'interazione (regole dei browser).
 window.addEventListener('pointerdown', () => getSave().settings.music && setMusic(true), { once: true });
 
+setupInstall();
 setupHealth();
 setupServiceWorker();

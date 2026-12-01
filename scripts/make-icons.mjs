@@ -69,3 +69,40 @@ fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, 'icon-192.png'), png(192, 16));
 fs.writeFileSync(path.join(dir, 'icon-512.png'), png(512, 32));
 fs.writeFileSync(path.join(dir, 'icon-maskable-512.png'), png(512, 96));
+
+// Icona per iOS (Aggiungi a Home) e favicon
+fs.writeFileSync(path.join(dir, 'apple-touch-icon.png'), png(180, 14));
+fs.writeFileSync(path.join(dir, 'favicon-32.png'), png(32, 0));
+
+// Schermate di avvio iOS (apple-touch-startup-image): sfondo del gioco con l'icona al centro.
+function splash(w, h) {
+  const icon = Math.round(Math.min(w, h) * 0.28 / 16) * 16;
+  const s = icon / 16;
+  const ox = Math.floor((w - icon) / 2), oy = Math.floor((h - icon) / 2);
+  const row = Buffer.alloc(w * 3 + 1);
+  const rows = [];
+  for (let y = 0; y < h; y++) {
+    const r = Buffer.from(row);
+    for (let x = 0; x < w; x++) {
+      let col = BG;
+      const ax = Math.floor((x - ox) / s), ay = Math.floor((y - oy) / s);
+      if (x >= ox && y >= oy && ax < 16 && ay < 16) col = C[ART[ay][ax]] || BG;
+      r[1 + x * 3] = col[0]; r[2 + x * 3] = col[1]; r[3 + x * 3] = col[2];
+    }
+    rows.push(r);
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.concat(rows), { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+}
+// [larghezza CSS, altezza CSS, densità] dei dispositivi Apple più diffusi (verticale)
+export const SPLASH = [
+  [430, 932, 3], [393, 852, 3], [390, 844, 3], [428, 926, 3], [375, 812, 3], [414, 896, 3], [414, 896, 2], [375, 667, 2], [320, 568, 2],
+  [820, 1180, 2], [834, 1194, 2], [1024, 1366, 2], [810, 1080, 2], [768, 1024, 2],
+];
+const sdir = path.join(dir, 'splash');
+fs.mkdirSync(sdir, { recursive: true });
+for (const [w, h, d] of SPLASH) fs.writeFileSync(path.join(sdir, `splash-${w * d}x${h * d}.png`), splash(w * d, h * d));
+// frammento HTML da incollare in index.html
+
