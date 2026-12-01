@@ -1,7 +1,7 @@
-// Negozio: cosmetici per il personaggio divisi in categorie, pagati con le monete.
+// Negozio: cosmetici per il personaggio divisi in categorie, pagati con i punti dei livelli.
 // Alcuni oggetti si sbloccano sconfiggendo boss o salendo di livello.
 import { getSave, update } from '../game/store.js';
-import { SHOP, SHOP_CATEGORIES, buyItem, checkBadges, lockedReason } from '../game/rules.js';
+import { SHOP, SHOP_CATEGORIES, RARITY, RARITIES, buyItem, checkBadges, lockedReason } from '../game/rules.js';
 import { avatarCanvas, petCanvas, EFFECTS } from '../art/avatar.js';
 import { sprite } from '../art/sprites.js';
 import { esc } from './markdown.js';
@@ -32,7 +32,11 @@ export function renderShop(main) {
   const a = s.profile.avatar;
   const items = SHOP.filter((i) => i.slot === currentCat);
   main.innerHTML = `<h1>${sprite('bag', { size: 22 })} Negozio</h1>
-    <p>Hai ${sprite('coin', { size: 16 })} <b>${s.coins}</b> monete. Le guadagni completando livelli, togliendo vite ai boss, facendo ripassi e mantenendo la serie. Alcuni oggetti si sbloccano solo sconfiggendo i boss!</p>
+    <p>Hai ${sprite('coin', { size: 16 })} <b>${s.wallet ?? 0}</b> punti. Li guadagni completando i livelli (più stelle = più punti), facendo ripassi, mantenendo la serie e aprendo le casse dei boss. Alcuni oggetti si sbloccano solo sconfiggendo i boss, altri si trovano solo nelle casse!</p>
+    <details class="panel" style="padding:8px 12px"><summary>Rarità e probabilità nelle casse</summary>
+      <div class="drop-table">${RARITIES.map((r) => `<span><b style="color:${r.color}" class="rarity-tag">■ ${esc(r.name)}</b> ${r.chance}%</span>`).join('')}</div>
+      <p class="muted" style="margin:6px 0 0">Ogni boss sconfitto per la prima volta lascia 3 casse. Ogni cassa contiene punti e, se ti manca, un oggetto della sua rarità.</p>
+    </details>
     <div class="choices shop-tabs" role="tablist">${Object.entries(SHOP_CATEGORIES)
       .map(([k, v]) => `<button type="button" role="tab" data-cat="${k}" aria-pressed="${k === currentCat}">${esc(v)}</button>`)
       .join('')}</div>
@@ -45,8 +49,10 @@ export function renderShop(main) {
         if (worn) action = `<span class="chip good">In uso</span>`;
         else if (owned) action = `<button class="btn small green" data-wear="${it.id}">Usa</button>`;
         else if (locked) action = `<span class="chip">🔒 ${esc(locked)}</span>`;
-        else action = `<button class="btn small" data-buy="${it.id}" ${s.coins < it.price ? 'disabled' : ''}>${sprite('coin', { size: 12 })} ${it.price}</button>`;
-        return `<div class="panel item${locked && !owned ? ' locked-item' : ''}" data-id="${it.id}"><div class="pv-slot"></div><b>${esc(it.name)}</b>${action}</div>`;
+        else action = `<button class="btn small" data-buy="${it.id}" ${(s.wallet ?? 0) < it.price ? 'disabled' : ''}>${sprite('coin', { size: 12 })} ${it.price}</button>`;
+        const rar = it.rarity && RARITY[it.rarity];
+        const tag = rar ? `<span class="rarity-tag" style="color:${rar.color}">${esc(rar.name)}</span>` : '';
+        return `<div class="panel item${locked && !owned ? ' locked-item' : ''}" data-id="${it.id}" ${rar ? `style="--rar:${rar.color}"` : ''}><div class="pv-slot"></div><b>${esc(it.name)}</b>${tag}${action}</div>`;
       })
       .join('')}</div>`;
   main.querySelectorAll('.item').forEach((el) => {

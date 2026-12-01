@@ -36,7 +36,7 @@ export function newSave(now = Date.now()) {
       owned: ['nessuno'],
     },
     xp: 0,
-    coins: 20,
+    wallet: 200, // punti spendibili nel negozio
     hearts: { count: MAX_HEARTS, updatedAt: now },
     streak: { current: 0, best: 0, lastDay: null },
     levels: {},
@@ -69,6 +69,9 @@ export function migrateSave(raw, now = Date.now()) {
   out.stats.byType = { ...(raw.stats?.byType || {}) };
   out.settings = { ...base.settings, ...(raw.settings || {}) };
   for (const k of ['levels', 'drafts', 'review', 'badges', 'bossProgress']) out[k] = { ...(raw[k] || {}) };
+  // il negozio ora usa i punti: le vecchie monete valgono 10 punti l'una, più i punti già guadagnati
+  if (typeof raw.wallet !== 'number') out.wallet = (Number(raw.coins) || 0) * 10 + totalPoints(out);
+  delete out.coins;
   out.version = 1;
   return out;
 }
@@ -183,29 +186,21 @@ export function starsFor({ attempts, hintsUsed, solutionSeen }) {
  * Registra il completamento di un livello e restituisce le ricompense.
  * ctx: { key, type, baseXp, attempts, hintsUsed, solutionSeen, isReview }
  */
-export function completeLevel(save, ctx, now = Date.now()) {
+export function completeLevel(save, ctx, now = Date.now(), rng = Math.random) {
   const prev = save.levels[ctx.key];
   const stars = starsFor(ctx);
   const first = !prev || !prev.done;
   let xp = 0;
-  let coins = 0;
   if (first) {
     xp = ctx.solutionSeen ? Math.round(ctx.baseXp / 2) : ctx.baseXp + (stars === 3 ? 10 : 0);
-    coins = ctx.solutionSeen ? 0 : ctx.type === 'boss' ? 50 : 5 + stars * 3;
   } else if (stars > (prev.stars || 0)) {
     xp = 5 * (stars - (prev.stars || 0));
-    coins = 2;
   } else {
     xp = 2;
   }
-  if (ctx.isReview) {
-    xp += 5;
-    coins += 2;
-  }
+  if (ctx.isReview) xp += 5;
   const streak = touchStreak(save, now);
-  if (streak.extended && streak.current > 1) coins += Math.min(20, streak.current * 2);
   save.xp += xp;
-  save.coins += coins;
   save.levels[ctx.key] = {
     done: true,
     stars: Math.max(stars, prev?.stars || 0),
@@ -217,10 +212,20 @@ export function completeLevel(save, ctx, now = Date.now()) {
   };
   save.stats.passes += 1;
   save.stats.byType[ctx.type] = (save.stats.byType[ctx.type] || 0) + (first ? 1 : 0);
-  // Punti: si accumulano nei livelli normali e danno potenza contro il boss della sezione.
-  const points = stars * 100 + (ctx.hintsUsed === 0 && !ctx.solutionSeen ? 50 : 0) + (ctx.type === 'boss' ? 300 : 0);
-  save.levels[ctx.key].points = Math.max(points, prev?.points || 0);
-  return { xp, coins, stars, first, streak, points };
+  // Punti: si accumulano nei livelli (danno potenza contro il boss) e si spendono nel negozio.
+  const points = ctx.solutionSeen ? 50 : stars * 100 + (ctx.hintsUsed === 0 ? 50 : 0) + (ctx.type === 'boss' ? 300 : 0);
+  const prevBest = prev?.points || 0;
+  save.levels[ctx.key].points = Math.max(points, prevBest);
+  // nel portafoglio va solo il miglioramento (rifare un livello già perfetto non "stampa" punti)
+  let earned = Math.max(0, points - prevBest);
+  if (ctx.isReview) earned += 50;
+  if (streak.extended && streak.current > 1) earned += Math.min(200, streak.current * 20);
+  if (!first && earned === 0) earned = 10;
+  // boss sconfitto per la prima volta: 3 casse con bottino casuale
+  const chests = first && ctx.type === 'boss' ? openChests(save, rng) : [];
+  for (const c of chests) earned += c.points;
+  save.wallet = (save.wallet || 0) + earned;
+  return { xp, stars, first, streak, points, earned, chests };
 }
 
 /** Somma dei punti dei livelli normali di una sezione (la "potenza" dell'eroe contro il boss). */
@@ -248,7 +253,7 @@ export const SHOP_CATEGORIES = {
   hat: 'Cappelli', acc: 'Accessori', pattern: 'Fantasie', cape: 'Mantelli', pet: 'Compagni', bg: 'Sfondi', effect: 'Effetti vittoria', title: 'Titoli',
 };
 
-export const SHOP = [
+const SHOP_BASE = [
   // Cappelli
   { id: 'berretto', slot: 'hat', name: 'Berretto', price: 30 },
   { id: 'fascia', slot: 'hat', name: 'Fascia da ninja', price: 40 },
@@ -312,12 +317,76 @@ export const SHOP = [
   { id: 'poliglotta', slot: 'title', name: 'Poliglotta', price: 0, unlock: { badge: 'poliglotta' } },
   { id: 'mago-codice', slot: 'title', name: 'Mago del codice', price: 0, unlock: { level: 10 } },
   { id: 'leggenda', slot: 'title', name: 'Leggenda 8 bit', price: 0, unlock: { bosses: 20 } },
+  // Titoli che si trovano SOLO nelle casse dei boss
+  { id: 'raccoglitore', slot: 'title', name: 'Raccoglitore', chestOnly: true, rarity: 'comune' },
+  { id: 'scassinatore', slot: 'title', name: 'Scassinatore di scrigni', chestOnly: true, rarity: 'noncomune' },
+  { id: 'cacciatore-tesori', slot: 'title', name: 'Cacciatore di tesori', chestOnly: true, rarity: 'raro' },
+  { id: 'collezionista', slot: 'title', name: 'Collezionista', chestOnly: true, rarity: 'epico' },
+  { id: 'signore-forzieri', slot: 'title', name: 'Signore dei forzieri', chestOnly: true, rarity: 'leggendario' },
+  { id: 'unico-tra-mille', slot: 'title', name: 'Unico tra mille', chestOnly: true, rarity: 'unico' },
 ];
+
+// ---------- Rarità e casse ----------
+// Ogni rarità ha un colore e una probabilità: più è rara, meno spesso esce.
+export const RARITIES = [
+  { id: 'comune', name: 'Comune', color: '#4cc94c', chance: 45, points: 100 },
+  { id: 'noncomune', name: 'Non comune', color: '#3b8bff', chance: 27, points: 250 },
+  { id: 'raro', name: 'Raro', color: '#a45dff', chance: 15, points: 500 },
+  { id: 'epico', name: 'Epico', color: '#e8455a', chance: 8, points: 1000 },
+  { id: 'leggendario', name: 'Leggendario', color: '#ffd35c', chance: 4, points: 2500 },
+  { id: 'unico', name: 'Unico', color: '#f4f1e8', chance: 1, points: 6000 },
+];
+export const RARITY = Object.fromEntries(RARITIES.map((r) => [r.id, r]));
+
+function rarityFromPrice(p) {
+  if (p <= 40) return 'comune';
+  if (p <= 80) return 'noncomune';
+  if (p <= 150) return 'raro';
+  if (p <= 220) return 'epico';
+  if (p <= 300) return 'leggendario';
+  return 'unico';
+}
+
+// I prezzi sono in punti (10 punti per ogni vecchia moneta).
+export const SHOP = SHOP_BASE.map((i) => ({
+  ...i,
+  price: i.chestOnly ? null : i.price * 10,
+  rarity: i.rarity || (i.price ? rarityFromPrice(i.price) : null),
+}));
+
+/** Estrae una rarità secondo le probabilità (45/27/15/8/4/1 %). */
+export function rollRarity(rng = Math.random) {
+  let x = rng() * 100;
+  for (const r of RARITIES) {
+    if (x < r.chance) return r.id;
+    x -= r.chance;
+  }
+  return 'comune';
+}
+
+/** Apre 3 casse: ognuna dà punti della sua rarità e, se possibile, un cosmetico di quella rarità non ancora posseduto. */
+export function openChests(save, rng = Math.random, n = 3) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const rarity = rollRarity(rng);
+    const pool = SHOP.filter((it) => it.rarity === rarity && !save.profile.owned.includes(it.id));
+    let item = null;
+    let points = RARITY[rarity].points;
+    if (pool.length) {
+      item = pool[Math.floor(rng() * pool.length)];
+      save.profile.owned.push(item.id);
+    } else points *= 2; // hai già tutto di questa rarità: doppi punti
+    out.push({ rarity, points, item: item && { id: item.id, name: item.name, slot: item.slot } });
+  }
+  save.stats.chests = (save.stats.chests || 0) + n;
+  return out;
+}
 
 export const TITLE_NAMES = { apprendista: 'Apprendista', ...Object.fromEntries(SHOP.filter((i) => i.slot === 'title').map((i) => [i.id, i.name])) };
 
 /** Restituisce null se l'oggetto è sbloccato, altrimenti la condizione mancante in italiano. */
 export function lockedReason(save, item) {
+  if (item.chestOnly) return save.profile.owned.includes(item.id) ? null : 'Solo nelle casse dei boss';
   const u = item.unlock;
   if (!u) return null;
   if (u.bosses && bossesDefeated(save) < u.bosses) return `Sconfiggi ${u.bosses} boss`;
@@ -334,8 +403,8 @@ export function buyItem(save, id) {
   if (save.profile.owned.includes(id)) return { ok: false, reason: 'Ce l\'hai già!' };
   const locked = lockedReason(save, item);
   if (locked) return { ok: false, reason: `Bloccato: ${locked}.` };
-  if (save.coins < item.price) return { ok: false, reason: 'Monete insufficienti.' };
-  save.coins -= item.price;
+  if ((save.wallet || 0) < item.price) return { ok: false, reason: 'Punti insufficienti.' };
+  save.wallet -= item.price;
   save.profile.owned.push(id);
   save.stats.purchases = (save.stats.purchases || 0) + 1;
   return { ok: true, item };

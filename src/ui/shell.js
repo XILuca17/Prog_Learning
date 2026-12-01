@@ -36,7 +36,7 @@ export function mountShell(root) {
     el.innerHTML = `
       <span class="stat" title="Serie giornaliera">${sprite('flame', { size: 16 })}${liveStreak(s)}</span>
       <span class="stat xp" title="Livello ${lvl} · ${s.xp}/${next} XP">LV${lvl} <small class="muted">${s.xp}xp</small></span>
-      <span class="stat" title="Monete">${sprite('coin', { size: 16 })}${s.coins}</span>
+      <span class="stat" title="Punti da spendere nel negozio">${sprite('coin', { size: 16 })}${s.wallet ?? 0}</span>
       <span class="stat hearts" title="Cuori: ${s.hearts.count}/${MAX_HEARTS}${wait ? ` · prossimo tra ${Math.ceil(wait / 60000)} min` : ''}" aria-label="Cuori ${s.hearts.count} su ${MAX_HEARTS}">${hearts}</span>
       <a href="#/profilo" class="mini-avatar-link" aria-label="Profilo"></a>`;
     const c = avatarCanvas(s.profile.avatar, 2, 'mini-avatar');

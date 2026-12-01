@@ -480,3 +480,24 @@ kbd { font-family: var(--font-mono); font-size: 12px; background: var(--panel2);
 .map.night { background: repeating-linear-gradient(45deg, #23224a 0 10px, #1d1c40 10px 20px); }
 .map.forest2 { background: repeating-linear-gradient(45deg, #2d4a1e 0 10px, #263f19 10px 20px); }
 .shop .pv-slot { width: 100%; }
+
+/* ---------- Casse del bottino ---------- */
+.chest-title { font-size: 11px; margin: 14px 0 6px; }
+.chests { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.chest { background: none; border: 2px solid var(--rar); border-radius: 6px; padding: 8px 6px; width: 120px; cursor: pointer; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 0 0 0 var(--rar); animation: chest-in .4s ease both; }
+.chest img { width: 64px; height: auto; image-rendering: pixelated; }
+.chest .chest-open, .chest .chest-loot { display: none; }
+.chest.open .chest-closed { display: none; }
+.chest.open .chest-open { display: block; }
+.chest.open .chest-loot { display: block; font-size: 12px; text-align: center; animation: chest-in .35s ease both; }
+.chest.open { box-shadow: 0 0 14px 2px var(--rar); }
+.chest:not(.open):hover { transform: translateY(-2px); }
+.chest.shake { animation: chest-shake .65s linear; }
+.rar-name { display: block; font-family: var(--font-pixel, monospace); font-size: 9px; margin-bottom: 4px; text-shadow: 1px 1px 0 #000; }
+@keyframes chest-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes chest-shake { 0%,100% { transform: none; } 20% { transform: rotate(-8deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(6deg) scale(1.08); } }
+.rarity-tag { font-size: 10px; font-weight: bold; text-shadow: 1px 1px 0 #000; }
+.shop .item { border-top: 3px solid var(--rar, transparent); }
+.drop-table { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; margin: 6px 0 0; }
+.drop-table span { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .chest, .chest.shake, .chest.open .chest-loot { animation: none; } }

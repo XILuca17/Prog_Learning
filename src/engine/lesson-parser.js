@@ -21,7 +21,7 @@ export const TYPE_LABELS = {
   bug: 'Trova il bug',
   order: 'Riordina le righe',
   predict: "Prevedi l'output",
-  boss: 'Boss finale',
+  boss: 'Boss',
 };
 
 function parseFrontMatter(src) {

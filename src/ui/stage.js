@@ -2,7 +2,7 @@
 // esulta quando vinci, si fa male quando sbagli e combatte i boss (3 vite).
 import { getSave } from '../game/store.js';
 import { drawAvatar, drawPet } from '../art/avatar.js';
-import { drawBoss, BOSS_DESIGNS } from '../art/bosses.js';
+import { drawBoss, bossFor } from '../art/bosses.js';
 import { sprite } from '../art/sprites.js';
 import { esc } from './markdown.js';
 import { sfx } from '../audio/sfx.js';
@@ -14,14 +14,15 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
   const save = getSave();
   const av = save.profile.avatar;
   const isBoss = !!lesson.isBoss && lesson.phases?.length;
-  const design = isBoss ? (lesson.section?.index ?? 0) + (lesson.isFinalBoss ? 2 : 0) : 0;
+  const boss = bossFor(lesson);
+  const design = boss.index;
   const el = document.createElement('div');
   el.className = `stage bg-${av.bg || 'nessuno'}${isBoss ? ' boss-stage' : ''}`;
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `
     <div class="stage-floor"></div>
     <div class="actor hero"><canvas class="hero-cv"></canvas><canvas class="pet-cv"></canvas></div>
-    ${isBoss ? `<div class="actor boss"><div class="boss-hp"></div><canvas class="boss-cv"></canvas><div class="boss-name">${esc(BOSS_DESIGNS[design % BOSS_DESIGNS.length].name)}</div></div>` : ''}
+    ${isBoss ? `<div class="actor boss"><div class="boss-hp"></div><canvas class="boss-cv"></canvas><div class="boss-name">${esc(boss.name)}</div></div>` : ''}
     <div class="stage-banner"></div>
     <div class="fx"></div>
     ${isBoss ? `<div class="power">${sprite('sword', { size: 12 })} Potenza ${power}</div>` : ''}`;
@@ -49,7 +50,7 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
     bossEl.querySelector('.boss-hp').innerHTML = Array.from({ length: bossLives }, (_, i) => sprite(i < lives ? 'heart' : 'heartEmpty', { size: 18 })).join('');
   };
   if (bossEl) {
-    drawBoss(bossCv, design, world.color || '#7ee07a', 4);
+    drawBoss(bossCv, design, boss.color, 4);
     drawHp();
     if (lives <= 0) bossEl.classList.add('defeated');
   }
@@ -129,7 +130,7 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
         proj.remove();
       }
       lives = Math.max(0, lives - 1);
-      drawBoss(bossCv, design, world.color, 4, { hurt: true });
+      drawBoss(bossCv, design, boss.color, 4, { hurt: true });
       bossEl.classList.add('hit');
       sfx('hurt');
       particles('colpo', 78, 45, 10);
@@ -140,7 +141,7 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
       setTimeout(() => dmg.remove(), 1100);
       drawHp();
       await wait(animOn() ? 450 : 0);
-      drawBoss(bossCv, design, world.color, 4);
+      drawBoss(bossCv, design, boss.color, 4);
       bossEl.classList.remove('hit');
       hero.classList.remove('dash');
       pose('idle');

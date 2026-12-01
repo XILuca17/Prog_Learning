@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   newSave, loseHeart, refreshHearts, HEART_REGEN_MS, touchStreak, liveStreak, scheduleMistake, reviewSuccess,
-  dueReviews, completeLevel, buyItem, checkBadges, migrateSave, validateImport, playerLevel,
+  dueReviews, completeLevel, buyItem, checkBadges, migrateSave, validateImport, playerLevel, RARITIES,
 } from '../src/game/rules.js';
 
 const DAY = 86400000;
@@ -50,15 +50,31 @@ test('ricompense, negozio e badge', () => {
   const again = completeLevel(s, { key: 'python/1', type: 'code', baseXp: 20, attempts: 1, hintsUsed: 0, solutionSeen: false }, T0);
   assert.equal(again.xp, 2);
   const seen = completeLevel(s, { key: 'python/2', type: 'code', baseXp: 20, attempts: 5, hintsUsed: 2, solutionSeen: true }, T0);
-  assert.equal(seen.coins, 0);
+  assert.equal(seen.earned, 50);
   assert.equal(seen.stars, 1);
-  s.coins = 100;
+  s.wallet = 1000;
   assert.equal(buyItem(s, 'berretto').ok, true);
   assert.equal(buyItem(s, 'berretto').ok, false);
   assert.equal(buyItem(s, 'corona').ok, false);
   const b = checkBadges(s, [], T0).map((x) => x.id);
   assert.ok(b.includes('primo-passo'));
   assert.equal(playerLevel(0), 1);
+});
+
+test('casse del boss', () => {
+  const s = newSave(T0);
+  let i = 0;
+  const seq = [0.1, 0.0, 0.5, 0.0, 0.995, 0.0];
+  const r = completeLevel(s, { key: 'python/6', type: 'boss', baseXp: 50, attempts: 1, hintsUsed: 0, solutionSeen: false }, T0, () => seq[i++ % seq.length]);
+  assert.equal(r.chests.length, 3);
+  assert.deepEqual(r.chests.map((c) => c.rarity), ['comune', 'noncomune', 'unico']);
+  assert.ok(r.chests.every((c) => c.item && s.profile.owned.includes(c.item.id)));
+  const again = completeLevel(s, { key: 'python/6', type: 'boss', baseXp: 50, attempts: 1, hintsUsed: 0, solutionSeen: false }, T0);
+  assert.equal(again.chests.length, 0);
+  let tot = 0; for (const x of RARITIES) tot += x.chance;
+  assert.equal(tot, 100);
+  const m = migrateSave({ coins: 7, levels: { 'a/1': { done: true, points: 300 } } });
+  assert.equal(m.wallet, 370);
 });
 
 test('import/export: validazione e migrazione', () => {

@@ -18,7 +18,20 @@ import { isUnlocked } from './map.js';
 import { isTouch, isPhone } from './device.js';
 import { createStage } from './stage.js';
 import { sectionPower } from '../game/rules.js';
-import { BOSS_DESIGNS } from '../art/bosses.js';
+import { bossFor } from '../art/bosses.js';
+import { chestURL } from '../art/chest.js';
+import { RARITY, SHOP_CATEGORIES } from '../game/rules.js';
+
+// Una cassa del bottino: chiusa finché non la tocchi, poi mostra rarità, punti e oggetto.
+function chestHTML(c, i) {
+  const r = RARITY[c.rarity];
+  const loot = c.item ? `${esc(SHOP_CATEGORIES[c.item.slot] || '')}: <b>${esc(c.item.name)}</b><br>` : '';
+  return `<button type="button" class="chest" data-rarity="${r.id}" style="--rar:${r.color};animation-delay:${i * 0.12}s" aria-label="Cassa ${i + 1}: tocca per aprirla">
+    <img class="px chest-closed" src="${chestURL(r.color)}" alt="">
+    <img class="px chest-open" src="${chestURL(r.color, true)}" alt="">
+    <span class="chest-loot"><span class="rar-name" style="color:${r.color}">${esc(r.name)}</span>${loot}+${c.points} punti</span>
+  </button>`;
+}
 
 const KEYS_BAR = ['(', ')', '{', '}', '[', ']', ':', ';', '"', "'", '=', '<', '>', '+', '-', '*', '/', '_', '.', ',', '#', '$', '&', '|', '!', '⇥'];
 
@@ -159,8 +172,8 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   const bossLives = isPhased ? phases.length : 0;
   const power = lesson.isBoss ? sectionPower(save, world, lesson.section) : 0;
   const stage = createStage(main.querySelector('.stage-slot'), { world, lesson, bossLives, bossLivesLeft: bossLives - state.phase, power });
-  const bossName = isPhased ? BOSS_DESIGNS[((lesson.section?.index ?? 0) + (lesson.isFinalBoss ? 2 : 0)) % BOSS_DESIGNS.length].name : '';
-  stage.intro(isPhased ? `${bossName}: «Toglimi 3 vite, se ci riesci!»` : `Livello ${n}: si parte!`);
+  const bossInfo = bossFor(lesson);
+  stage.intro(isPhased ? `${bossInfo.name}: «${bossInfo.taunt}»` : `Livello ${n}: si parte!`);
   const goCode = document.createElement('button');
   goCode.className = 'btn green go-code';
   goCode.textContent = isPredict ? 'Vai a prevedere →' : 'Vai al codice →';
@@ -397,14 +410,14 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
        <div class="big-stars" aria-label="${rewards.stars} stelle su 3">${stars}</div>
        <div class="rewards">
          <span>+${rewards.xp} XP</span>
-         <span>${sprite('star', { size: 18 })} +${rewards.points} punti</span>
-         <span>${sprite('coin', { size: 18 })} +${rewards.coins}</span>
+         <span>${sprite('coin', { size: 18 })} +${rewards.earned} punti</span>
          ${review ? `<span>${sprite('heart', { size: 18 })} +1</span>` : ''}
          ${rewards.streak.extended ? `<span>${sprite('flame', { size: 18 })} ${rewards.streak.current}</span>` : ''}
        </div>
        ${reviewOutcome === 'mastered' ? '<p>Argomento padroneggiato: esce dal ripasso!</p>' : ''}
        ${levelUp ? `<p class="pixel" style="color:var(--accent);font-size:11px">LEVEL UP! Ora sei LV ${playerLevel(getSave().xp)}</p>` : ''}
        ${state.solutionSeen ? '<p class="muted">Hai guardato la soluzione: ricompensa ridotta. Riprova più avanti per le 3 stelle!</p>' : ''}
+       ${rewards.chests.length ? `<h3 class="pixel chest-title">Bottino del boss: apri le casse!</h3><div class="chests">${rewards.chests.map((c, i) => chestHTML(c, i)).join('')}</div>` : ''}
        ${badges.map((b) => `<p>${sprite(b.icon, { size: 22 })} Nuovo badge: <b>${esc(b.name)}</b></p>`).join('')}
        <div class="actions">
          ${review ? '<a class="btn green" href="#/ripasso">Continua il ripasso</a>' : hasNext ? `<a class="btn green" href="#/livello/${world.id}/${nextN}">Prossimo livello →</a>` : `<a class="btn green" href="#/">Scegli un altro mondo</a>`}
@@ -417,6 +430,20 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     m.el.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => m.close()));
     m.el.querySelector('[data-close]').onclick = () => m.close();
     if (badges.length) setTimeout(() => sfx('badge'), 700);
+    m.el.querySelectorAll('.chest').forEach((ch) =>
+      ch.addEventListener('click', () => {
+        if (ch.classList.contains('open')) return;
+        ch.classList.add('shake');
+        sfx('click');
+        setTimeout(() => {
+          ch.classList.remove('shake');
+          ch.classList.add('open');
+          const r = ch.dataset.rarity;
+          sfx(r === 'leggendario' || r === 'unico' ? 'levelup' : r === 'epico' || r === 'raro' ? 'badge' : 'coin');
+          if (r !== 'comune') confetti(r === 'unico' || r === 'leggendario' ? 'fuochi' : 'stelle');
+        }, getSave().settings.animations ? 650 : 0);
+      }),
+    );
   };
 
   // ----- Suggerimenti -----

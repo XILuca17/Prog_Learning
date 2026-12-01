@@ -8,6 +8,18 @@ import { avatarCanvas } from '../art/avatar.js';
 import { esc, renderMarkdown } from './markdown.js';
 import { whereLabel } from './home.js';
 import { sectionPower } from '../game/rules.js';
+import { drawBoss, bossFor } from '../art/bosses.js';
+
+const bossImgCache = new Map();
+function bossImg(sectionIndex) {
+  const b = bossFor({ section: { index: sectionIndex } });
+  if (!bossImgCache.has(b.index)) {
+    const c = document.createElement('canvas');
+    drawBoss(c, b.index, b.color, 3);
+    bossImgCache.set(b.index, c.toDataURL());
+  }
+  return `<img class="px boss-mini" src="${bossImgCache.get(b.index)}" alt="" style="width:60px;height:auto">`;
+}
 
 const XS = [50, 72, 78, 56, 30, 22, 44, 70, 76, 52, 28, 24];
 
@@ -36,8 +48,8 @@ export async function renderMap(main, worldId) {
     const bp = s.bossProgress?.[key];
     const stars = done ? Array.from({ length: 3 }, (_, j) => sprite(j < s.levels[key].stars ? 'star' : 'starEmpty', { size: 12 })).join('') : '';
     const cls = ['node', done ? 'done' : '', !unlocked ? 'locked' : '', isBoss ? 'boss' : '', i === current ? 'current' : ''].join(' ');
-    const title = titles[i] || (isBoss ? 'Boss' : `Livello ${lvl}`);
-    const inner = isBoss ? sprite('castle', { size: 60 }) + (bp && !done ? `<span class="tag" style="top:-22px">vite tolte ${bp}/3</span>` : '') : !unlocked ? sprite('lock', { size: 22 }) : `<span>${lvl}</span>`;
+    const title = isBoss ? `${bossFor({ section: { index: w.sectionOf[i] } }).name}: ${(titles[i] || 'Boss').replace(/^Boss:\s*/, '')}` : titles[i] || `Livello ${lvl}`;
+    const inner = isBoss ? bossImg(w.sectionOf[i]) + (bp && !done ? `<span class="tag" style="top:-22px">vite tolte ${bp}/3</span>` : '') : !unlocked ? sprite('lock', { size: 22 }) : `<span>${lvl}</span>`;
     const label = `${isBoss ? 'Boss' : `Livello ${lvl}`}: ${title}${done ? ', completato' : unlocked ? '' : ', bloccato'}`;
     const tag = `<span class="tag">${esc(title)}</span>`;
     const body = `${inner}${stars ? `<span class="stars">${stars}</span>` : ''}${tag}`;
