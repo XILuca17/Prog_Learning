@@ -33,6 +33,8 @@ export function cleanEnv(extra = {}) {
 // ---------- Prelude dei test per linguaggio ----------
 
 const JAVA_TESTS = (tests, mainClass) => `import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
 import java.io.*;
 
 public class PixelTests {

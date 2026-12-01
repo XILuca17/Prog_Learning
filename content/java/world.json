@@ -6,6 +6,54 @@
   "editor": "java",
   "indent": "    ",
   "description": "Java è usato ovunque: app Android, banche, server enormi. È ordinato e rigoroso: ogni cosa vive dentro una **classe**. Il codice viene compilato con `javac` ed eseguito dalla JVM installata sul tuo Mac, dentro una sandbox.",
-  "levels": ["01-main.md", "02-tipi.md", "03-condizioni.md", "04-array.md", "05-oggetti.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "main, tipi, condizioni, array e oggetti",
+      "levels": [
+        "01-main.md",
+        "02-tipi.md",
+        "03-condizioni.md",
+        "04-array.md",
+        "05-oggetti.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Stringhe e collezioni",
+      "description": "String, ArrayList, HashMap, static e iteratori",
+      "levels": [
+        "s2/01-stringhe.md",
+        "s2/02-arraylist.md",
+        "s2/03-mappe.md",
+        "s2/04-statici.md",
+        "s2/05-iteratori.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Programmazione a oggetti",
+      "description": "ereditarietà, interfacce, eccezioni, enum e record",
+      "levels": [
+        "s3/01-ereditarieta.md",
+        "s3/02-interfacce.md",
+        "s3/03-eccezioni.md",
+        "s3/04-enum.md",
+        "s3/05-equals.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Java moderno",
+      "description": "generics, lambda, stream, Optional e sealed",
+      "levels": [
+        "s4/01-generici.md",
+        "s4/02-lambda.md",
+        "s4/03-stream.md",
+        "s4/04-optional.md",
+        "s4/05-sealed.md"
+      ],
+      "boss": "s4/boss.md"
+    }
+  ]
 }
