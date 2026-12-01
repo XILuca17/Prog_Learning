@@ -17,8 +17,20 @@ func check(nome string, cond bool, msg ...string) {
 	m = pcstrings.ReplaceAll(pcstrings.ReplaceAll(m, "\\n", "\\\\n"), "|", "/")
 	if cond { pcfmt.Printf("##TEST|OK|%s|\\n", nome) } else { pcfmt.Printf("##TEST|FAIL|%s|%s\\n", nome, m) }
 }
+func pcSame(a, b interface{}) bool {
+	fa, oka := a.(float64)
+	fb, okb := b.(float64)
+	if oka && okb {
+		d := fa - fb
+		if d < 0 { d = -d }
+		m := 1.0
+		if fa > m { m = fa } else if -fa > m { m = -fa }
+		return d <= 1e-9*m
+	}
+	return pcreflect.DeepEqual(a, b)
+}
 func eq(nome string, ottenuto, atteso interface{}) {
-	check(nome, pcreflect.DeepEqual(ottenuto, atteso), pcfmt.Sprintf("atteso %#v, ottenuto %#v", atteso, ottenuto))
+	check(nome, pcSame(ottenuto, atteso), pcfmt.Sprintf("atteso %#v, ottenuto %#v", atteso, ottenuto))
 }
 func main() {
 	${hasMain ? 'pcUserMain()' : ''}

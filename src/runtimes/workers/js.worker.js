@@ -40,6 +40,8 @@ declare const OUTPUT: string;
 
 function deepEqual(a, b) {
   if (Object.is(a, b)) return true;
+  // decimali con tolleranza (0.1 + 0.2 vale come 0.3)
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
   if (typeof a !== typeof b || a === null || b === null || typeof a !== 'object') return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;
   if (a instanceof Map && b instanceof Map) return deepEqual([...a], [...b]);

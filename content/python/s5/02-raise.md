@@ -38,12 +38,7 @@ Scrivi un validatore di password:
 
 # Codice
 ```python
-class PasswordNonValida(Exception):
-    pass
-
-
-def valida(password):
-    pass
+# scrivi qui le classi delle eccezioni e la funzione valida
 ```
 
 # Test

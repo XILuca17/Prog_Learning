@@ -49,10 +49,13 @@ export function evaluate(lesson, result, mode = 'test') {
   if (lesson.expectedOutput != null) {
     const got = normalizeOutput(stdout);
     const want = normalizeOutput(lesson.expectedOutput);
+    // elastico: spazi multipli o tabulazioni contano come un solo spazio
+    const loose = (x) => x.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n');
+    const same = got === want || loose(got) === loose(want);
     tests.push({
       name: "L'output è corretto",
-      ok: got === want,
-      message: got === want ? '' : `Atteso:\n${want}\n\nOttenuto:\n${got || '(niente)'}`,
+      ok: same,
+      message: same ? '' : `Atteso:\n${want}\n\nOttenuto:\n${got || '(niente)'}`,
       kind: 'output',
     });
   }
@@ -69,7 +72,7 @@ export function evaluate(lesson, result, mode = 'test') {
 
 /** Confronto per gli esercizi "prevedi l'output": entrambe le stringhe normalizzate. */
 export function comparePrediction(prediction, actual) {
-  const a = normalizeOutput(prediction).split('\n').map((l) => l.trim()).join('\n');
-  const b = normalizeOutput(actual).split('\n').map((l) => l.trim()).join('\n');
+  const a = normalizeOutput(prediction).split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n');
+  const b = normalizeOutput(actual).split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n');
   return a === b;
 }

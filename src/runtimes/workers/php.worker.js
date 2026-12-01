@@ -9,8 +9,18 @@ const HARNESS = `<?php
 function check($nome, $cond, $msg = 'condizione falsa') {
   echo "##TEST|" . ($cond ? "OK" : "FAIL") . "|" . $nome . "|" . ($cond ? "" : str_replace(["\\n", "|"], ["\\\\n", "/"], (string)$msg)) . "\\n";
 }
+function __pc_same($a, $b) {
+  // 5 e 5.0 valgono uguale; decimali con tolleranza; array confrontati elemento per elemento
+  if ((is_int($a) || is_float($a)) && (is_int($b) || is_float($b))) return abs($a - $b) <= 1e-9 * max(1, abs($a), abs($b));
+  if (is_array($a) && is_array($b)) {
+    if (count($a) !== count($b) || array_keys($a) !== array_keys($b)) return false;
+    foreach ($a as $k => $v) { if (!__pc_same($v, $b[$k])) return false; }
+    return true;
+  }
+  return $a === $b;
+}
 function eq($nome, $ottenuto, $atteso) {
-  check($nome, $ottenuto === $atteso, "atteso " . var_export($atteso, true) . ", ottenuto " . var_export($ottenuto, true));
+  check($nome, __pc_same($ottenuto, $atteso), "atteso " . var_export($atteso, true) . ", ottenuto " . var_export($ottenuto, true));
 }
 function __pc_err($e, $file) {
   $line = $e->getLine();

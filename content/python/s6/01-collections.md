@@ -31,9 +31,6 @@ Scrivi usando `collections`:
 
 # Codice
 ```python
-from collections import Counter, defaultdict, deque
-
-
 def lettera_piu_comune(testo):
     pass
 

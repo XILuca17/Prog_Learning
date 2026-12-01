@@ -11,8 +11,23 @@ def _pc_check(nome, cond, msg="condizione falsa"):
     m = "" if ok else str(msg).replace("\n", "\\n").replace("|", "/")
     print(f"##TEST|{'OK' if ok else 'FAIL'}|{nome}|{m}")
 
+def _pc_same(a, b):
+    # confronto "elastico": decimali con tolleranza, liste e tuple equivalenti
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b or abs(a - b) <= 1e-9 * max(1.0, abs(a), abs(b))
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_pc_same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_pc_same(a[k], b[k]) for k in a)
+    try:
+        return a == b
+    except Exception:
+        return False
+
 def _pc_eq(nome, ottenuto, atteso):
-    _pc_check(nome, ottenuto == atteso, f"atteso {atteso!r}, ottenuto {ottenuto!r}")
+    _pc_check(nome, _pc_same(ottenuto, atteso), f"atteso {atteso!r}, ottenuto {ottenuto!r}")
 
 def _pc_format_exc(e, filename):
     tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == filename]

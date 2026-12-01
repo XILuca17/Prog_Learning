@@ -10,8 +10,17 @@ require "stringio"
 def check(nome, cond, msg = "condizione falsa")
   puts "##TEST|#{cond ? 'OK' : 'FAIL'}|#{nome}|#{cond ? '' : msg.to_s.gsub("\\n", "\\\\n").gsub("|", "/")}"
 end
+def __pc_same(a, b)
+  if a.is_a?(Numeric) && b.is_a?(Numeric) && (a.is_a?(Float) || b.is_a?(Float))
+    return (a - b).abs <= 1e-9 * [1.0, a.abs, b.abs].max
+  end
+  if a.is_a?(Array) && b.is_a?(Array)
+    return a.size == b.size && a.zip(b).all? { |x, y| __pc_same(x, y) }
+  end
+  a == b
+end
 def eq(nome, ottenuto, atteso)
-  check(nome, ottenuto == atteso, "atteso #{atteso.inspect}, ottenuto #{ottenuto.inspect}")
+  check(nome, __pc_same(ottenuto, atteso), "atteso #{atteso.inspect}, ottenuto #{ottenuto.inspect}")
 end
 def __pc_line(e, file)
   if e.is_a?(SyntaxError)

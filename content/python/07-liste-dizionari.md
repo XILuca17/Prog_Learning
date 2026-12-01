@@ -41,9 +41,8 @@ Suggerimento: `frase.lower().split()` trasforma la frase in una lista di parole 
 # Codice
 ```python
 def conta_parole(frase):
-    conteggi = {}
     # scrivi qui
-    return conteggi
+    pass
 ```
 
 # Test
