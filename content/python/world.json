@@ -6,6 +6,80 @@
   "editor": "python",
   "indent": "    ",
   "description": "Python è il linguaggio perfetto per cominciare: si legge quasi come l'inglese. Qui il codice gira davvero, con **CPython** compilato in WebAssembly direttamente nel tuo browser, anche offline.",
-  "levels": ["01-ciao.md", "02-variabili.md", "03-stringhe.md", "04-condizioni.md", "05-cicli.md", "06-funzioni.md", "07-liste-dizionari.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "variabili, condizioni, cicli, funzioni",
+      "levels": [
+        "01-ciao.md",
+        "02-variabili.md",
+        "03-stringhe.md",
+        "04-condizioni.md",
+        "05-cicli.md",
+        "06-funzioni.md",
+        "07-liste-dizionari.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Strutture dati",
+      "description": "tuple, set, slicing, comprehension, ordinamenti",
+      "levels": [
+        "s2/01-tuple.md",
+        "s2/02-set.md",
+        "s2/03-slicing.md",
+        "s2/04-comprehension.md",
+        "s2/05-ordinare.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Funzioni avanzate",
+      "description": "*args, closure, lambda, ricorsione, decoratori",
+      "levels": [
+        "s3/01-args.md",
+        "s3/02-scope.md",
+        "s3/03-lambda.md",
+        "s3/04-ricorsione.md",
+        "s3/05-decoratori.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Programmazione a oggetti",
+      "description": "classi, metodi speciali, ereditarietà, property, dataclass",
+      "levels": [
+        "s4/01-classi.md",
+        "s4/02-dunder.md",
+        "s4/03-ereditarieta.md",
+        "s4/04-property.md",
+        "s4/05-dataclass.md"
+      ],
+      "boss": "s4/boss.md"
+    },
+    {
+      "title": "Errori e iteratori",
+      "description": "eccezioni, generatori, iteratori, context manager",
+      "levels": [
+        "s5/01-eccezioni.md",
+        "s5/02-raise.md",
+        "s5/03-generatori.md",
+        "s5/04-iteratori.md",
+        "s5/05-with.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Python moderno",
+      "description": "collections, itertools, match, regex, JSON e tipi",
+      "levels": [
+        "s6/01-collections.md",
+        "s6/02-itertools.md",
+        "s6/03-match.md",
+        "s6/04-regex.md",
+        "s6/05-json-typing.md"
+      ],
+      "boss": "s6/boss.md"
+    }
+  ]
 }

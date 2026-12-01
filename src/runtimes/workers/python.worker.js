@@ -74,6 +74,9 @@ self.onmessage = async (e) => {
       const { loadPyodide } = await import(/* @vite-ignore */ url);
       py = await loadPyodide({ indexURL: m.base + 'runtimes/pyodide/' });
       py.runPython(HARNESS);
+      // Limite prudente: nel browser lo stack è piccolo e una ricorsione infinita
+      // manderebbe in crash l'interprete invece di dare un normale RecursionError.
+      py.runPython('import sys; sys.setrecursionlimit(350)');
       lockDownWorkerGlobals();
       self.postMessage({ type: 'ready', info: { version: py.version } });
     } catch (err) {
@@ -97,7 +100,16 @@ self.onmessage = async (e) => {
       }
       if (r.testError) result.error = { ...r.testError, inTests: true };
     } catch (err) {
-      result = { stdout: '', stderr: '', error: { message: String(err && err.message || err) } };
+      const msg = String(err && err.message || err);
+      const fatal = /fatally failed|Maximum call stack|RangeError/i.test(msg);
+      result = {
+        stdout: '',
+        stderr: '',
+        fatal,
+        error: fatal
+          ? { type: 'RecursionError', message: 'Il programma è andato troppo in profondità (ricorsione infinita?) e Python è stato riavviato.', text: msg.slice(0, 300) }
+          : { message: msg },
+      };
     }
     self.postMessage({ type: 'result', id: m.id, result });
   }

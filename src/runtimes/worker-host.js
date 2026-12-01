@@ -76,6 +76,8 @@ export class WorkerRuntime {
         if (m.type === 'result') {
           clearTimeout(timer);
           w.removeEventListener('message', onMsg);
+          // il runtime si è rotto (es. stack esaurito): lo ricreiamo alla prossima esecuzione
+          if (m.result && m.result.fatal) this.kill();
           resolve({ ...m.result, durationMs: Math.round(performance.now() - t0) });
         }
       };
