@@ -1,11 +1,13 @@
 // Punto di ingresso: shell, router, service worker.
 import './styles/main.css';
-import { StyleModule } from 'style-mod';
-import { pixelHighlight } from './editor/editor.js';
 import { mountShell } from './ui/shell.js';
 import { renderHome } from './ui/home.js';
 import { renderMap } from './ui/map.js';
-import { renderLevel, leaveLevel } from './ui/level.js';
+// la schermata del livello (con l'editor di codice) si carica solo quando serve
+let levelModule = null;
+const loadLevel = async () => (levelModule ||= await import('./ui/level.js'));
+const renderLevel = async (...args) => (await loadLevel()).renderLevel(...args);
+const leaveLevel = () => levelModule?.leaveLevel();
 import { renderReview } from './ui/review.js';
 import { renderProfile } from './ui/profile.js';
 import { renderShop } from './ui/shop.js';
@@ -25,7 +27,6 @@ watchDevice(() => {
   // passando da telefono a computer (o viceversa) ridisegniamo la schermata corrente
   if (!/^#\/livello|^#\/ripasso\//.test(location.hash)) route();
 });
-StyleModule.mount(document, pixelHighlight.module);
 const main = mountShell(document.getElementById('app'));
 // i blocchi di codice che scorrono devono essere raggiungibili anche da tastiera (accessibilità)
 new MutationObserver(() => main.querySelectorAll('pre:not([tabindex])').forEach((p) => p.setAttribute('tabindex', '0'))).observe(main, { childList: true, subtree: true });

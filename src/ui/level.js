@@ -5,7 +5,7 @@ import {
 } from '../game/rules.js';
 import { PV, PET } from '../game/config.js';
 import { difficultyOf, newFight, takeDamage, registerSubmit, activePet, usesLeft, consumeUse } from '../game/pets.js';
-import { bugHelp, tartarugaHelp, gufoHelp, volpeHelp, gattoHelp, unicornoHelp } from '../engine/pet-help.js';
+import { PET_HELPS } from '../engine/pet-help.js';
 import { petCanvas } from '../art/avatar.js';
 import { keysFor, applyKey } from '../editor/keys.js';
 import { parseAsciiTables, compareTables, queryIsOrdered, gridToText } from '../engine/table-compare.js';
@@ -600,7 +600,6 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   // ----- Aiuto del pet equipaggiato (non riduce le stelle, non mostra mai la soluzione) -----
   const petHelpEl = $('.pet-help');
   const petBtn = $('[data-act="pet"]');
-  const NEEDS_VERDICT = { bug: true, tartaruga: true, gatto: true, unicorno: true };
   const refreshPetButton = () => {
     const s = getSave();
     const pet = activePet(s);
@@ -626,21 +625,18 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     const pet = activePet(s);
     if (!pet || usesLeft(s, key, inFight ? s.fight : null) <= 0) return;
     const v = state.lastVerdict;
-    if (NEEDS_VERDICT[pet.id] && (!v || v.passed)) {
-      showPetBubble(pet, 'Prima prova il codice (Esegui o ' + (isPhased ? 'Attacca' : 'Verifica') + '): ti aiuto quando qualcosa va storto. L\'uso non è stato consumato.');
+    const def = PET_HELPS[pet.id];
+    if (!def) return;
+    if (def.needsVerdict && (!v || v.passed)) {
+      showPetBubble(pet, 'Prima prova il codice (Prova o ' + (isPhased ? 'Attacca' : 'Verifica') + '): ti aiuto quando qualcosa va storto. L\'uso non è stato consumato.');
       return;
     }
     let help;
-    if (pet.id === 'bug') help = bugHelp(v);
-    else if (pet.id === 'tartaruga') help = tartarugaHelp(rtId, v);
-    else if (pet.id === 'gufo') help = gufoHelp(lesson);
-    else if (pet.id === 'volpe') help = volpeHelp(rtId, lesson);
-    else if (pet.id === 'gatto') help = gattoHelp(rtId, v);
-    else if (pet.id === 'unicorno' && state.widget.isTable)
+    if (pet.id === 'unicorno' && state.widget.isTable)
       help = state.tableDiff
         ? { ok: true, html: `✨ La tua tabella è giusta fino a qui: la prima cella diversa è nella <b>riga ${state.tableDiff.row}</b>${state.tableDiff.row === 0 ? ' (intestazioni)' : ''}, <b>colonna ${state.tableDiff.col}</b>.` }
         : { ok: false, html: '✨ Non c\'è una cella precisa da indicare: controlla il numero di righe e di colonne.' };
-    else if (pet.id === 'unicorno') help = unicornoHelp(v, { isPredict, prediction: state.lastPrediction, actual: v.stdout });
+    else help = def.run({ language: rtId, verdict: v, lesson, isPredict, prediction: state.lastPrediction });
     if (!help) return;
     if (help.ok) {
       update((st) => consumeUse(st, key, inFight ? st.fight : null));

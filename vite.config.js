@@ -56,6 +56,11 @@ function versionFile() {
     name: 'pixelcode-version',
     writeBundle(opts) {
       fs.writeFileSync(path.join(opts.dir, 'version.json'), JSON.stringify({ build: BUILD_ID }));
+      // file leggeri dell'app (script, stili, font) da salvare subito per l'uso offline;
+      // i linguaggi pesanti (WebAssembly, compilatore TypeScript) si salvano solo quando si usano
+      const dir = path.join(opts.dir, 'assets');
+      const files = fs.readdirSync(dir).filter((f) => /\.(js|css|woff2)$/.test(f) && fs.statSync(path.join(dir, f)).size <= 700 * 1024);
+      fs.writeFileSync(path.join(opts.dir, 'precache.json'), JSON.stringify(files.map((f) => `./assets/${f}`)));
     },
   };
 }

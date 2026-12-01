@@ -18,7 +18,13 @@ async function precacheShell() {
   try {
     const html = await (await fetch('./index.html', { cache: 'no-cache' })).text();
     const urls = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)].map((m) => m[1]);
-    await Promise.all(urls.map((u) => c.add(u).catch(() => {})));
+    // elenco generato dalla build: anche le parti caricate più tardi (livello, editor)
+    try {
+      urls.push(...(await (await fetch('./precache.json', { cache: 'no-cache' })).json()));
+    } catch {
+      /* build senza elenco */
+    }
+    await Promise.all([...new Set(urls)].map((u) => c.add(u).catch(() => {})));
   } catch {
     /* offline durante l'installazione: si riproverà */
   }
@@ -103,6 +109,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
   if (url.pathname.endsWith('/version.json')) return; // sempre dalla rete: serve a scoprire le versioni nuove
   if (url.pathname.includes('/runtimes/')) return e.respondWith(cacheFirst(RUNTIMES, req));
+  // file pesanti con hash (WebAssembly, compilatore TypeScript): nella cache dei linguaggi, che resta tra le versioni
+  if (url.pathname.includes('/assets/') && /\.(wasm|data|zip|gz|tar|so|dat)$|typescript-/.test(url.pathname)) return e.respondWith(cacheFirst(RUNTIMES, req));
   if (url.pathname.includes('/assets/')) return e.respondWith(cacheFirst(APP, req));
   if (url.pathname.includes('/content/')) return e.respondWith(networkFirst(CONTENT, req));
   if (req.mode === 'navigate') return e.respondWith(networkFirst(APP, req, './index.html'));

@@ -10,6 +10,10 @@ const ok = (n, c, x = '') => results.push(`${c ? '✔' : '✘'} ${n}${x ? ` — 
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext();
+  // tutorial già visto (altrimenti la sua finestra copre l'avviso di aggiornamento)
+  await ctx.addInitScript(() => {
+    if (!localStorage.getItem('pixelcode:save:v2')) localStorage.setItem('pixelcode:save:v2', JSON.stringify({ version: 2, xp: 0, levels: {}, settings: { tutorialDone: true } }));
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

@@ -1,6 +1,5 @@
 // Mini renderer Markdown per le lezioni: paragrafi, titoli, elenchi, codice,
 // grassetto, corsivo, codice in linea, link. Tutto il testo viene sanificato.
-import { highlightToHTML } from '../editor/editor.js';
 
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -34,7 +33,7 @@ export async function renderMarkdown(md, defaultLang = '') {
       while (i < lines.length && lines[i].trim() !== fence[1]) buf.push(lines[i++]);
       i++;
       const code = buf.join('\n');
-      const html = lang && lang !== 'text' && lang !== 'output' ? await highlightToHTML(code, lang) : esc(code);
+      const html = lang && lang !== 'text' && lang !== 'output' ? await (await import('../editor/editor.js')).highlightToHTML(code, lang) : esc(code);
       out.push(`<pre class="code-block${lang === 'output' ? ' output' : ''}"><code>${html}</code></pre>`);
       continue;
     }

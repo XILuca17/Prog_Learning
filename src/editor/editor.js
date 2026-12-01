@@ -207,3 +207,7 @@ export async function highlightToHTML(code, language) {
   if (pos < code.length) html += escapeHtml(code.slice(pos));
   return html;
 }
+
+// gli stili dell'evidenziazione servono anche fuori dall'editor (esempi nelle lezioni)
+import { StyleModule } from 'style-mod';
+if (typeof document !== 'undefined') StyleModule.mount(document, pixelHighlight.module);

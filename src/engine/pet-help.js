@@ -166,3 +166,17 @@ export function unicornoHelp(verdict, { isPredict = false, prediction = '', actu
     html: `✨ Nel test «${esc(t.name)}» i risultati sono uguali per i primi ${d.index} caratteri, poi divergono${d.line > 1 ? ` (riga ${d.line}, colonna ${d.col})` : ` (carattere ${d.col})`}:<pre class="code-block diff">atteso:   ${mark(expected)}\nottenuto: ${mark(got)}</pre>`,
   };
 }
+
+/**
+ * Abilità "aiuto" dei pet, per id (i dati dei pet sono in game/config.js).
+ * ctx: { language, verdict, lesson, isPredict, prediction, needsVerdict }
+ * Per aggiungere un pet con un aiuto nuovo: una voce in config.js + una funzione qui.
+ */
+export const PET_HELPS = {
+  bug: { needsVerdict: true, run: (c) => bugHelp(c.verdict) },
+  tartaruga: { needsVerdict: true, run: (c) => tartarugaHelp(c.language, c.verdict) },
+  gufo: { needsVerdict: false, run: (c) => gufoHelp(c.lesson) },
+  volpe: { needsVerdict: false, run: (c) => volpeHelp(c.language, c.lesson) },
+  gatto: { needsVerdict: true, run: (c) => gattoHelp(c.language, c.verdict) },
+  unicorno: { needsVerdict: true, run: (c) => unicornoHelp(c.verdict, { isPredict: c.isPredict, prediction: c.prediction, actual: c.verdict?.stdout }) },
+};

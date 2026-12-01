@@ -194,7 +194,7 @@ export const PETS = {
   nessuno: 'Nessuno', bug: 'Bug', scoiattolo: 'Scoiattolo', tartaruga: 'Tartaruga', gufo: 'Gufo', polpo: 'Polpo',
   volpe: 'Volpe', golem: 'Golem', gatto: 'Gatto del debug', draghetto: 'Draghetto', fenice: 'Fenice', unicorno: 'Unicorno',
 };
-const PET_ART = {
+export const PET_ART = {
   bug: { c: { r: '#e0475b', R: '#9c2a3f' }, rows: ['..k....k..', '...k..k...', '..kkkkkk..', '.kwkkkkwk.', 'kkrrrkrrrk', 'krRrrkrRrk', 'krrrrkrrrk', '.krRrkrRk.', 'k.kkkkkk.k'] },
   scoiattolo: { c: { n: '#c97a3e', N: '#7a4520', w: '#f4f1e8' }, rows: ['.kkk...k.k', 'knnnk.knkn', 'knNnk.knnk', 'knnNkknwkk', '.knnkknnnk', '..knknwwk.', '..knnnnnk.', '..kNnnnNk.', '...kk.kk..'] },
   tartaruga: { c: { g: '#4cc94c', G: '#2f7a3c', s: '#c8e6a0' }, rows: ['..........', '...kkkk...', '..kGgGgk..', '.kgGgGgGkk', '.kGgGgGgkw', 'kkkkkkkkkk', 'ksk....sks', '.k......k.', '..........'] },
