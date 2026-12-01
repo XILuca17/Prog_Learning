@@ -14,7 +14,10 @@
     "test": "node --test tests/*.test.mjs",
     "validate": "node scripts/validate-content.mjs",
     "test:e2e:affidabilita": "node tests/e2e/phase1.cjs",
-    "test:e2e:sw": "node tests/e2e/sw-update.cjs"
+    "test:e2e:sw": "node tests/e2e/sw-update.cjs",
+    "test:e2e:schermate": "node tests/e2e/screens.cjs",
+    "test:e2e:editor": "node tests/e2e/mobile-editor.cjs",
+    "test:e2e:prestazioni": "node tests/e2e/perf.cjs"
   },
   "license": "MIT",
   "devDependencies": {
