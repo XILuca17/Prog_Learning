@@ -168,12 +168,13 @@ export function describeFailure(language, verdict) {
     return {
       title: 'Tempo scaduto ⏰',
       body: 'Il programma ci ha messo troppo ed è stato fermato. Spesso è un ciclo infinito: controlla che la condizione del ciclo prima o poi diventi falsa.',
+      next: 'Trova il ciclo (while/for), controlla che la variabile della condizione cambi a ogni giro, poi premi Prova.',
     };
   if (verdict.memoryExceeded)
-    return { title: 'Memoria esaurita', body: 'Il programma ha usato troppa memoria ed è stato fermato. Forse una lista cresce senza fine?' };
+    return { title: 'Memoria esaurita', body: 'Il programma ha usato troppa memoria ed è stato fermato. Forse una lista cresce senza fine?', next: 'Cerca un ciclo che aggiunge elementi senza fermarsi, correggilo e premi Prova.' };
   const err = verdict.compileError || verdict.error;
   if (err) {
-    if (err.kind === 'runner' || err.kind === 'runtime') return { title: 'Esecuzione non disponibile', body: err.message, technical: '' };
+    if (err.kind === 'runner' || err.kind === 'runtime') return { title: 'Esecuzione non disponibile', body: err.message, technical: '', next: 'Non è colpa del tuo codice: non hai perso PV. Riprova quando il problema è risolto.' };
     const technical = err.text || err.message || '';
     const simple = explainError(language, technical + '\n' + (verdict.stderr || '')) ||
       (verdict.compileError
@@ -182,13 +183,19 @@ export function describeFailure(language, verdict) {
     const where = err.inTests
       ? ' (l\'errore è scattato durante i test: probabilmente manca qualcosa che i test si aspettano, come una funzione con il nome giusto)'
       : err.line ? ` (riga ${err.line})` : '';
-    return { title: verdict.compileError ? 'Errore nel codice' : 'Errore durante l\'esecuzione', body: simple + where, technical, line: err.inTests ? null : err.line };
+    const next = verdict.compileError
+      ? `Correggi ${err.line && !err.inTests ? `la riga ${err.line} (è evidenziata nell'editor)` : 'l\'errore di scrittura'} e premi Prova per controllare senza rischi.`
+      : err.inTests
+        ? 'Controlla che nomi e parametri delle funzioni siano esattamente quelli chiesti dall\'esercizio, poi premi Prova.'
+        : 'Leggi la spiegazione qui sopra, correggi la riga indicata e premi Prova.';
+    return { title: verdict.compileError ? 'Errore nel codice' : 'Errore durante l\'esecuzione', body: simple + where, technical, line: err.inTests ? null : err.line, next };
   }
   const failed = verdict.tests.filter((t) => !t.ok);
   if (failed.length)
     return {
       title: `${failed.length} test non superat${failed.length === 1 ? 'o' : 'i'}`,
       body: 'Il programma gira, ma non fa ancora quello che chiede l\'esercizio.',
+      next: 'Guarda i test con ✘ qui sotto: dicono cosa ci si aspettava e cosa hai ottenuto. Correggi e premi Prova (gratis) prima di riprovare. Bloccato? Usa un Suggerimento o il tuo pet.',
     };
   return { title: 'Qualcosa non va', body: 'Non ho trovato risultati da verificare.' };
 }

@@ -49,6 +49,7 @@ export function mountShell(root) {
     const c = avatarCanvas(s.profile.avatar, 2, 'mini-avatar');
     el.querySelector('.mini-avatar-link').appendChild(c);
     document.body.classList.toggle('no-anim', !s.settings.animations);
+    document.documentElement.style.setProperty('--ui-zoom', String(s.settings.uiScale || 1));
     const fs = s.settings.fontSize || 15;
     // su telefono e tablet mai sotto i 16px: Safari su iPhone altrimenti ingrandisce la pagina quando scrivi
     document.documentElement.style.setProperty('--code-size', `${isTouch() ? Math.max(16, fs) : fs}px`);

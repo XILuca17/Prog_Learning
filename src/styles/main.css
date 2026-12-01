@@ -665,3 +665,12 @@ html.kb-open[data-touch='yes'] main { padding-bottom: 140px !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation: none !important; transition: none !important; }
+
+/* ---------- Usabilità (Fase 6) ---------- */
+main { zoom: var(--ui-zoom, 1); }
+.next-step { margin: 8px 0 0; padding: 8px 10px; background: #0a091866; border-left: 4px solid var(--accent); }
+.range { width: min(220px, 50vw); accent-color: var(--accent); min-height: 44px; }
+.tut { text-align: center; }
+.tut img { margin: 4px auto 0; }
+.tut p { line-height: 1.6; }
+.tut-dots { color: var(--accent); letter-spacing: 4px; }

@@ -15,6 +15,8 @@ function ac() {
     master.connect(ctx.destination);
   }
   if (ctx.state === 'suspended') ctx.resume();
+  // volume scelto nelle Opzioni (0–1): 0.6 corrisponde al livello originale
+  master.gain.value = 0.3 * Math.max(0, Math.min(1, getSave().settings.volume ?? 0.6));
   return ctx;
 }
 

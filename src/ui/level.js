@@ -282,7 +282,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     const problem = verdict.compileError || verdict.error || verdict.timedOut || verdict.memoryExceeded;
     if (problem) {
       const d = describeFailure(rtId, verdict);
-      out.push(`<div class="explain"><h4>${esc(d.title)}</h4><p>${esc(d.body)}</p>${d.technical ? `<details><summary>Messaggio tecnico</summary><pre>${esc(d.technical)}</pre></details>` : ''}</div>`);
+      out.push(`<div class="explain" role="alert"><h4>✘ ${esc(d.title)}</h4><p>${esc(d.body)}</p>${d.next ? `<p class="next-step"><b>Cosa fare ora:</b> ${esc(d.next)}</p>` : ''}${d.technical ? `<details><summary>Messaggio tecnico</summary><pre>${esc(d.technical)}</pre></details>` : ''}</div>`);
       state.widget.setErrorLine?.(d.line || null);
     } else state.widget.setErrorLine?.(null);
     if (mode === 'test' && verdict.tests.length) {
@@ -292,10 +292,10 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
           .join('')}</ul>`,
       );
     }
-    if (mode === 'test' && verdict.passed) out.unshift(`<div class="explain good"><h4>Tutti i test superati!</h4></div>`);
+    if (mode === 'test' && verdict.passed) out.unshift(`<div class="explain good"><h4>✔ Tutti i test superati!</h4></div>`);
     else if (fail && !problem) {
       const d = describeFailure(rtId, verdict);
-      out.unshift(`<div class="explain"><h4>${esc(d.title)}</h4><p>${esc(d.body)}</p></div>`);
+      out.unshift(`<div class="explain" role="alert"><h4>✘ ${esc(d.title)}</h4><p>${esc(d.body)}</p>${d.next ? `<p class="next-step"><b>Cosa fare ora:</b> ${esc(d.next)}</p>` : ''}</div>`);
     }
     // negli esercizi "prevedi" l'output reale si mostra solo a risposta giusta (o soluzione vista): altrimenti svelerebbe la risposta
     const hideOutput = isPredict && !verdict.passed && !state.solutionSeen;

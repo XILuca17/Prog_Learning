@@ -56,7 +56,7 @@ export function newSave(now = Date.now()) {
     review: {},
     badges: {},
     stats: { checks: 0, passes: 0, fails: 0, reviewsDone: 0, byType: {}, purchases: 0 },
-    settings: { sound: true, music: false, animations: true, fontSize: 15, runnerUrl: '', runnerToken: '' },
+    settings: { sound: true, music: false, animations: true, fontSize: 15, volume: 0.6, uiScale: 1, tutorialDone: false, runnerUrl: '', runnerToken: '' },
   };
 }
 

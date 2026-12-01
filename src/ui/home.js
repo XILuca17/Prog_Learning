@@ -66,4 +66,5 @@ export async function renderHome(main) {
         .join('')}
     </div>`;
   main.querySelector('.av').appendChild(avatarCanvas(s.profile.avatar, 6));
+  if (!getSave().settings.tutorialDone) import('./tutorial.js').then((m) => m.showTutorial());
 }
