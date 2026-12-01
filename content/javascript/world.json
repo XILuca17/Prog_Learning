@@ -6,6 +6,66 @@
   "editor": "javascript",
   "indent": "  ",
   "description": "JavaScript è il linguaggio del web: gira in ogni browser. Qui il tuo codice viene eseguito davvero in un **Web Worker isolato**, senza accesso alla rete né ai tuoi dati.",
-  "levels": ["01-console.md", "02-variabili.md", "03-condizioni.md", "04-array.md", "05-oggetti.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "console, variabili, condizioni, array, oggetti",
+      "levels": [
+        "01-console.md",
+        "02-variabili.md",
+        "03-condizioni.md",
+        "04-array.md",
+        "05-oggetti.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Funzioni e array",
+      "description": "destrutturazione, arrow, metodi degli array, closure, reduce",
+      "levels": [
+        "s2/01-destrutturazione.md",
+        "s2/02-parametri.md",
+        "s2/03-metodi-array.md",
+        "s2/04-closure.md",
+        "s2/05-reduce.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Oggetti e collezioni",
+      "description": "oggetti, this, classi moderne, Map e Set, JSON",
+      "levels": [
+        "s3/01-oggetti.md",
+        "s3/02-this.md",
+        "s3/03-classi.md",
+        "s3/04-map-set.md",
+        "s3/05-json.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Asincrono",
+      "description": "event loop, Promise, async/await, errori, parallelo",
+      "levels": [
+        "s4/01-event-loop.md",
+        "s4/02-promise.md",
+        "s4/03-async-await.md",
+        "s4/04-errori-async.md",
+        "s4/05-promise-all.md"
+      ],
+      "boss": "s4/boss.md"
+    },
+    {
+      "title": "JavaScript avanzato",
+      "description": "?. e ??, generatori, regex, errori, immutabilità",
+      "levels": [
+        "s5/01-nullish.md",
+        "s5/02-generatori.md",
+        "s5/03-regex.md",
+        "s5/04-errori.md",
+        "s5/05-immutabilita.md"
+      ],
+      "boss": "s5/boss.md"
+    }
+  ]
 }
