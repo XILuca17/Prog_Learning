@@ -6,6 +6,54 @@
   "editor": "ruby",
   "indent": "  ",
   "description": "Ruby è stato creato per rendere felici i programmatori: è elegante e si legge come una frase. Qui gira il vero **CRuby 3.4** compilato in WebAssembly.",
-  "levels": ["01-puts.md", "02-stringhe.md", "03-condizioni.md", "04-blocchi.md", "05-classi.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "puts, stringhe, condizioni, blocchi, classi",
+      "levels": [
+        "01-puts.md",
+        "02-stringhe.md",
+        "03-condizioni.md",
+        "04-blocchi.md",
+        "05-classi.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Collezioni e blocchi",
+      "description": "simboli, iteratori, yield, lambda, Enumerable",
+      "levels": [
+        "s2/01-simboli-hash.md",
+        "s2/02-iteratori.md",
+        "s2/03-yield.md",
+        "s2/04-proc-lambda.md",
+        "s2/05-enumerable.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Oggetti in Ruby",
+      "description": "accessori, ereditarietà, mixin, Data, visibilità",
+      "levels": [
+        "s3/01-attr.md",
+        "s3/02-ereditarieta.md",
+        "s3/03-moduli.md",
+        "s3/04-struct.md",
+        "s3/05-classe-metodi.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Ruby avanzato",
+      "description": "eccezioni, regex, metaprogrammazione, lazy, freeze",
+      "levels": [
+        "s4/01-eccezioni.md",
+        "s4/02-regex.md",
+        "s4/03-meta.md",
+        "s4/04-lazy.md",
+        "s4/05-freeze.md"
+      ],
+      "boss": "s4/boss.md"
+    }
+  ]
 }
