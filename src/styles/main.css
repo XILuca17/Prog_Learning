@@ -674,3 +674,13 @@ main { zoom: var(--ui-zoom, 1); }
 .tut img { margin: 4px auto 0; }
 .tut p { line-height: 1.6; }
 .tut-dots { color: var(--accent); letter-spacing: 4px; }
+
+/* livelli normali: niente personaggio animato, solo la barra della vita */
+.stage.compact { height: auto; min-height: 0; padding: 8px 10px; background: var(--panel); box-shadow: none; }
+.stage.compact .actor, .stage.compact .stage-floor, .stage.compact .stage-banner, .stage.compact .fx { display: none; }
+.stage.compact .hero-pv { position: static; width: min(320px, 100%); }
+.stage.compact .hero-pv .pvbar { height: 16px; }
+/* richiesta dell'esercizio sopra l'editor: solo dove lezione e codice sono in schede separate */
+.task-box { border-style: solid; margin: 0 0 10px; }
+.task-box p:last-child { margin-bottom: 0; }
+@media (min-width: 901px) { .only-narrow { display: none; } }

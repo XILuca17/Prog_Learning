@@ -18,7 +18,8 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
   const boss = bossFor(lesson);
   const design = boss.index;
   const el = document.createElement('div');
-  el.className = `stage bg-${av.bg || 'nessuno'}${isBoss ? ' boss-stage' : ''}`;
+  // livelli normali: solo la barra della vita; il personaggio animato resta nelle boss fight
+  el.className = `stage bg-${av.bg || 'nessuno'}${isBoss ? ' boss-stage' : ' compact'}`;
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `
     <div class="stage-floor"></div>

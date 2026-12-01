@@ -176,6 +176,8 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     main.querySelector('.task-mobile').innerHTML = `<div class="hint" style="border-style:solid"><b>Obiettivo ${state.phase + 1}/${phases.length}</b>${await renderMarkdown(cur.task, editorLang)}</div>`;
   };
   await renderPhases();
+  // scheda Codice: la richiesta dell'esercizio resta in alto, sopra l'editor (sul telefono e sul tablet in verticale)
+  if (!isPhased) main.querySelector('.task-mobile').innerHTML = `<div class="hint task-box only-narrow"><b>${sprite('flag', { size: 12 })} Esercizio</b>${await renderMarkdown(lesson.task, editorLang)}</div>`;
 
   // ----- PV: boss fight (PV pieni a ogni nuova fight) o livello normale (PV del personaggio) -----
   const inFight = isPhased;
