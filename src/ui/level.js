@@ -1,8 +1,12 @@
 // Schermata di un livello: lezione, esercizio, esecuzione, verifica, ricompense.
 import { getSave, update } from '../game/store.js';
 import {
-  completeLevel, loseHeart, scheduleMistake, reviewSuccess, gainHeart, checkBadges, msToNextHeart, playerLevel,
+  completeLevel, scheduleMistake, reviewSuccess, checkBadges, playerLevel,
 } from '../game/rules.js';
+import { PV, PET } from '../game/config.js';
+import { difficultyOf, newFight, takeDamage, registerSubmit, activePet, usesLeft, consumeUse } from '../game/pets.js';
+import { bugHelp, tartarugaHelp, gufoHelp, volpeHelp, gattoHelp, unicornoHelp } from '../engine/pet-help.js';
+import { petCanvas } from '../art/avatar.js';
 import { getWorld, loadLesson, loadWorlds } from '../engine/content.js';
 import { TYPE_LABELS, fillBlanks, countBlanks, shuffleLines, BLANK_RE } from '../engine/lesson-parser.js';
 import { evaluate, comparePrediction } from '../engine/test-protocol.js';
@@ -22,14 +26,23 @@ import { bossFor } from '../art/bosses.js';
 import { chestURL } from '../art/chest.js';
 import { RARITY, SHOP_CATEGORIES } from '../game/rules.js';
 
-// Una cassa del bottino: chiusa finché non la tocchi, poi mostra rarità, punti e oggetto.
+// Una cassa del bottino: chiusa finché non la tocchi, poi trema, si illumina del colore della rarità e mostra il contenuto.
 function chestHTML(c, i) {
   const r = RARITY[c.rarity];
-  const loot = c.item ? `${esc(SHOP_CATEGORIES[c.item.slot] || '')}: <b>${esc(c.item.name)}</b><br>` : '';
-  return `<button type="button" class="chest" data-rarity="${r.id}" style="--rar:${r.color};animation-delay:${i * 0.12}s" aria-label="Cassa ${i + 1}: tocca per aprirla">
+  let loot;
+  if (c.type === 'pet') {
+    loot = c.duplicate
+      ? `Pet: <b>${esc(c.pet.name)}</b> (doppione)<br>+${c.fragments} frammenti`
+      : `Nuovo pet: <b>${esc(c.pet.name)}</b><br><small>${esc(c.pet.desc)}</small>`;
+  } else if (c.item) loot = `${esc(SHOP_CATEGORIES[c.item.slot] || 'Cosmetico')}: <b>${esc(c.item.name)}</b>`;
+  else if (c.boost) loot = `Boost: <b>${esc(c.boost.name)}</b>`;
+  else loot = `+${c.points} punti`;
+  const label = c.type === 'pet' ? 'Cassa dei pet' : 'Cassa dei cosmetici';
+  return `<button type="button" class="chest" data-rarity="${r.id}" ${c.type === 'pet' ? `data-pet="${c.pet.id}"` : ''} style="--rar:${r.color};animation-delay:${i * 0.12}s" aria-label="${label}: tocca per aprirla">
+    <span class="chest-kind">${label}</span>
     <img class="px chest-closed" src="${chestURL(r.color)}" alt="">
     <img class="px chest-open" src="${chestURL(r.color, true)}" alt="">
-    <span class="chest-loot"><span class="rar-name" style="color:${r.color}">${esc(r.name)}</span>${loot}+${c.points} punti</span>
+    <span class="chest-loot"><span class="pet-reveal"></span><span class="rar-name" style="color:${r.color}">${esc(r.name)}</span>${loot}</span>
   </button>`;
 }
 
@@ -67,20 +80,12 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     main.innerHTML = `<div class="panel"><h1>${sprite('lock', { size: 20 })} Livello bloccato</h1><p>Completa prima il livello precedente.</p><a class="btn" href="#/mondo/${world.id}">Torna alla mappa</a></div>`;
     return;
   }
-  if (!review && !alreadyDone && save.hearts.count <= 0) {
-    const mins = Math.ceil(msToNextHeart(save) / 60000);
-    main.innerHTML = `<div class="panel"><h1>${sprite('heartEmpty', { size: 22 })} Niente cuori!</h1>
-      <p>Hai finito i cuori. Puoi recuperarli in due modi:</p>
-      <ul><li>fai un <b>ripasso</b> (ogni ripasso riuscito ridà un cuore), oppure</li><li>aspetta: il prossimo cuore arriva tra circa <b>${mins} minuti</b>.</li></ul>
-      <p class="muted">I livelli già completati si possono rigiocare anche senza cuori.</p>
-      <div class="toolbar"><a class="btn blue" href="#/ripasso">Vai al ripasso</a><a class="btn ghost" href="#/mondo/${world.id}">Mappa</a></div></div>`;
-    return;
-  }
-
   const phases = lesson.phases || [];
   const isPhased = phases.length > 0;
   const state = {
     attempts: 0, fails: 0, hintsUsed: 0, hintsTotal: 0, solutionSeen: false, running: false, widget: null, lastVerdict: null,
+    objectiveFails: 0, // errori sull'obiettivo attuale (per il Draghetto: "corretto al primo tentativo")
+    lastPrediction: '',
     // fase del boss da cui ripartire (le vite tolte restano salvate)
     phase: isPhased && !alreadyDone ? Math.min(save.bossProgress?.[key] || 0, phases.length - 1) : 0,
   };
@@ -111,8 +116,9 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
         <div class="keys" aria-label="Simboli rapidi"></div>
         <div class="toolbar">
           ${isPredict ? '' : `<button class="btn blue" data-act="run" title="Esegui (Ctrl+Invio)">${sprite('play', { size: 12 })} Esegui</button>`}
-          <button class="btn green" data-act="check" title="Verifica (Ctrl+Shift+Invio)">${sprite('check', { size: 14 })} Verifica</button>
+          <button class="btn green" data-act="check" title="${isPhased ? 'Attacca' : 'Verifica'} (Ctrl+Shift+Invio)">${isPhased ? `${sprite('sword', { size: 14 })} Attacca` : `${sprite('check', { size: 14 })} Verifica`}</button>
           <button class="btn" data-act="hint">${sprite('bulb', { size: 12 })} Suggerimento</button>
+          <button class="btn pet-btn" data-act="pet" hidden></button>
           <span class="spacer"></span>
           ${isPredict ? '' : `<button class="btn small ghost" data-act="reset" title="Ripristina il codice iniziale">↺ Ripristina</button>`}
         </div>
@@ -121,9 +127,10 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
         ${isHtml ? '<iframe class="preview" title="Anteprima della pagina" sandbox="allow-scripts"></iframe>' : ''}
         <div class="console" aria-live="polite">
           <div class="head">${sprite('play', { size: 10 })} Console</div>
-          <div class="body"><p class="muted">Premi <b>Esegui</b> per provare il codice, <b>Verifica</b> per i test.</p></div>
+          <div class="body"><p class="muted">Premi <b>Esegui</b> per provare il codice (non costa PV), <b>${isPhased ? 'Attacca' : 'Verifica'}</b> per i test.</p></div>
         </div>
         <div class="hints" aria-live="polite"></div>
+        <div class="pet-help" aria-live="polite"></div>
       </section>
     </div>`;
 
@@ -168,10 +175,23 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   };
   await renderPhases();
 
+  // ----- PV: boss fight (PV pieni a ogni nuova fight) o livello normale (PV del personaggio) -----
+  const inFight = isPhased;
+  if (inFight && getSave().fight?.key !== key) {
+    // nuova fight: PV pieni; se si era lasciata a metà un'altra fight, quella viene abbandonata
+    update((s) => {
+      if (s.fight && s.fight.key !== key && s.bossProgress) delete s.bossProgress[s.fight.key];
+      s.fight = newFight(key);
+    });
+    if (state.phase > 0 && getSave().bossProgress?.[key] == null) state.phase = 0;
+  }
+  const pvHolder = () => (inFight ? getSave().fight : getSave());
+  const difficulty = difficultyOf(lesson.section?.index ?? 0, world.sections?.length || 1);
+
   // ----- Palco animato -----
   const bossLives = isPhased ? phases.length : 0;
   const power = lesson.isBoss ? sectionPower(save, world, lesson.section) : 0;
-  const stage = createStage(main.querySelector('.stage-slot'), { world, lesson, bossLives, bossLivesLeft: bossLives - state.phase, power });
+  const stage = createStage(main.querySelector('.stage-slot'), { world, lesson, bossLives, bossLivesLeft: bossLives - state.phase, power, pv: pvHolder().pv });
   const bossInfo = bossFor(lesson);
   stage.intro(isPhased ? `${bossInfo.name}: «${bossInfo.taunt}»` : `Livello ${n}: si parte!`);
   const goCode = document.createElement('button');
@@ -302,14 +322,12 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     const res = await runCode('run');
     if (!res) return;
     const v = evaluate({ expectedOutput: null }, res, 'run');
+    state.lastVerdict = v;
     showResult(v, { mode: 'run' });
+    refreshPetButton();
   };
 
   const onCheck = async () => {
-    if (!review && !alreadyDone && getSave().hearts.count <= 0) {
-      toast('Niente cuori! Fai un ripasso o aspetta qualche minuto.', { icon: 'heartEmpty' });
-      return;
-    }
     let verdict;
     if (isPredict) {
       const prediction = state.widget.getPrediction();
@@ -317,6 +335,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
         toast('Scrivi prima cosa pensi che stampi il programma.', { icon: 'eye' });
         return;
       }
+      state.lastPrediction = prediction;
       const res = await runCode('run');
       if (!res) return;
       verdict = evaluate({ expectedOutput: null }, res, 'run');
@@ -333,6 +352,20 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     state.attempts += 1;
     state.lastVerdict = verdict;
     update((s) => (s.stats.checks += 1));
+    refreshPetButton();
+    const runnerMissing = verdict.error?.kind === 'runner' || verdict.error?.kind === 'runtime';
+    // Draghetto: consegne corrette al primo tentativo di fila ridanno PV
+    if (!runnerMissing) {
+      let healed = 0;
+      update((s) => {
+        const holder = inFight ? s.fight : s;
+        healed = registerSubmit(s, holder, verdict.passed, state.objectiveFails === 0);
+      });
+      if (healed) {
+        stage.setPV(pvHolder().pv, healed);
+        stage.petSays(`3 colpi perfetti di fila: +${healed} PV!`);
+      }
+    }
     if (verdict.passed && isPhased && state.phase < phases.length - 1) return phaseCleared(verdict);
     if (verdict.passed) return win(verdict);
     // sconfitta
@@ -342,32 +375,64 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     showResult(verdict, { mode: 'test' });
     main.querySelector('.work').classList.add('shake');
     setTimeout(() => main.querySelector('.work')?.classList.remove('shake'), 500);
-    const runnerMissing = verdict.error?.kind === 'runner' || verdict.error?.kind === 'runtime';
     if (runnerMissing) return;
+    state.objectiveFails += 1;
+    let hit;
     update((s) => {
       s.stats.fails += 1;
-      if (!review && !alreadyDone) {
-        const left = loseHeart(s);
-        setTimeout(() => {
-          sfx('hurt');
-          toast(left > 0 ? `Hai perso un cuore. Ne restano ${left}.` : 'Hai finito i cuori! Il ripasso te ne ridà.', { icon: 'heartEmpty' });
-        }, 300);
-      }
+      hit = takeDamage(inFight ? s.fight : s, activePet(s), inFight);
       scheduleMistake(s, key);
     });
+    if (hit.blocked) {
+      stage.petSays('ho parato il colpo!');
+      toast('Il <b>Golem</b> ha annullato il danno!', { icon: 'sword' });
+    } else {
+      stage.setPV(hit.pv, -hit.damage);
+      setTimeout(() => sfx('hurt'), 250);
+      if (hit.revived) {
+        stage.petSays(`rinasci con ${hit.pv} PV!`);
+        toast(`La <b>Fenice</b> ti ha rianimato con ${hit.pv} PV!`, { icon: 'flame' });
+      }
+    }
+    if (hit.ko) await knockOut();
     if (state.attempts === 2 && state.hintsUsed === 0 && currentHints().length) toast('Bloccato? Prova un <b>suggerimento</b>!', { icon: 'bulb' });
+  };
+
+  // 0 PV: nella boss fight si ricomincia da capo (boss con PV pieni, tu con PV pieni);
+  // in un livello normale ti rialzi con PV pieni.
+  const knockOut = async () => {
+    await stage.ko();
+    if (inFight) {
+      update((s) => {
+        s.fight = newFight(key);
+        if (s.bossProgress) delete s.bossProgress[key];
+      });
+      state.phase = 0;
+      state.objectiveFails = 0;
+      stage.setLives(phases.length);
+      stage.setPV(PV.max);
+      await renderPhases();
+      await renderHints();
+      toast('<b>K.O.!</b> La boss fight ricomincia: il boss torna con tutti i PV, e anche tu.', { icon: 'skull' });
+    } else {
+      update((s) => (s.pv = PV.max));
+      stage.setPV(PV.max);
+      toast('<b>K.O.!</b> Ti rialzi con tutti i PV. Rileggi la spiegazione e riprova!', { icon: 'skull' });
+    }
   };
 
   const phaseCleared = async (verdict) => {
     showResult(verdict, { mode: 'test' });
-    const left = await stage.hit(`-1 ♥  (potenza ${power})`);
+    await stage.hit();
     state.phase += 1;
+    state.objectiveFails = 0;
     if (!alreadyDone && !review) update((s) => ((s.bossProgress = s.bossProgress || {})[key] = state.phase));
     state.hintsTotal += state.hintsUsed;
     state.hintsUsed = 0;
     await renderPhases();
     await renderHints();
-    toast(`Colpito! Al boss restano <b>${left}</b> vite. Nuovo obiettivo sbloccato.`, { icon: 'sword' });
+    const bossLeft = Math.round((PV.bossMax * (phases.length - state.phase)) / phases.length);
+    toast(`Colpito! Al boss restano <b>${bossLeft} PV</b>. Nuovo obiettivo sbloccato.`, { icon: 'sword' });
     main.querySelector('.task-mobile')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -382,12 +447,12 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     update((s) => {
       const before = playerLevel(s.xp);
       if (s.bossProgress) delete s.bossProgress[key];
-      rewards = completeLevel(s, { key, type: lesson.type, baseXp: lesson.xp, attempts: state.fails + 1, hintsUsed: state.hintsTotal + state.hintsUsed, solutionSeen: state.solutionSeen, isReview: review });
+      if (inFight) s.fight = null;
+      rewards = completeLevel(s, { key, type: lesson.type, baseXp: lesson.xp, attempts: state.fails + 1, hintsUsed: state.hintsTotal + state.hintsUsed, solutionSeen: state.solutionSeen, isReview: review, difficulty });
       if (review || s.review[key]) {
         if (review) {
           reviewOutcome = reviewSuccess(s, key);
           s.stats.reviewsDone = (s.stats.reviewsDone || 0) + 1;
-          gainHeart(s, 1);
         }
       }
       levelUp = playerLevel(s.xp) > before;
@@ -411,13 +476,12 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
        <div class="rewards">
          <span>+${rewards.xp} XP</span>
          <span>${sprite('coin', { size: 18 })} +${rewards.earned} punti</span>
-         ${review ? `<span>${sprite('heart', { size: 18 })} +1</span>` : ''}
          ${rewards.streak.extended ? `<span>${sprite('flame', { size: 18 })} ${rewards.streak.current}</span>` : ''}
        </div>
        ${reviewOutcome === 'mastered' ? '<p>Argomento padroneggiato: esce dal ripasso!</p>' : ''}
        ${levelUp ? `<p class="pixel" style="color:var(--accent);font-size:11px">LEVEL UP! Ora sei LV ${playerLevel(getSave().xp)}</p>` : ''}
        ${state.solutionSeen ? '<p class="muted">Hai guardato la soluzione: ricompensa ridotta. Riprova più avanti per le 3 stelle!</p>' : ''}
-       ${rewards.chests.length ? `<h3 class="pixel chest-title">Bottino del boss: apri le casse!</h3><div class="chests">${rewards.chests.map((c, i) => chestHTML(c, i)).join('')}</div>` : ''}
+       ${rewards.chests.length ? `<h3 class="pixel chest-title">Bottino del boss (${esc(difficulty)}): apri le casse!</h3><div class="chests">${rewards.chests.map((c, i) => chestHTML(c, i)).join('')}</div>` : ''}
        ${badges.map((b) => `<p>${sprite(b.icon, { size: 22 })} Nuovo badge: <b>${esc(b.name)}</b></p>`).join('')}
        <div class="actions">
          ${review ? '<a class="btn green" href="#/ripasso">Continua il ripasso</a>' : hasNext ? `<a class="btn green" href="#/livello/${world.id}/${nextN}">Prossimo livello →</a>` : `<a class="btn green" href="#/">Scegli un altro mondo</a>`}
@@ -438,6 +502,10 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
         setTimeout(() => {
           ch.classList.remove('shake');
           ch.classList.add('open');
+          if (ch.dataset.pet) {
+            const pc = petCanvas(ch.dataset.pet, 5, 'pet');
+            if (pc) ch.querySelector('.pet-reveal').appendChild(pc);
+          }
           const r = ch.dataset.rarity;
           sfx(r === 'leggendario' || r === 'unico' ? 'levelup' : r === 'epico' || r === 'raro' ? 'badge' : 'coin');
           if (r !== 'comune') confetti(r === 'unico' || r === 'leggendario' ? 'fuochi' : 'stelle');
@@ -467,7 +535,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
       state.hintsUsed++;
       sfx('hint');
     } else if (!state.solutionSeen) {
-      const ok = await confirmBox('Vuoi vedere la soluzione? Il livello darà meno ricompense (1 stella, niente monete).', { ok: 'Mostra', cancel: 'Ci provo ancora' });
+      const ok = await confirmBox('Vuoi vedere la soluzione? Il livello darà meno ricompense (1 stella e pochi punti).', { ok: 'Mostra', cancel: 'Ci provo ancora' });
       if (!ok) return;
       state.solutionSeen = true;
       if (isPredict) {
@@ -480,6 +548,57 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     hintsEl.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
   await renderHints();
+
+  // ----- Aiuto del pet equipaggiato (non riduce le stelle, non mostra mai la soluzione) -----
+  const petHelpEl = $('.pet-help');
+  const petBtn = $('[data-act="pet"]');
+  const NEEDS_VERDICT = { bug: true, tartaruga: true, gatto: true, unicorno: true };
+  const refreshPetButton = () => {
+    const s = getSave();
+    const pet = activePet(s);
+    if (!pet || pet.kind !== 'help') {
+      petBtn.hidden = true;
+      return;
+    }
+    const left = usesLeft(s, key, inFight ? s.fight : null);
+    petBtn.hidden = false;
+    petBtn.disabled = left <= 0;
+    petBtn.innerHTML = `🐾 ${esc(pet.name)} (${left})`;
+    petBtn.title = pet.desc;
+  };
+  const showPetBubble = (pet, html) => {
+    petHelpEl.innerHTML = `<div class="hint pet-bubble" style="--rar:${RARITY[pet.rarity].color}"><div class="pet-face"></div><div><b>${esc(pet.name)}</b><div>${html}</div></div></div>`;
+    const c = petCanvas(pet.id, 4, 'pet');
+    if (c) petHelpEl.querySelector('.pet-face').appendChild(c);
+    petHelpEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  const onPet = () => {
+    const s = getSave();
+    const pet = activePet(s);
+    if (!pet || usesLeft(s, key, inFight ? s.fight : null) <= 0) return;
+    const v = state.lastVerdict;
+    if (NEEDS_VERDICT[pet.id] && (!v || v.passed)) {
+      showPetBubble(pet, 'Prima prova il codice (Esegui o ' + (isPhased ? 'Attacca' : 'Verifica') + '): ti aiuto quando qualcosa va storto. L\'uso non è stato consumato.');
+      return;
+    }
+    let help;
+    if (pet.id === 'bug') help = bugHelp(v);
+    else if (pet.id === 'tartaruga') help = tartarugaHelp(rtId, v);
+    else if (pet.id === 'gufo') help = gufoHelp(lesson);
+    else if (pet.id === 'volpe') help = volpeHelp(rtId, lesson);
+    else if (pet.id === 'gatto') help = gattoHelp(rtId, v);
+    else if (pet.id === 'unicorno') help = unicornoHelp(v, { isPredict, prediction: state.lastPrediction, actual: v.stdout });
+    if (!help) return;
+    if (help.ok) {
+      update((st) => consumeUse(st, key, inFight ? st.fight : null));
+      sfx('hint');
+      if (help.line) state.widget.setErrorLine?.(help.line);
+    }
+    showPetBubble(pet, help.html + (help.ok ? '' : '<p class="muted">(uso non consumato)</p>'));
+    refreshPetButton();
+  };
+  petBtn.addEventListener('click', onPet);
+  refreshPetButton();
 
   // ----- Pulsanti e scorciatoie -----
   main.querySelector('[data-act="run"]')?.addEventListener('click', onRun);

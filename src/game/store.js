@@ -1,12 +1,15 @@
 // Salvataggio locale (localStorage) con esportazione/importazione.
-import { migrateSave, newSave, refreshHearts, validateImport } from './rules.js';
+import { migrateSave, newSave, validateImport } from './rules.js';
 
-const KEY = 'pixelcode:save:v1';
+const KEY = 'pixelcode:save:v2';
+// Con la versione 2 tutti i profili ripartono da zero: il vecchio salvataggio viene cancellato.
+const OLD_KEYS = ['pixelcode:save:v1'];
 const listeners = new Set();
 let save = load();
 
 function load() {
   try {
+    for (const k of OLD_KEYS) localStorage.removeItem(k);
     const raw = localStorage.getItem(KEY);
     return raw ? migrateSave(JSON.parse(raw)) : newSave();
   } catch {
@@ -15,7 +18,6 @@ function load() {
 }
 
 export function getSave() {
-  refreshHearts(save);
   return save;
 }
 

@@ -32,10 +32,10 @@ export function renderShop(main) {
   const a = s.profile.avatar;
   const items = SHOP.filter((i) => i.slot === currentCat);
   main.innerHTML = `<h1>${sprite('bag', { size: 22 })} Negozio</h1>
-    <p>Hai ${sprite('coin', { size: 16 })} <b>${s.wallet ?? 0}</b> punti. Li guadagni completando i livelli (più stelle = più punti), facendo ripassi, mantenendo la serie e aprendo le casse dei boss. Alcuni oggetti si sbloccano solo sconfiggendo i boss, altri si trovano solo nelle casse!</p>
-    <details class="panel" style="padding:8px 12px"><summary>Rarità e probabilità nelle casse</summary>
-      <div class="drop-table">${RARITIES.map((r) => `<span><b style="color:${r.color}" class="rarity-tag">■ ${esc(r.name)}</b> ${r.chance}%</span>`).join('')}</div>
-      <p class="muted" style="margin:6px 0 0">Ogni boss sconfitto per la prima volta lascia 3 casse. Ogni cassa contiene punti e, se ti manca, un oggetto della sua rarità.</p>
+    <p>Hai ${sprite('coin', { size: 16 })} <b>${s.wallet ?? 0}</b> punti. Li guadagni completando i livelli (più stelle = più punti), facendo ripassi e mantenendo la serie. Alcuni oggetti si sbloccano sconfiggendo i boss, altri si trovano solo nelle casse!</p>
+    <details class="panel" style="padding:8px 12px"><summary>Casse dei boss</summary>
+      <div class="drop-table">${RARITIES.map((r) => `<span><b style="color:${r.color}" class="rarity-tag">■ ${esc(r.name)}</b></span>`).join('')}</div>
+      <p class="muted" style="margin:6px 0 0">La prima vittoria contro ogni boss dà due casse: una di <b>cosmetici</b> (un oggetto della sua rarità oppure un <b>boost di XP</b> a tempo, per esempio doppi XP per un'ora) e una di <b>pet</b>. Le probabilità sono nella pagina <a href="#/pet">Pet</a>.</p>
     </details>
     <div class="choices shop-tabs" role="tablist">${Object.entries(SHOP_CATEGORIES)
       .map(([k, v]) => `<button type="button" role="tab" data-cat="${k}" aria-pressed="${k === currentCat}">${esc(v)}</button>`)

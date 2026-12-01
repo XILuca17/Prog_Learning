@@ -1,6 +1,8 @@
 // Struttura dell'app: barra HUD, navigazione, modali e notifiche.
 import { getSave, subscribe } from '../game/store.js';
-import { MAX_HEARTS, liveStreak, playerLevel, xpForLevel, msToNextHeart } from '../game/rules.js';
+import { liveStreak, playerLevel, xpForLevel } from '../game/rules.js';
+import { PV, PET } from '../game/config.js';
+import { activeBoost, activePet } from '../game/pets.js';
 import { sprite } from '../art/sprites.js';
 import { avatarCanvas } from '../art/avatar.js';
 import { esc } from './markdown.js';
@@ -12,6 +14,7 @@ const NAV = [
   { href: '#/', label: 'Mondi', icon: 'globe', match: /^#\/(mondo|livello)?/ },
   { href: '#/ripasso', label: 'Ripasso', icon: 'brain', match: /^#\/ripasso/ },
   { href: '#/profilo', label: 'Profilo', icon: 'star', match: /^#\/profilo/ },
+  { href: '#/pet', label: 'Pet', icon: 'gem', match: /^#\/pet/ },
   { href: '#/negozio', label: 'Negozio', icon: 'bag', match: /^#\/negozio/ },
   { href: '#/impostazioni', label: 'Opzioni', icon: 'sound', match: /^#\/impostazioni/ },
 ];
@@ -30,14 +33,18 @@ export function mountShell(root) {
     const s = getSave();
     const lvl = playerLevel(s.xp);
     const next = xpForLevel(lvl + 1);
-    const hearts = Array.from({ length: MAX_HEARTS }, (_, i) => sprite(i < s.hearts.count ? 'heart' : 'heartEmpty', { size: 16 })).join('');
-    const wait = msToNextHeart(s);
+    const pv = s.fight ? s.fight.pv : s.pv ?? PV.max;
+    const pct = Math.round((pv / PV.max) * 100);
+    const boost = activeBoost(s);
+    const pet = activePet(s);
     const el = root.querySelector('.hud .stats');
     el.innerHTML = `
       <span class="stat" title="Serie giornaliera">${sprite('flame', { size: 16 })}${liveStreak(s)}</span>
       <span class="stat xp" title="Livello ${lvl} · ${s.xp}/${next} XP">LV${lvl} <small class="muted">${s.xp}xp</small></span>
       <span class="stat" title="Punti da spendere nel negozio">${sprite('coin', { size: 16 })}${s.wallet ?? 0}</span>
-      <span class="stat hearts" title="Cuori: ${s.hearts.count}/${MAX_HEARTS}${wait ? ` · prossimo tra ${Math.ceil(wait / 60000)} min` : ''}" aria-label="Cuori ${s.hearts.count} su ${MAX_HEARTS}">${hearts}</span>
+      ${boost ? `<span class="stat boost" title="Boost di esperienza attivo">XP×${String(boost.mult).replace('.', ',')} <small class="muted">${Math.max(1, Math.ceil((boost.until - Date.now()) / 60000))}m</small></span>` : ''}
+      ${pet ? `<a class="stat" href="#/pet" title="Pet attivo: ${esc(pet.name)}">🐾<small>${esc(pet.name)}</small></a>` : ''}
+      <span class="stat pv-hud" title="Punti vita${s.fight ? ' (boss fight in corso)' : ''}: ${pv}/${PV.max}" aria-label="PV ${pv} su ${PV.max}">PV<span class="pv-mini"><span style="width:${pct}%"></span></span><small>${pv}</small></span>
       <a href="#/profilo" class="mini-avatar-link" aria-label="Profilo"></a>`;
     const c = avatarCanvas(s.profile.avatar, 2, 'mini-avatar');
     el.querySelector('.mini-avatar-link').appendChild(c);
@@ -53,7 +60,7 @@ export function mountShell(root) {
     const h = location.hash || '#/';
     root.querySelectorAll('[data-nav]').forEach((a) => {
       const n = NAV.find((x) => x.href === a.dataset.nav);
-      const active = n.href === '#/' ? !/^#\/(ripasso|profilo|negozio|impostazioni)/.test(h) : n.match.test(h);
+      const active = n.href === '#/' ? !/^#\/(ripasso|profilo|pet|negozio|impostazioni)/.test(h) : n.match.test(h);
       a.classList.toggle('active', active);
       if (active) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');

@@ -1,23 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  newSave, loseHeart, refreshHearts, HEART_REGEN_MS, touchStreak, liveStreak, scheduleMistake, reviewSuccess,
-  dueReviews, completeLevel, buyItem, checkBadges, migrateSave, validateImport, playerLevel, RARITIES,
+  newSave, touchStreak, liveStreak, scheduleMistake, reviewSuccess,
+  dueReviews, completeLevel, buyItem, checkBadges, playerLevel,
 } from '../src/game/rules.js';
 
 const DAY = 86400000;
 const T0 = new Date(2026, 10, 30, 12).getTime();
-
-test('cuori: si perdono e si rigenerano', () => {
-  const s = newSave(T0);
-  loseHeart(s, T0);
-  loseHeart(s, T0);
-  assert.equal(s.hearts.count, 3);
-  refreshHearts(s, T0 + HEART_REGEN_MS + 1000);
-  assert.equal(s.hearts.count, 4);
-  refreshHearts(s, T0 + 10 * HEART_REGEN_MS);
-  assert.equal(s.hearts.count, 5);
-});
 
 test('serie giornaliera', () => {
   const s = newSave(T0);
@@ -61,28 +50,3 @@ test('ricompense, negozio e badge', () => {
   assert.equal(playerLevel(0), 1);
 });
 
-test('casse del boss', () => {
-  const s = newSave(T0);
-  let i = 0;
-  const seq = [0.1, 0.0, 0.5, 0.0, 0.995, 0.0];
-  const r = completeLevel(s, { key: 'python/6', type: 'boss', baseXp: 50, attempts: 1, hintsUsed: 0, solutionSeen: false }, T0, () => seq[i++ % seq.length]);
-  assert.equal(r.chests.length, 3);
-  assert.deepEqual(r.chests.map((c) => c.rarity), ['comune', 'noncomune', 'unico']);
-  assert.ok(r.chests.every((c) => c.item && s.profile.owned.includes(c.item.id)));
-  const again = completeLevel(s, { key: 'python/6', type: 'boss', baseXp: 50, attempts: 1, hintsUsed: 0, solutionSeen: false }, T0);
-  assert.equal(again.chests.length, 0);
-  let tot = 0; for (const x of RARITIES) tot += x.chance;
-  assert.equal(tot, 100);
-  const m = migrateSave({ coins: 7, levels: { 'a/1': { done: true, points: 300 } } });
-  assert.equal(m.wallet, 370);
-});
-
-test('import/export: validazione e migrazione', () => {
-  assert.ok(validateImport({}));
-  assert.ok(validateImport({ app: 'altro', save: {} }));
-  assert.equal(validateImport({ app: 'pixelcode', save: newSave() }), null);
-  const m = migrateSave({ xp: 5, levels: { 'a/1': { done: true } } });
-  assert.equal(m.xp, 5);
-  assert.equal(m.hearts.count, 5);
-  assert.ok(m.settings.sound);
-});

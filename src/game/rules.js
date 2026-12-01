@@ -1,8 +1,11 @@
-// Regole di gioco pure (senza DOM): XP, cuori, monete, serie, ripasso, badge.
-// Tutte le funzioni accettano `now` (ms) per essere testabili.
+// Regole di gioco pure (senza DOM): XP, PV, punti, serie, ripasso, negozio, badge.
+// Tutte le funzioni accettano `now` (ms) per essere testabili. I numeri di bilanciamento sono in config.js.
+import { PV, RARITY, RARITIES } from './config.js';
+import { claimBossChests, xpMultiplier, pointsMultiplier } from './pets.js';
 
-export const MAX_HEARTS = 5;
-export const HEART_REGEN_MS = 20 * 60 * 1000;
+export { RARITY, RARITIES };
+// Versione dei salvataggi: i salvataggi con versione più vecchia vengono azzerati (ripartenza da zero).
+export const SAVE_VERSION = 2;
 export const REVIEW_INTERVALS = [1, 2, 4, 7, 15]; // giorni per box Leitner
 export const DAY_MS = 86400000;
 
@@ -25,19 +28,27 @@ function daysBetween(a, b) {
 
 export function newSave(now = Date.now()) {
   return {
-    version: 1,
+    version: SAVE_VERSION,
     createdAt: now,
     profile: {
       name: 'Pixel',
       avatar: {
         skin: 1, hair: 0, hairColor: 0, shirt: 0, pattern: 'nessuno', pants: 0, shoes: 0,
-        hat: 'nessuno', acc: 'nessuno', cape: 'nessuno', pet: 'nessuno', bg: 'nessuno', effect: 'coriandoli', title: 'apprendista',
+        hat: 'nessuno', acc: 'nessuno', cape: 'nessuno', pet: 'nessuno', // pet = pet attivo (con abilità)
+        bg: 'nessuno', effect: 'coriandoli', title: 'apprendista',
       },
       owned: ['nessuno'],
     },
     xp: 0,
     wallet: 200, // punti spendibili nel negozio
-    hearts: { count: MAX_HEARTS, updatedAt: now },
+    pv: PV.max, // punti vita del personaggio fuori dalle boss fight
+    fight: null, // boss fight in corso: { key, pv, shieldUsed, reviveUsed, uses }
+    pets: { owned: {}, fragments: 0 },
+    boosts: [],
+    chestsClaimed: {},
+    chestPity: {},
+    petUses: {},
+    cleanStreak: 0,
     streak: { current: 0, best: 0, lastDay: null },
     levels: {},
     bossProgress: {},
@@ -53,26 +64,24 @@ export function newSave(now = Date.now()) {
 export function migrateSave(raw, now = Date.now()) {
   const base = newSave(now);
   if (!raw || typeof raw !== 'object') return base;
+  // salvataggi precedenti alla versione 2: si riparte tutti da zero
+  if ((raw.version || 1) < SAVE_VERSION) return base;
   const out = { ...base, ...raw };
   out.profile = { ...base.profile, ...(raw.profile || {}) };
   out.profile.avatar = { ...base.profile.avatar, ...((raw.profile || {}).avatar || {}) };
   if (!Array.isArray(out.profile.owned)) out.profile.owned = ['nessuno'];
-  // versione 1: il mantello era un accessorio
-  if (out.profile.avatar.acc === 'mantello') {
-    out.profile.avatar.acc = 'nessuno';
-    out.profile.avatar.cape = 'mantello-rosso';
-  }
-  out.profile.owned = out.profile.owned.map((id) => (id === 'mantello' ? 'mantello-rosso' : id));
-  out.hearts = { ...base.hearts, ...(raw.hearts || {}) };
   out.streak = { ...base.streak, ...(raw.streak || {}) };
   out.stats = { ...base.stats, ...(raw.stats || {}) };
   out.stats.byType = { ...(raw.stats?.byType || {}) };
   out.settings = { ...base.settings, ...(raw.settings || {}) };
-  for (const k of ['levels', 'drafts', 'review', 'badges', 'bossProgress']) out[k] = { ...(raw[k] || {}) };
-  // il negozio ora usa i punti: le vecchie monete valgono 10 punti l'una, più i punti già guadagnati
-  if (typeof raw.wallet !== 'number') out.wallet = (Number(raw.coins) || 0) * 10 + totalPoints(out);
+  out.pets = { owned: { ...(raw.pets?.owned || {}) }, fragments: Number(raw.pets?.fragments) || 0 };
+  for (const k of ['levels', 'drafts', 'review', 'badges', 'bossProgress', 'chestsClaimed', 'chestPity', 'petUses']) out[k] = { ...(raw[k] || {}) };
+  out.boosts = Array.isArray(raw.boosts) ? raw.boosts.filter((b) => b && b.until > now) : [];
+  out.pv = Math.max(0, Math.min(PV.max, Number.isFinite(raw.pv) ? raw.pv : PV.max));
+  if (typeof out.wallet !== 'number') out.wallet = 0;
+  delete out.hearts;
   delete out.coins;
-  out.version = 1;
+  out.version = SAVE_VERSION;
   return out;
 }
 
@@ -81,6 +90,7 @@ export function validateImport(obj) {
   if (obj.app !== 'pixelcode') return 'Questo file non sembra un salvataggio di PixelCode.';
   if (!obj.save || typeof obj.save !== 'object') return 'Salvataggio mancante nel file.';
   if (typeof obj.save.xp !== 'number' || typeof obj.save.levels !== 'object') return 'Salvataggio danneggiato.';
+  if ((obj.save.version || 1) < SAVE_VERSION) return 'Questo salvataggio è di una versione precedente: con l\'aggiornamento tutti i progressi sono ripartiti da zero.';
   return null;
 }
 
@@ -90,39 +100,6 @@ export function playerLevel(xp) {
 }
 export function xpForLevel(level) {
   return (level - 1) * (level - 1) * 40;
-}
-
-// ---------- Cuori ----------
-export function refreshHearts(save, now = Date.now()) {
-  const h = save.hearts;
-  if (h.count >= MAX_HEARTS) {
-    h.updatedAt = now;
-    return save;
-  }
-  const gained = Math.floor((now - h.updatedAt) / HEART_REGEN_MS);
-  if (gained > 0) {
-    h.count = Math.min(MAX_HEARTS, h.count + gained);
-    h.updatedAt = h.count >= MAX_HEARTS ? now : h.updatedAt + gained * HEART_REGEN_MS;
-  }
-  return save;
-}
-
-export function msToNextHeart(save, now = Date.now()) {
-  if (save.hearts.count >= MAX_HEARTS) return 0;
-  return Math.max(0, HEART_REGEN_MS - (now - save.hearts.updatedAt));
-}
-
-export function loseHeart(save, now = Date.now()) {
-  refreshHearts(save, now);
-  if (save.hearts.count >= MAX_HEARTS) save.hearts.updatedAt = now;
-  save.hearts.count = Math.max(0, save.hearts.count - 1);
-  return save.hearts.count;
-}
-
-export function gainHeart(save, n = 1, now = Date.now()) {
-  refreshHearts(save, now);
-  save.hearts.count = Math.min(MAX_HEARTS, save.hearts.count + n);
-  if (save.hearts.count >= MAX_HEARTS) save.hearts.updatedAt = now;
 }
 
 // ---------- Serie giornaliera ----------
@@ -184,7 +161,7 @@ export function starsFor({ attempts, hintsUsed, solutionSeen }) {
 
 /**
  * Registra il completamento di un livello e restituisce le ricompense.
- * ctx: { key, type, baseXp, attempts, hintsUsed, solutionSeen, isReview }
+ * ctx: { key, type, baseXp, attempts, hintsUsed, solutionSeen, isReview, difficulty }
  */
 export function completeLevel(save, ctx, now = Date.now(), rng = Math.random) {
   const prev = save.levels[ctx.key];
@@ -199,6 +176,7 @@ export function completeLevel(save, ctx, now = Date.now(), rng = Math.random) {
     xp = 2;
   }
   if (ctx.isReview) xp += 5;
+  xp = Math.round(xp * xpMultiplier(save, now)); // boost a tempo e Polpo
   const streak = touchStreak(save, now);
   save.xp += xp;
   save.levels[ctx.key] = {
@@ -221,10 +199,11 @@ export function completeLevel(save, ctx, now = Date.now(), rng = Math.random) {
   if (ctx.isReview) earned += 50;
   if (streak.extended && streak.current > 1) earned += Math.min(200, streak.current * 20);
   if (!first && earned === 0) earned = 10;
-  // boss sconfitto per la prima volta: 3 casse con bottino casuale
-  const chests = first && ctx.type === 'boss' ? openChests(save, rng) : [];
-  for (const c of chests) earned += c.points;
+  earned = Math.round(earned * pointsMultiplier(save)); // Scoiattolo
   save.wallet = (save.wallet || 0) + earned;
+  // prima vittoria contro un boss: una cassa di cosmetici e una di pet
+  const chests = ctx.type === 'boss' ? claimBossChests(save, ctx.key, ctx.difficulty || 'facile', SHOP, rng, now) : [];
+  if (save.petUses) delete save.petUses[ctx.key];
   return { xp, stars, first, streak, points, earned, chests };
 }
 
@@ -250,7 +229,7 @@ export function bossesDefeated(save) {
 // ---------- Negozio ----------
 // Categorie del negozio. "unlock" = condizione per poterlo comprare/usare.
 export const SHOP_CATEGORIES = {
-  hat: 'Cappelli', acc: 'Accessori', pattern: 'Fantasie', cape: 'Mantelli', pet: 'Compagni', bg: 'Sfondi', effect: 'Effetti vittoria', title: 'Titoli',
+  hat: 'Cappelli', acc: 'Accessori', pattern: 'Fantasie', cape: 'Mantelli', bg: 'Sfondi', effect: 'Effetti vittoria', title: 'Titoli',
 };
 
 const SHOP_BASE = [
@@ -288,14 +267,6 @@ const SHOP_BASE = [
   { id: 'mantello-blu', slot: 'cape', name: 'Mantello blu', price: 150 },
   { id: 'mantello-viola', slot: 'cape', name: 'Mantello viola', price: 180, unlock: { bosses: 2 } },
   { id: 'mantello-oro', slot: 'cape', name: 'Mantello d\'oro', price: 400, unlock: { bosses: 8 } },
-  // Compagni
-  { id: 'papera', slot: 'pet', name: 'Papera di gomma', price: 90 },
-  { id: 'gatto', slot: 'pet', name: 'Gattino pixel', price: 120 },
-  { id: 'slime', slot: 'pet', name: 'Slime amico', price: 120, unlock: { bosses: 1 } },
-  { id: 'gufo', slot: 'pet', name: 'Gufo saggio', price: 150, unlock: { reviews: 5 } },
-  { id: 'robot', slot: 'pet', name: 'Robottino', price: 200, unlock: { level: 8 } },
-  { id: 'fantasmino', slot: 'pet', name: 'Fantasmino', price: 220, unlock: { bosses: 4 } },
-  { id: 'drago', slot: 'pet', name: 'Draghetto', price: 300, unlock: { bosses: 6 } },
   // Sfondi
   { id: 'foresta', slot: 'bg', name: 'Foresta', price: 60 },
   { id: 'mare', slot: 'bg', name: 'Mare', price: 60 },
@@ -319,68 +290,25 @@ const SHOP_BASE = [
   { id: 'leggenda', slot: 'title', name: 'Leggenda 8 bit', price: 0, unlock: { bosses: 20 } },
   // Titoli che si trovano SOLO nelle casse dei boss
   { id: 'raccoglitore', slot: 'title', name: 'Raccoglitore', chestOnly: true, rarity: 'comune' },
-  { id: 'scassinatore', slot: 'title', name: 'Scassinatore di scrigni', chestOnly: true, rarity: 'noncomune' },
   { id: 'cacciatore-tesori', slot: 'title', name: 'Cacciatore di tesori', chestOnly: true, rarity: 'raro' },
   { id: 'collezionista', slot: 'title', name: 'Collezionista', chestOnly: true, rarity: 'epico' },
   { id: 'signore-forzieri', slot: 'title', name: 'Signore dei forzieri', chestOnly: true, rarity: 'leggendario' },
-  { id: 'unico-tra-mille', slot: 'title', name: 'Unico tra mille', chestOnly: true, rarity: 'unico' },
 ];
 
-// ---------- Rarità e casse ----------
-// Ogni rarità ha un colore e una probabilità: più è rara, meno spesso esce.
-export const RARITIES = [
-  { id: 'comune', name: 'Comune', color: '#4cc94c', chance: 45, points: 100 },
-  { id: 'noncomune', name: 'Non comune', color: '#3b8bff', chance: 27, points: 250 },
-  { id: 'raro', name: 'Raro', color: '#a45dff', chance: 15, points: 500 },
-  { id: 'epico', name: 'Epico', color: '#e8455a', chance: 8, points: 1000 },
-  { id: 'leggendario', name: 'Leggendario', color: '#ffd35c', chance: 4, points: 2500 },
-  { id: 'unico', name: 'Unico', color: '#f4f1e8', chance: 1, points: 6000 },
-];
-export const RARITY = Object.fromEntries(RARITIES.map((r) => [r.id, r]));
-
+// ---------- Rarità dei cosmetici ----------
 function rarityFromPrice(p) {
-  if (p <= 40) return 'comune';
-  if (p <= 80) return 'noncomune';
+  if (p <= 60) return 'comune';
   if (p <= 150) return 'raro';
-  if (p <= 220) return 'epico';
-  if (p <= 300) return 'leggendario';
-  return 'unico';
+  if (p <= 250) return 'epico';
+  return 'leggendario';
 }
 
-// I prezzi sono in punti (10 punti per ogni vecchia moneta).
+// I prezzi sono in punti (quelli che guadagni nei livelli).
 export const SHOP = SHOP_BASE.map((i) => ({
   ...i,
   price: i.chestOnly ? null : i.price * 10,
   rarity: i.rarity || (i.price ? rarityFromPrice(i.price) : null),
 }));
-
-/** Estrae una rarità secondo le probabilità (45/27/15/8/4/1 %). */
-export function rollRarity(rng = Math.random) {
-  let x = rng() * 100;
-  for (const r of RARITIES) {
-    if (x < r.chance) return r.id;
-    x -= r.chance;
-  }
-  return 'comune';
-}
-
-/** Apre 3 casse: ognuna dà punti della sua rarità e, se possibile, un cosmetico di quella rarità non ancora posseduto. */
-export function openChests(save, rng = Math.random, n = 3) {
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const rarity = rollRarity(rng);
-    const pool = SHOP.filter((it) => it.rarity === rarity && !save.profile.owned.includes(it.id));
-    let item = null;
-    let points = RARITY[rarity].points;
-    if (pool.length) {
-      item = pool[Math.floor(rng() * pool.length)];
-      save.profile.owned.push(item.id);
-    } else points *= 2; // hai già tutto di questa rarità: doppi punti
-    out.push({ rarity, points, item: item && { id: item.id, name: item.name, slot: item.slot } });
-  }
-  save.stats.chests = (save.stats.chests || 0) + n;
-  return out;
-}
 
 export const TITLE_NAMES = { apprendista: 'Apprendista', ...Object.fromEntries(SHOP.filter((i) => i.slot === 'title').map((i) => [i.id, i.name])) };
 

@@ -5,12 +5,13 @@ import { drawAvatar, drawPet } from '../art/avatar.js';
 import { drawBoss, bossFor } from '../art/bosses.js';
 import { sprite } from '../art/sprites.js';
 import { esc } from './markdown.js';
+import { PV, PET } from '../game/config.js';
 import { sfx } from '../audio/sfx.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const animOn = () => getSave().settings.animations && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function createStage(container, { world, lesson, bossLives = 3, bossLivesLeft = 3, power = 0 }) {
+export function createStage(container, { world, lesson, bossLives = 3, bossLivesLeft = 3, power = 0, pv = PV.max }) {
   const save = getSave();
   const av = save.profile.avatar;
   const isBoss = !!lesson.isBoss && lesson.phases?.length;
@@ -21,8 +22,9 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `
     <div class="stage-floor"></div>
+    <div class="hero-pv" title="I tuoi punti vita"></div>
     <div class="actor hero"><canvas class="hero-cv"></canvas><canvas class="pet-cv"></canvas></div>
-    ${isBoss ? `<div class="actor boss"><div class="boss-hp"></div><canvas class="boss-cv"></canvas><div class="boss-name">${esc(boss.name)}</div></div>` : ''}
+    ${isBoss ? `<div class="actor boss"><div class="boss-hp" title="Punti vita del boss"></div><canvas class="boss-cv"></canvas><div class="boss-name">${esc(boss.name)}</div></div>` : ''}
     <div class="stage-banner"></div>
     <div class="fx"></div>
     ${isBoss ? `<div class="power">${sprite('sword', { size: 12 })} Potenza ${power}</div>` : ''}`;
@@ -45,9 +47,19 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
     let f = 0;
     petTimer = setInterval(() => drawPet(petCv, av.pet, 3, ++f), 450);
   }
+  const pvBar = (cur, max, cls) => {
+    const pct = Math.max(0, Math.min(100, (cur / max) * 100));
+    const low = pct <= 25 ? ' low' : pct <= 50 ? ' mid' : '';
+    return `<div class="pvbar ${cls}${low}" role="img" aria-label="PV ${cur} su ${max}"><span class="pv-fill" style="width:${pct}%"></span><span class="pv-text">PV ${cur}/${max}</span></div>`;
+  };
+  let heroPv = pv;
+  const pvEl = el.querySelector('.hero-pv');
+  const drawHeroPv = () => (pvEl.innerHTML = pvBar(heroPv, PV.max, 'hero-bar'));
+  drawHeroPv();
+  const bossPv = () => Math.round((PV.bossMax * lives) / Math.max(1, bossLives));
   const drawHp = () => {
     if (!bossEl) return;
-    bossEl.querySelector('.boss-hp').innerHTML = Array.from({ length: bossLives }, (_, i) => sprite(i < lives ? 'heart' : 'heartEmpty', { size: 18 })).join('');
+    bossEl.querySelector('.boss-hp').innerHTML = pvBar(bossPv(), PV.bossMax, 'boss-bar');
   };
   if (bossEl) {
     drawBoss(bossCv, design, boss.color, 4);
@@ -136,7 +148,7 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
       particles('colpo', 78, 45, 10);
       const dmg = document.createElement('span');
       dmg.className = 'dmg';
-      dmg.textContent = damageText || '-1 ♥';
+      dmg.textContent = damageText || `-${Math.round(PV.bossMax / Math.max(1, bossLives))} PV`;
       bossEl.appendChild(dmg);
       setTimeout(() => dmg.remove(), 1100);
       drawHp();
@@ -171,7 +183,36 @@ export function createStage(container, { world, lesson, bossLives = 3, bossLives
     },
     setLives(n) {
       lives = n;
+      bossEl?.classList.remove('defeated');
       drawHp();
+    },
+    /** Aggiorna la barra PV del personaggio; delta negativo = danno (numero rosso), positivo = cura. */
+    setPV(n, delta = 0) {
+      heroPv = n;
+      drawHeroPv();
+      if (delta) {
+        const t = document.createElement('span');
+        t.className = `dmg hero-dmg${delta > 0 ? ' heal' : ''}`;
+        t.textContent = `${delta > 0 ? '+' : ''}${delta} PV`;
+        hero.appendChild(t);
+        setTimeout(() => t.remove(), 1100);
+      }
+    },
+    /** Il pet fa qualcosa di speciale (scudo, rinascita, cura…): fumetto sopra il pet. */
+    petSays(text) {
+      const name = PET[av.pet]?.name;
+      if (!name) return;
+      say(`${esc(name)}: ${text}`, 1500);
+      if (animOn()) particles('stelle', 22, 55, 10);
+    },
+    /** K.O.: il personaggio cade a terra. */
+    async ko() {
+      pose('hurt');
+      hero.classList.add('knocked');
+      sfx('fail');
+      await wait(animOn() ? 900 : 0);
+      hero.classList.remove('knocked');
+      pose('idle');
     },
     destroy() {
       clearInterval(walkTimer);

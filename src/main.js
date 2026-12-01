@@ -9,6 +9,7 @@ import { renderLevel, leaveLevel } from './ui/level.js';
 import { renderReview } from './ui/review.js';
 import { renderProfile } from './ui/profile.js';
 import { renderShop } from './ui/shop.js';
+import { renderCollection } from './ui/collection.js';
 import { renderSettings } from './ui/settings.js';
 import { getSave } from './game/store.js';
 import { setMusic } from './audio/sfx.js';
@@ -30,6 +31,7 @@ const routes = [
   [/^#\/ripasso$/, () => renderReview(main)],
   [/^#\/ripasso\/([\w-]+)\/(\d+)$/, (m) => renderLevel(main, m[1], Number(m[2]), { review: true })],
   [/^#\/profilo$/, () => renderProfile(main)],
+  [/^#\/pet$/, () => renderCollection(main)],
   [/^#\/negozio$/, () => renderShop(main)],
   [/^#\/impostazioni$/, () => renderSettings(main)],
   [/^#\/__selftest(?:\/([\w,-]+))?$/, async (m) => (await import('./ui/selftest.js')).renderSelfTest(main, m[1])],

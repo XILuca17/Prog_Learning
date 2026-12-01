@@ -188,19 +188,24 @@ export function avatarCanvas(a, scale = 6, cls = 'avatar', opts = {}) {
   return c;
 }
 
-// ---------------- Compagni (pet) ----------------
+// ---------------- Pet (con abilità: si trovano nelle casse dei boss) ----------------
+// Nomi e abilità sono in game/config.js; qui c'è solo il disegno (10x9 pixel).
 export const PETS = {
-  nessuno: 'Nessuno', gatto: 'Gattino pixel', drago: 'Draghetto', robot: 'Robottino', slime: 'Slime amico',
-  gufo: 'Gufo saggio', fantasmino: 'Fantasmino', papera: 'Papera di gomma',
+  nessuno: 'Nessuno', bug: 'Bug', scoiattolo: 'Scoiattolo', tartaruga: 'Tartaruga', gufo: 'Gufo', polpo: 'Polpo',
+  volpe: 'Volpe', golem: 'Golem', gatto: 'Gatto del debug', draghetto: 'Draghetto', fenice: 'Fenice', unicorno: 'Unicorno',
 };
 const PET_ART = {
-  gatto: { c: { o: '#f28c38', O: '#c96a1f' }, rows: ['k........k', 'kok....kok', 'koookkoook', 'kowkoowkok', 'kookkkkook', '.koooooook', '.kOooooOk.', '.kokk.kok.', '.kk....kk.'] },
-  drago: { c: { g: '#7ee07a', G: '#2f9e55', y: '#ffd35c' }, rows: ['..y....y..', '.kgk..kgk.', 'kggggggggk', 'kgwkggwkgk', 'kggggggggk', '.kgyyyygk.', 'kGkggggkGk', '.kGk..kGk.', '.kk....kk.'] },
-  robot: { c: { g: '#9aa0b8', d: '#4b5170', b: '#5cc8ff' }, rows: ['....kk....', '....kb....', '.kkkkkkkk.', '.kggggggk.', '.kgbggbgk.', '.kggddggk.', '.kkkkkkkk.', '..kdkkdk..', '..kk..kk..'] },
-  slime: { c: { b: '#5cc8ff', B: '#3166d6' }, rows: ['..........', '....kk....', '..kkbbkk..', '.kbbbbbbk.', 'kbwkbbwkbk', 'kbbbbbbbbk', 'kbbBBBBbbk', '.kkkkkkkk.'] },
+  bug: { c: { r: '#e0475b', R: '#9c2a3f' }, rows: ['..k....k..', '...k..k...', '..kkkkkk..', '.kwkkkkwk.', 'kkrrrkrrrk', 'krRrrkrRrk', 'krrrrkrrrk', '.krRrkrRk.', 'k.kkkkkk.k'] },
+  scoiattolo: { c: { n: '#c97a3e', N: '#7a4520', w: '#f4f1e8' }, rows: ['.kkk...k.k', 'knnnk.knkn', 'knNnk.knnk', 'knnNkknwkk', '.knnkknnnk', '..knknwwk.', '..knnnnnk.', '..kNnnnNk.', '...kk.kk..'] },
+  tartaruga: { c: { g: '#4cc94c', G: '#2f7a3c', s: '#c8e6a0' }, rows: ['..........', '...kkkk...', '..kGgGgk..', '.kgGgGgGkk', '.kGgGgGgkw', 'kkkkkkkkkk', 'ksk....sks', '.k......k.', '..........'] },
   gufo: { c: { n: '#a8653a', N: '#6b3d22', y: '#ffd35c' }, rows: ['.k......k.', '.knkkkknk.', 'knnnnnnnnk', 'knwwnnwwnk', 'knwknnkwnk', 'knnnyynnnk', '.kNnnnnNk.', '.kNNnnNNk.', '..yk..ky..'] },
-  fantasmino: { c: { w: '#f4f1e8', g: '#bfc4dc' }, rows: ['...kkkk...', '..kwwwwk..', '.kwwwwwwk.', '.kwkwwkwk.', '.kwwwwwwk.', '.kwwggwwk.', '.kwwwwwwk.', '.kwkwkwwk.', '.k.k.k.k..'] },
-  papera: { c: { y: '#ffd35c', o: '#f28c38' }, rows: ['...kkk....', '..kyyyk...', '..kykyk...', 'kkkyyyk...', 'kooyyyk...', '.kkyyyykk.', '..kyyyyyyk', '..kyyyyyyk', '...kkkkkk.'] },
+  polpo: { c: { p: '#b36bff', P: '#6a3ab2' }, rows: ['...kkkk...', '..kppppk..', '.kppppppk.', '.kpwkpwkk.', '.kppppppk.', '.kPpPpPpk.', 'kpkpkpkpk.', 'kPkPkPkPk.', '.k.k.k.k..'] },
+  volpe: { c: { o: '#f28c38', O: '#b85a1a', w: '#f4f1e8' }, rows: ['k......k..', 'kok...kok.', 'kooookoook', 'kowkoowkok', '.kwwkkwwk.', '..kwwwwk..', '.kooooook.', 'kwkookkook', '.k.k..k.k.'] },
+  golem: { c: { g: '#9aa0b8', d: '#4b5170', b: '#5cc8ff' }, rows: ['..kkkkkk..', '.kggggggk.', '.kgbkkbgk.', '.kggddggk.', 'kkkggggkkk', 'kgkdggdkgk', 'kgkggggkgk', '..kdkkdk..', '..kk..kk..'] },
+  gatto: { c: { o: '#f28c38', O: '#c96a1f' }, rows: ['k........k', 'kok....kok', 'koookkoook', 'kbbkoobbkk', 'kbwkkkbwkk', '.koookooo.', '.kOooooOk.', '.kokk.kok.', '.kk....kk.'] },
+  draghetto: { c: { g: '#e8455a', G: '#9c2a3f', y: '#ffd35c' }, rows: ['..y....y..', '.kgk..kgk.', 'kggggggggk', 'kgwkggwkgk', 'kggggggggk', '.kgyyyygk.', 'kGkggggkGk', '.kGk..kGk.', '.kk....kk.'] },
+  fenice: { c: { r: '#e0475b', o: '#f28c38', y: '#ffd35c' }, rows: ['....y.....', '...kyk....', 'k.kooork.k', 'yk.kwkok.y', 'ryk.ookkyr', 'oryk.oyroo', '.orroooro.', '..kyyyyk..', '...yk.yk..'] },
+  unicorno: { c: { w: '#f4f1e8', g: '#c8cbe0', p: '#ff8ad8', y: '#ffd35c' }, rows: ['.......y..', '......ky..', '..kkkkwwk.', '.kppwwwkwk', 'kppwwwwwwk', 'kpkwwwwgk.', '..kwwwwk..', '..kwkkwk..', '..kk..kk..'] },
 };
 
 export function drawPet(canvas, pet, scale = 4, frame = 0) {

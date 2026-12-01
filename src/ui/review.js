@@ -22,7 +22,7 @@ export async function renderReview(main) {
     </div>`;
   };
   main.innerHTML = `<h1>${sprite('brain', { size: 22 })} Ripasso</h1>
-    <p>Qui tornano gli esercizi in cui hai sbagliato, a intervalli sempre più lunghi (1, 2, 4, 7, 15 giorni). Ogni ripasso riuscito ti ridà <b>un cuore</b> ${sprite('heart', { size: 14 })} e non ne toglie mai.</p>
+    <p>Qui tornano gli esercizi in cui hai sbagliato, a intervalli sempre più lunghi (1, 2, 4, 7, 15 giorni). Ogni ripasso riuscito ti dà <b>punti ed esperienza</b>.</p>
     <h2>Da fare oggi (${due.length})</h2>
     <div class="review-list due"></div>
     <h2>In programma</h2>

@@ -50,7 +50,7 @@ export function renderProfile(main) {
       <div class="opt-row"><label class="l">Cappello</label>${choices(HATS, 'hat')}</div>
       <div class="opt-row"><label class="l">Accessorio</label>${choices(ACCS, 'acc')}</div>
       <div class="opt-row"><label class="l">Mantello</label>${choices(CAPES, 'cape')}</div>
-      <div class="opt-row"><label class="l">Compagno</label>${choices(PETS, 'pet')}</div>
+      <div class="opt-row"><label class="l">Pet</label><a class="btn small" href="#/pet">${sprite('gem', { size: 12 })} Collezione pet</a></div>
       <div class="opt-row"><label class="l">Sfondo</label>${choices(BACKGROUNDS, 'bg')}</div>
       <div class="opt-row"><label class="l">Effetto vittoria</label>${choices(EFFECTS, 'effect', ['coriandoli'])}</div>
       <div class="opt-row"><label class="l">Titolo</label><div class="choices">${titles.map(([id, n]) => `<button type="button" data-f="title" data-v="${id}" aria-pressed="${a.title === id}">${esc(n)}</button>`).join('')}</div></div>
@@ -65,6 +65,7 @@ export function renderProfile(main) {
     <div><b>${liveStreak(s)}</b>serie attuale</div>
     <div><b>${s.streak.best}</b>serie migliore</div>
     <div><b>${s.stats.reviewsDone || 0}</b>ripassi</div>
+    <div><b>${Object.keys(s.pets?.owned || {}).length}</b>pet trovati</div>
   </div>
   <h2>Badge (${Object.keys(s.badges).length}/${BADGES.length})</h2>
   <div class="badges">${BADGES.map((b) => `<div class="badge ${s.badges[b.id] ? '' : 'locked'}">${sprite(b.icon, { size: 40 })}<b>${esc(b.name)}</b>${esc(b.desc)}</div>`).join('')}</div>`;

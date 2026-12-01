@@ -14,7 +14,8 @@ come richiesto), l'architettura, la tabella di fattibilità per linguaggio e il 
 | Va pubblicata online? | No. Gira in locale (`npm start`). Il telefono la usa dalla rete di casa (vedi §4) oppure da un hosting statico gratuito se un giorno lo vorrai. |
 | Quanto spazio disco va bene? | ~350 MB per tutti i runtime WebAssembly, scaricati solo quando apri un linguaggio (o in blocco da Impostazioni per l'uso offline). |
 | Servizi online di esecuzione? | Nessuno. Niente account, niente costi, il codice non lascia il dispositivo. |
-| Vite / monete / punizioni? | 5 cuori. Un errore in verifica costa 1 cuore; si ricaricano col tempo (1 ogni 20 min) o facendo ripasso. Monete per comprare accessori del personaggio. |
+| Vite / punti / punizioni? | 100 PV. Ogni consegna sbagliata toglie 25 PV (le esecuzioni di prova no). Nei boss, a 0 PV la fight ricomincia; ogni risposta giusta toglie PV al boss. I punti dei livelli si spendono nel negozio. Valori in `src/game/config.js`. |
+| Casse e pet | Prima vittoria su ogni boss: una cassa di cosmetici (oggetto o boost di XP) e una di pet. Rarità Comune/Raro/Epico/Leggendario, probabilità per difficoltà del boss, garanzia Epico dopo 5 casse, doppioni → frammenti. 11 pet con abilità, uno attivo alla volta (pagina Pet). |
 
 ## 2. Stack: PWA o Tauri?
 
@@ -39,7 +40,7 @@ content/                    ← LEZIONI (separate dal codice)
 src/
   engine/                   ← motore comune: parser lezioni, verifica, spiegazione errori
   runtimes/                 ← un modulo per linguaggio, registrati in registry.js
-  game/                     ← XP, vite, monete, badge, serie, ripasso, salvataggi
+  game/                     ← XP, PV, punti, casse, pet, badge, serie, ripasso, salvataggi (config.js = bilanciamento)
   ui/                       ← schermate (mondi, mappa, livello, ripasso, profilo, negozio…)
   art/  audio/              ← pixel art e suoni 8 bit generati da codice (originali)
 runner/                     ← runner locale (Node.js, zero dipendenze) + sandbox
@@ -95,7 +96,7 @@ un messaggio chiaro: **nessuna esecuzione simulata**.
 ## 5. Piano a fasi
 
 1. **Motore comune** — formato lezioni, parser, mappa, livello, editor CodeMirror, verifica a
-   test, errori spiegati, suggerimenti progressivi, XP/vite/monete/badge/serie/ripasso,
+   test, errori spiegati, suggerimenti progressivi, XP/PV/punti/casse/pet/badge/serie/ripasso,
    personaggio, suoni, salvataggio/esportazione/importazione, PWA offline.
 2. **Collaudo con Python** — mondo completo (7 livelli + boss) + validazione automatica.
 3. **Gruppo web**: JavaScript, TypeScript, HTML/CSS, SQL.
