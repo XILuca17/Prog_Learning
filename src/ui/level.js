@@ -1,5 +1,5 @@
 // Schermata di un livello: lezione, esercizio, esecuzione, verifica, ricompense.
-import { getSave, update } from '../game/store.js';
+import { getSave, update, setDraft } from '../game/store.js';
 import {
   completeLevel, scheduleMistake, reviewSuccess, checkBadges, playerLevel,
 } from '../game/rules.js';
@@ -217,7 +217,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   // ----- Widget dell'esercizio -----
   const widgetEl = $('.widget');
   const draftKey = key;
-  const saveDraft = (v) => update((s) => (s.drafts[draftKey] = v));
+  const saveDraft = (v) => setDraft(draftKey, v); // salvata con un attimo di ritardo, e subito alla chiusura
   const draft = save.drafts[draftKey];
   let previewTimer = null;
   const preview = $('.preview');
@@ -323,6 +323,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
   };
 
   const onRun = async () => {
+    if (state.checking) return;
     const res = await runCode('run');
     if (!res) return;
     const v = evaluate({ expectedOutput: null }, res, 'run');
@@ -331,7 +332,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     refreshPetButton();
   };
 
-  const onCheck = async () => {
+  const doCheck = async () => {
     let verdict;
     if (isPredict) {
       const prediction = state.widget.getPrediction();
@@ -449,7 +450,32 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     main.querySelector('.task-mobile')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // Un solo controllo alla volta: il pulsante resta bloccato finché verifica, danni,
+  // animazioni e ricompense non sono finiti (niente doppi colpi, danni o premi duplicati).
+  const setChecking = (on) => {
+    state.checking = on;
+    main.querySelectorAll('[data-act="check"], [data-act="pet"], [data-act="hint"], [data-act="run"]').forEach((b) => {
+      if (on) b.setAttribute('aria-disabled', 'true');
+      else b.removeAttribute('aria-disabled');
+      b.classList.toggle('busy', on);
+    });
+  };
+  const onCheck = async () => {
+    if (state.checking || state.won || state.running) return;
+    setChecking(true);
+    try {
+      await doCheck();
+    } catch (e) {
+      console.error(e);
+      toast('Qualcosa è andato storto durante la verifica. Riprova: il tuo codice è salvato.', { icon: 'bug' });
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const win = async (verdict) => {
+    if (state.won) return;
+    state.won = true;
     showResult(verdict, { mode: 'test' });
     if (isPhased) await stage.hit('K.O.!');
     await stage.celebrate();
@@ -470,7 +496,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
       }
       levelUp = playerLevel(s.xp) > before;
       delete s.drafts[key];
-    });
+    }, { backup: true });
     loadWorlds().then((worlds) => {
       update((s) => (badges = checkBadges(s, worlds)));
       showWinModal(rewards, badges, levelUp, reviewOutcome);
@@ -544,6 +570,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     } else hb.innerHTML = `${sprite('bulb', { size: 12 })} Suggerimento (${state.hintsUsed}/${hintList.length})`;
   };
   const onHint = async () => {
+    if (state.checking) return;
     if (state.hintsUsed < currentHints().length) {
       state.hintsUsed++;
       sfx('hint');
@@ -586,6 +613,7 @@ export async function renderLevel(main, worldId, n, { review = false } = {}) {
     petHelpEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
   const onPet = () => {
+    if (state.checking) return;
     const s = getSave();
     const pet = activePet(s);
     if (!pet || usesLeft(s, key, inFight ? s.fight : null) <= 0) return;

@@ -14,6 +14,8 @@ import { renderSettings } from './ui/settings.js';
 import { getSave } from './game/store.js';
 import { setMusic } from './audio/sfx.js';
 import { esc } from './ui/markdown.js';
+import { pageLoadMessage } from './engine/net-errors.js';
+import { setupHealth, setupServiceWorker } from './ui/app-health.js';
 
 import { watchDevice } from './ui/device.js';
 
@@ -50,7 +52,8 @@ async function route() {
         await fn(m);
       } catch (e) {
         console.error(e);
-        main.innerHTML = `<div class="panel"><h1>Ops!</h1><p>${esc(e.message)}</p><a class="btn" href="#/">Torna ai mondi</a></div>`;
+        main.innerHTML = `<div class="panel state-error" role="alert"><h1>Ops!</h1><p>${esc(pageLoadMessage(e))}</p><div class="toolbar"><button class="btn green" data-retry>Riprova</button><a class="btn ghost" href="#/">Torna ai mondi</a></div></div>`;
+        main.querySelector('[data-retry]').onclick = () => route();
       }
       main.focus({ preventScroll: true });
       return;
@@ -64,6 +67,5 @@ route();
 // La musica parte solo dopo un'interazione (regole dei browser).
 window.addEventListener('pointerdown', () => getSave().settings.music && setMusic(true), { once: true });
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
+setupHealth();
+setupServiceWorker();

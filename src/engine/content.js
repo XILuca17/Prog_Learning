@@ -88,3 +88,14 @@ export async function loadLesson(worldId, n) {
   p.catch(() => lessonCache.delete(key));
   return p;
 }
+
+/** Tutti gli URL dei contenuti (per salvarli in anticipo e giocare offline). */
+export async function contentFileUrls() {
+  const worlds = await loadWorlds();
+  const urls = [BASE + 'index.json'];
+  for (const w of worlds) {
+    urls.push(`${BASE}${w.id}/world.json`);
+    for (const f of w.levelFiles) urls.push(`${BASE}${w.id}/${f}`);
+  }
+  return urls;
+}

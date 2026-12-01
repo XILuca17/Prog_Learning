@@ -65,17 +65,29 @@ export class WorkerRuntime {
     const id = ++this.seq;
     const t0 = performance.now();
     return new Promise((resolve) => {
-      const timer = setTimeout(() => {
+      const done = () => {
+        clearTimeout(timer);
         w.removeEventListener('message', onMsg);
+        w.removeEventListener('error', onErr);
+      };
+      const timer = setTimeout(() => {
+        done();
         this.kill();
         resolve({ stdout: '', stderr: '', timedOut: true, durationMs: timeoutMs });
       }, timeoutMs);
+      // il worker è andato in crash (memoria esaurita, errore interno): lo ricreiamo e lo diciamo subito
+      const onErr = (e) => {
+        e.preventDefault?.();
+        done();
+        this.kill();
+        resolve({ stdout: '', stderr: '', fatal: true, error: { type: 'Crash', message: 'Il programma ha fatto bloccare l\'interprete (forse troppa memoria o una ricorsione enorme). L\'ho riavviato: correggi il codice e riprova.' }, durationMs: Math.round(performance.now() - t0) });
+      };
+      w.addEventListener('error', onErr);
       const onMsg = (e) => {
         const m = e.data || {};
         if (m.id !== id) return;
         if (m.type === 'result') {
-          clearTimeout(timer);
-          w.removeEventListener('message', onMsg);
+          done();
           // il runtime si è rotto (es. stack esaurito): lo ricreiamo alla prossima esecuzione
           if (m.result && m.result.fatal) this.kill();
           resolve({ ...m.result, durationMs: Math.round(performance.now() - t0) });

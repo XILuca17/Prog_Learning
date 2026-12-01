@@ -48,9 +48,22 @@ function phpSlim() {
   };
 }
 
+// Identificativo della build: versiona il service worker e le sue cache, e finisce in version.json
+// (l'app lo controlla per sapere se è uscita una versione nuova).
+const BUILD_ID = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
+function versionFile() {
+  return {
+    name: 'pixelcode-version',
+    writeBundle(opts) {
+      fs.writeFileSync(path.join(opts.dir, 'version.json'), JSON.stringify({ build: BUILD_ID }));
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [contentPlugin(), phpSlim()],
+  define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
+  plugins: [contentPlugin(), phpSlim(), versionFile()],
   worker: { format: 'es', plugins: () => [phpSlim()] },
   build: { target: 'es2022', chunkSizeWarningLimit: 12000, assetsInlineLimit: 0 },
   optimizeDeps: { exclude: ['@yowasp/clang', '@php-wasm/web', '@ruby/wasm-wasi', 'pyodide'] },

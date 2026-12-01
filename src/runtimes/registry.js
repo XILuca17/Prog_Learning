@@ -4,6 +4,7 @@
 import { WorkerRuntime } from './worker-host.js';
 import { runLocal, localStatus } from './local.js';
 import { runHtml } from './html.js';
+import { runtimeLoadMessage } from '../engine/net-errors.js';
 
 const make = {
   python: () => new Worker(new URL('./workers/python.worker.js', import.meta.url), { type: 'module' }),
@@ -59,7 +60,11 @@ export async function warmUp(id, onStatus) {
   if (rt.where === 'browser') {
     const w = workerFor(id);
     if (onStatus) w.onStatus = onStatus;
-    return w.ensure();
+    try {
+      return await w.ensure();
+    } catch (e) {
+      throw new Error(runtimeLoadMessage(e, rt.label.split(' (')[0]));
+    }
   }
   if (rt.where === 'local') return localStatus();
   return {};
@@ -80,7 +85,7 @@ export async function execute(id, req, { onStatus } = {}) {
   try {
     await w.ensure();
   } catch (e) {
-    return { stdout: '', error: { message: `Non riesco ad avviare il runtime: ${e.message}`, kind: 'runtime' } };
+    return { stdout: '', error: { message: runtimeLoadMessage(e, rt.label.split(' (')[0]), kind: 'runtime' } };
   }
   if (onStatus) onStatus('In esecuzione…');
   return w.exec({ ...req, ...(rt.flags || {}), runTimeout: rt.runTimeout }, timeout);
