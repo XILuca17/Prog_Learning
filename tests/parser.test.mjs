@@ -80,11 +80,15 @@ test('tutte le lezioni in content/ sono ben formate', () => {
   assert.equal(worlds.length, 16);
   for (const id of worlds) {
     const w = JSON.parse(fs.readFileSync(path.join(root, id, 'world.json'), 'utf8'));
-    assert.ok(w.levels.length >= 5, `${id}: almeno 5 livelli`);
-    assert.ok(w.boss, `${id}: manca il boss`);
-    for (const f of [...w.levels, w.boss]) {
-      const l = parseLesson(fs.readFileSync(path.join(root, id, f), 'utf8'));
-      assert.deepEqual(lintLesson(l), [], `${id}/${f}`);
+    const sections = w.sections || [{ levels: w.levels, boss: w.boss }];
+    for (const [i, sec] of sections.entries()) {
+      assert.ok(sec.levels.length >= 5, `${id} sezione ${i + 1}: almeno 5 livelli`);
+      assert.ok(sec.boss, `${id} sezione ${i + 1}: manca il boss`);
+      for (const f of [...sec.levels, sec.boss]) {
+        const l = parseLesson(fs.readFileSync(path.join(root, id, f), 'utf8'));
+        assert.deepEqual(lintLesson(l), [], `${id}/${f}`);
+        if (f === sec.boss) assert.equal(l.phases.length, 3, `${id}/${f}: il boss deve avere 3 vite`);
+      }
     }
   }
 });
