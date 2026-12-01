@@ -6,6 +6,54 @@
   "editor": "sql",
   "indent": "  ",
   "description": "SQL è la lingua dei **database**: serve a fare domande ai dati. Qui usi un vero database **SQLite** compilato in WebAssembly; a ogni esecuzione viene creato da zero con i dati della lezione.",
-  "levels": ["01-select.md", "02-where.md", "03-order.md", "04-aggregati.md", "05-join.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Le basi",
+      "description": "SELECT, WHERE, ORDER BY, aggregati, JOIN",
+      "levels": [
+        "01-select.md",
+        "02-where.md",
+        "03-order.md",
+        "04-aggregati.md",
+        "05-join.md"
+      ],
+      "boss": "boss.md"
+    },
+    {
+      "title": "Query avanzate",
+      "description": "filtri, NULL, CASE, LEFT JOIN, sottoquery",
+      "levels": [
+        "s2/01-filtri.md",
+        "s2/02-null.md",
+        "s2/03-case.md",
+        "s2/04-left-join.md",
+        "s2/05-subquery.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Progettare database",
+      "description": "vincoli, chiavi esterne, indici, transazioni, viste",
+      "levels": [
+        "s3/01-create.md",
+        "s3/02-chiavi-esterne.md",
+        "s3/03-alter-indici.md",
+        "s3/04-transazioni.md",
+        "s3/05-viste.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "SQL da esperti",
+      "description": "CTE, funzioni finestra, ricorsione, UPSERT, insiemi",
+      "levels": [
+        "s4/01-cte.md",
+        "s4/02-finestra.md",
+        "s4/03-ricorsione.md",
+        "s4/04-upsert.md",
+        "s4/05-exists.md"
+      ],
+      "boss": "s4/boss.md"
+    }
+  ]
 }
