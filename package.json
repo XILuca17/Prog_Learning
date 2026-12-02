@@ -17,7 +17,8 @@
     "test:e2e:sw": "node tests/e2e/sw-update.cjs",
     "test:e2e:schermate": "node tests/e2e/screens.cjs",
     "test:e2e:editor": "node tests/e2e/mobile-editor.cjs",
-    "test:e2e:prestazioni": "node tests/e2e/perf.cjs"
+    "test:e2e:prestazioni": "node tests/e2e/perf.cjs",
+    "build:sql": "python3 scripts/sql-course/build.py"
   },
   "license": "MIT",
   "devDependencies": {

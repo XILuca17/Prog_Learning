@@ -8,52 +8,138 @@
   "description": "SQL è la lingua dei **database**: serve a fare domande ai dati. Qui usi un vero database **SQLite** compilato in WebAssembly; a ogni esecuzione viene creato da zero con i dati della lezione.",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "SELECT, WHERE, ORDER BY, aggregati, JOIN",
+      "title": "Primi passi",
+      "description": "tabelle, SELECT, colonne, alias, calcoli, DISTINCT, LIMIT",
       "levels": [
-        "01-select.md",
-        "02-where.md",
-        "03-order.md",
-        "04-aggregati.md",
-        "05-join.md"
+        "s1/01-tabelle.md",
+        "s1/02-colonne.md",
+        "s1/03-alias.md",
+        "s1/04-calcoli.md",
+        "s1/05-distinct.md",
+        "s1/06-limit.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Query avanzate",
-      "description": "filtri, NULL, CASE, LEFT JOIN, sottoquery",
+      "title": "Filtrare con WHERE",
+      "description": "uguale, confronti, AND, OR, IN, BETWEEN, LIKE, NOT",
       "levels": [
-        "s2/01-filtri.md",
-        "s2/02-null.md",
-        "s2/03-case.md",
-        "s2/04-left-join.md",
-        "s2/05-subquery.md"
+        "s2/01-where.md",
+        "s2/02-confronti.md",
+        "s2/03-and.md",
+        "s2/04-or.md",
+        "s2/05-in.md",
+        "s2/06-between.md",
+        "s2/07-like.md",
+        "s2/08-not.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "Progettare database",
-      "description": "vincoli, chiavi esterne, indici, transazioni, viste",
+      "title": "Ordinare e valori mancanti",
+      "description": "ORDER BY, DESC, più colonne, top N, NULL, COALESCE",
       "levels": [
-        "s3/01-create.md",
-        "s3/02-chiavi-esterne.md",
-        "s3/03-alter-indici.md",
-        "s3/04-transazioni.md",
-        "s3/05-viste.md"
+        "s3/01-order.md",
+        "s3/02-desc.md",
+        "s3/03-piu-colonne.md",
+        "s3/04-top.md",
+        "s3/05-null.md",
+        "s3/06-coalesce.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "SQL da esperti",
-      "description": "CTE, funzioni finestra, ricorsione, UPSERT, insiemi",
+      "title": "Contare e riassumere",
+      "description": "COUNT, SUM, AVG, MIN, MAX, ROUND, GROUP BY, HAVING",
       "levels": [
-        "s4/01-cte.md",
-        "s4/02-finestra.md",
-        "s4/03-ricorsione.md",
-        "s4/04-upsert.md",
-        "s4/05-exists.md"
+        "s4/01-count.md",
+        "s4/02-count-colonna.md",
+        "s4/03-sum-avg.md",
+        "s4/04-min-max.md",
+        "s4/05-round.md",
+        "s4/06-group-by.md",
+        "s4/07-group-order.md",
+        "s4/08-having.md"
       ],
       "boss": "s4/boss.md"
+    },
+    {
+      "title": "Funzioni e condizioni",
+      "description": "testo, concatenare, SUBSTR, CASE, conteggi condizionali",
+      "levels": [
+        "s5/01-testo.md",
+        "s5/02-concat.md",
+        "s5/03-substr.md",
+        "s5/04-case.md",
+        "s5/05-conteggio-condizionale.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Più tabelle: JOIN",
+      "description": "chiavi, INNER JOIN, alias, JOIN + filtri, LEFT JOIN, tre tabelle",
+      "levels": [
+        "s6/01-chiavi.md",
+        "s6/02-join.md",
+        "s6/03-alias-tabelle.md",
+        "s6/04-join-where.md",
+        "s6/05-join-group.md",
+        "s6/06-left-join.md",
+        "s6/07-chi-manca.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Sottoquery e insiemi",
+      "description": "sottoquery, IN, EXISTS, FROM, UNION, WITH",
+      "levels": [
+        "s7/01-scalare.md",
+        "s7/02-in-sottoquery.md",
+        "s7/03-exists.md",
+        "s7/04-from.md",
+        "s7/05-union.md",
+        "s7/06-with.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Modificare i dati",
+      "description": "INSERT, UPDATE, DELETE, transazioni",
+      "levels": [
+        "s8/01-insert.md",
+        "s8/02-insert-piu.md",
+        "s8/03-update.md",
+        "s8/04-update-calcolo.md",
+        "s8/05-delete.md",
+        "s8/06-transazioni.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Creare un database",
+      "description": "CREATE TABLE, chiavi, vincoli, chiavi esterne, ALTER, indici, viste",
+      "levels": [
+        "s9/01-create.md",
+        "s9/02-chiave.md",
+        "s9/03-default-check.md",
+        "s9/04-unique.md",
+        "s9/05-foreign.md",
+        "s9/06-alter-index.md",
+        "s9/07-view.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "SQL da esperti",
+      "description": "funzioni finestra, PARTITION BY, classifiche, ricorsione, UPSERT",
+      "levels": [
+        "s10/01-row-number.md",
+        "s10/02-rank.md",
+        "s10/03-partition.md",
+        "s10/04-ricorsione.md",
+        "s10/05-upsert.md"
+      ],
+      "boss": "s10/boss.md"
     }
   ]
 }

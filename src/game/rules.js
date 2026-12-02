@@ -6,6 +6,8 @@ import { claimBossChests, xpMultiplier, pointsMultiplier } from './pets.js';
 export { RARITY, RARITIES };
 // Versione dei salvataggi: i salvataggi con versione più vecchia vengono azzerati (ripartenza da zero).
 export const SAVE_VERSION = 2;
+// versione dei contenuti di un mondo: si alza quando i livelli vengono riordinati
+export const CONTENT_VERSIONS = { sql: 2 };
 export const REVIEW_INTERVALS = [1, 2, 4, 7, 15]; // giorni per box Leitner
 export const DAY_MS = 86400000;
 
@@ -49,6 +51,7 @@ export function newSave(now = Date.now()) {
     chestPity: {},
     petUses: {},
     cleanStreak: 0,
+    contentVersions: { sql: 2 },
     streak: { current: 0, best: 0, lastDay: null },
     levels: {},
     bossProgress: {},
@@ -81,6 +84,15 @@ export function migrateSave(raw, now = Date.now()) {
   if (typeof out.wallet !== 'number') out.wallet = 0;
   delete out.hearts;
   delete out.coins;
+  // mondi riscritti con un ordine dei livelli diverso: i loro vecchi progressi si azzerano (una volta sola)
+  out.contentVersions = { ...(raw.contentVersions || {}) };
+  for (const [world, v] of Object.entries(CONTENT_VERSIONS)) {
+    if ((out.contentVersions[world] || 1) >= v) continue;
+    for (const k of ['levels', 'drafts', 'bossProgress', 'chestsClaimed', 'petUses', 'review'])
+      for (const key of Object.keys(out[k])) if (key.startsWith(world + '/')) delete out[k][key];
+    if (out.fight?.key?.startsWith(world + '/')) out.fight = null;
+    out.contentVersions[world] = v;
+  }
   out.version = SAVE_VERSION;
   return out;
 }

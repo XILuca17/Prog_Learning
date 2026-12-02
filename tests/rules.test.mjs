@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   newSave, touchStreak, liveStreak, scheduleMistake, reviewSuccess,
-  dueReviews, completeLevel, buyItem, checkBadges, playerLevel,
+  dueReviews, completeLevel, buyItem, checkBadges, playerLevel, migrateSave,
 } from '../src/game/rules.js';
 
 const DAY = 86400000;
@@ -50,3 +50,17 @@ test('ricompense, negozio e badge', () => {
   assert.equal(playerLevel(0), 1);
 });
 
+
+test('mondo SQL riscritto: i vecchi progressi SQL si azzerano, gli altri restano', () => {
+  const old = newSave(T0);
+  delete old.contentVersions;
+  old.levels['sql/3'] = { done: true };
+  old.levels['python/3'] = { done: true };
+  old.drafts['sql/3'] = 'SELECT 1';
+  const m = migrateSave(JSON.parse(JSON.stringify(old)), T0);
+  assert.equal(m.levels['sql/3'], undefined);
+  assert.equal(m.drafts['sql/3'], undefined);
+  assert.ok(m.levels['python/3']);
+  m.levels['sql/1'] = { done: true };
+  assert.ok(migrateSave(JSON.parse(JSON.stringify(m)), T0).levels['sql/1'], 'la seconda volta non azzera');
+});
