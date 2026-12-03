@@ -6,6 +6,135 @@
   "editor": "swift",
   "indent": "    ",
   "description": "Swift è il linguaggio di Apple per le app di iPhone, iPad e Mac: sicuro, veloce e piacevole da leggere. Il codice viene compilato da `swiftc` (strumenti di Xcode) sul tuo Mac ed eseguito in sandbox.",
-  "levels": ["01-print.md", "02-let-var.md", "03-switch.md", "04-array.md", "05-optional.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Primi passi",
+      "description": "print, let e var, tipi e conversioni, interpolazione, costanti",
+      "levels": [
+        "s1/01-print.md",
+        "s1/02-let-var.md",
+        "s1/03-divisione.md",
+        "s1/04-interpolazione.md",
+        "s1/05-costanti.md",
+        "s1/06-prevedi.md"
+      ],
+      "boss": "s1/boss.md"
+    },
+    {
+      "title": "Prendere decisioni",
+      "description": "Bool, if, else if, && || !, ternario, switch",
+      "levels": [
+        "s2/01-bool.md",
+        "s2/02-if.md",
+        "s2/03-else-if.md",
+        "s2/04-logici.md",
+        "s2/05-ternario.md",
+        "s2/06-switch.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Ripetere",
+      "description": "for-in e intervalli, stride, while, repeat-while, break e continue, annidati",
+      "levels": [
+        "s3/01-for.md",
+        "s3/02-stride.md",
+        "s3/03-while.md",
+        "s3/04-repeat-while.md",
+        "s3/05-break-continue.md",
+        "s3/06-annidati.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Funzioni",
+      "description": "etichette dei parametri, valori predefiniti, variadici, tuple, inout, ricorsione",
+      "levels": [
+        "s4/01-etichette.md",
+        "s4/02-predefiniti.md",
+        "s4/03-variadici.md",
+        "s4/04-tuple.md",
+        "s4/05-inout.md",
+        "s4/06-ricorsione.md"
+      ],
+      "boss": "s4/boss.md"
+    },
+    {
+      "title": "Stringhe",
+      "description": "count, prefix e suffix, confronti, contains e replacing, Character, split e joined, Int(String)",
+      "levels": [
+        "s5/01-prefix.md",
+        "s5/02-confronti.md",
+        "s5/03-contains.md",
+        "s5/04-character.md",
+        "s5/05-split.md",
+        "s5/06-int.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Array",
+      "description": "array, scorrere con indici, append e remove, insert, sorted, contains e firstIndex",
+      "levels": [
+        "s6/01-array.md",
+        "s6/02-enumerated.md",
+        "s6/03-append.md",
+        "s6/04-remove.md",
+        "s6/05-sorted.md",
+        "s6/06-contains.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Dizionari e insiemi",
+      "description": "dizionari, valori che mancano, contare, scorrere, Set",
+      "levels": [
+        "s7/01-dizionari.md",
+        "s7/02-opzionali.md",
+        "s7/03-contare.md",
+        "s7/04-scorrere.md",
+        "s7/05-set.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Struct e classi",
+      "description": "struct, metodi, mutating, proprietà calcolate, class e riferimenti, CustomStringConvertible",
+      "levels": [
+        "s8/01-struct.md",
+        "s8/02-metodi.md",
+        "s8/03-mutating.md",
+        "s8/04-calcolate.md",
+        "s8/05-class.md",
+        "s8/06-description.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Protocolli ed errori",
+      "description": "ereditarietà e override, protocolli, extension, enum con valori associati, throws e do/catch, guard",
+      "levels": [
+        "s9/01-ereditarieta.md",
+        "s9/02-protocolli.md",
+        "s9/03-extension.md",
+        "s9/04-enum.md",
+        "s9/05-throws.md",
+        "s9/06-guard.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Swift moderno",
+      "description": "opzionali, closure, map e filter, reduce e sorted, generics, Comparable",
+      "levels": [
+        "s10/01-opzionali.md",
+        "s10/02-closure.md",
+        "s10/03-map-filter.md",
+        "s10/04-reduce-sorted.md",
+        "s10/05-generics.md",
+        "s10/06-comparable.md"
+      ],
+      "boss": "s10/boss.md"
+    }
+  ]
 }
