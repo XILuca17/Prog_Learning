@@ -8,52 +8,133 @@
   "description": "Go è un linguaggio semplice e veloce, nato per i server e gli strumenti di sviluppo. Qui il codice viene eseguito da **yaegi**, un interprete Go completo compilato in WebAssembly (a differenza del compilatore ufficiale, è un po' più permissivo con le variabili non usate).",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "package, variabili, cicli, slice, map, struct",
+      "title": "Primi passi",
+      "description": "Println, variabili, tipi e conversioni, costanti, Printf",
       "levels": [
-        "01-ciao.md",
-        "02-variabili.md",
-        "03-cicli.md",
-        "04-slice-map.md",
-        "05-struct.md"
+        "s1/01-println.md",
+        "s1/02-variabili.md",
+        "s1/03-tipi.md",
+        "s1/04-costanti.md",
+        "s1/05-printf.md",
+        "s1/06-prevedi.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Funzioni ed errori",
-      "description": "errori, closure, defer/panic/recover, stringhe, sort",
+      "title": "Prendere decisioni",
+      "description": "bool, if, else, else if, && || !, if con inizializzazione, switch",
       "levels": [
-        "s2/01-errori.md",
-        "s2/02-closure.md",
-        "s2/03-defer.md",
-        "s2/04-stringhe.md",
-        "s2/05-ordinare.md"
+        "s2/01-bool.md",
+        "s2/02-if.md",
+        "s2/03-else-if.md",
+        "s2/04-logici.md",
+        "s2/05-if-init.md",
+        "s2/06-switch.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "Tipi e interfacce",
-      "description": "ricevitori, interfacce, type switch, embedding, iota",
+      "title": "Ripetere",
+      "description": "for classico, for come while, break, continue, cicli annidati",
       "levels": [
-        "s3/01-ricevitori.md",
-        "s3/02-interfacce.md",
-        "s3/03-type-switch.md",
-        "s3/04-embedding.md",
-        "s3/05-stringer.md"
+        "s3/01-for.md",
+        "s3/02-accumulatore.md",
+        "s3/03-while.md",
+        "s3/04-break.md",
+        "s3/05-continue.md",
+        "s3/06-annidati.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "Concorrenza e generici",
-      "description": "goroutine, canali, select, generici, pipeline",
+      "title": "Funzioni",
+      "description": "parametri, più valori di ritorno, ritorni con nome, variadiche, funzioni come valori, closure",
       "levels": [
-        "s4/01-goroutine.md",
-        "s4/02-canali.md",
-        "s4/03-select.md",
-        "s4/04-generici.md",
-        "s4/05-pipeline.md"
+        "s4/01-func.md",
+        "s4/02-multipli.md",
+        "s4/03-nominati.md",
+        "s4/04-variadiche.md",
+        "s4/05-valori.md",
+        "s4/06-closure.md"
       ],
       "boss": "s4/boss.md"
+    },
+    {
+      "title": "Stringhe",
+      "description": "len e byte, pacchetto strings, Split e Join, rune, Builder, strconv",
+      "levels": [
+        "s5/01-len.md",
+        "s5/02-strings.md",
+        "s5/03-split-join.md",
+        "s5/04-rune.md",
+        "s5/05-builder.md",
+        "s5/06-strconv.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Slice",
+      "description": "array e slice, append, sotto-slice, range, make, ordinare",
+      "levels": [
+        "s6/01-slice.md",
+        "s6/02-append.md",
+        "s6/03-sottoslice.md",
+        "s6/04-range.md",
+        "s6/05-make.md",
+        "s6/06-sort.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Mappe",
+      "description": "map, chiave mancante e ok, delete, range e ordine, contare",
+      "levels": [
+        "s7/01-map.md",
+        "s7/02-ok.md",
+        "s7/03-delete.md",
+        "s7/04-range.md",
+        "s7/05-contare.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Struct e metodi",
+      "description": "struct, metodi, puntatori, ricevitori puntatore, costruttori, embedding",
+      "levels": [
+        "s8/01-struct.md",
+        "s8/02-metodi.md",
+        "s8/03-puntatori.md",
+        "s8/04-ricevitore-puntatore.md",
+        "s8/05-costruttore.md",
+        "s8/06-embedding.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Interfacce ed errori",
+      "description": "interfacce, Stringer, error, errori avvolti, type switch, defer",
+      "levels": [
+        "s9/01-interfacce.md",
+        "s9/02-stringer.md",
+        "s9/03-errori.md",
+        "s9/04-wrap.md",
+        "s9/05-type-switch.md",
+        "s9/06-defer.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Concorrenza e generici",
+      "description": "goroutine, WaitGroup, canali, select, Mutex, generici",
+      "levels": [
+        "s10/01-goroutine.md",
+        "s10/02-canali.md",
+        "s10/03-close-range.md",
+        "s10/04-select.md",
+        "s10/05-mutex.md",
+        "s10/06-generici.md"
+      ],
+      "boss": "s10/boss.md"
     }
   ]
 }

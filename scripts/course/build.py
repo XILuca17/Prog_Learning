@@ -89,6 +89,64 @@ def cmd_run(code, tests):
         shutil.rmtree(d)
 
 
+GO_PIXEL = """package pixel
+
+import (
+	"bytes"
+	"io"
+	"os"
+)
+
+var r, w, _ = os.Pipe()
+var real = os.Stdout
+var buf bytes.Buffer
+var done = make(chan bool)
+
+func init() {
+	os.Stdout = w
+	go func() { io.Copy(&buf, r); done <- true }()
+}
+
+func Output() string {
+	w.Close()
+	<-done
+	os.Stdout = real
+	real.Write(buf.Bytes())
+	return buf.String()
+}
+"""
+
+
+def go_assemble(code, tests):
+    """Come assemble() di go.worker.js (con il pacchetto pixel che cattura l'output)."""
+    import re
+    if tests is None:
+        return code
+    src = open(os.path.join(HERE, '..', '..', 'src', 'runtimes', 'workers', 'go.worker.js')).read()
+    tpl = re.search(r'return `\$\{src\}(.*?)`;', src, re.S).group(1).replace('\\\\', '\\')
+    has_main = re.search(r'^func\s+main\s*\(\s*\)', code, re.M)
+    body = re.sub(r'^func\s+main\s*\(\s*\)', 'func pcUserMain()', code, count=1, flags=re.M)
+    body = re.sub(r'^package\s+main\b.*$', lambda m: m.group(0) + '; import (pcfmt "fmt"; pcreflect "reflect"; pcstrings "strings"; pcpixel "pc/pixel")', body, count=1, flags=re.M)
+    tpl = tpl.replace("${hasMain ? 'pcUserMain()' : ''}", 'pcUserMain()' if has_main else '').replace('${tests}', tests)
+    return body + tpl
+
+
+def go_run(code, tests):
+    import tempfile
+    d = tempfile.mkdtemp()
+    try:
+        os.makedirs(f'{d}/pixel')
+        open(f'{d}/go.mod', 'w').write('module pc\n\ngo 1.22\n')
+        open(f'{d}/pixel/pixel.go', 'w').write(GO_PIXEL)
+        open(f'{d}/main.go', 'w').write(go_assemble(code, tests))
+        r = subprocess.run(['go', 'run', '.'], cwd=d, capture_output=True, text=True, timeout=120)
+        if r.returncode:
+            return False, r.stdout + r.stderr
+        return parse_tests(r.stdout, tests)
+    finally:
+        shutil.rmtree(d)
+
+
 def run_many(jobs):
     """jobs = [(code, tests|None)] → [(ok, stdout)]. None se il linguaggio non ha verifica locale."""
     if FENCE == 'python':
@@ -100,6 +158,10 @@ def run_many(jobs):
         return [(x['ok'], x.get('err') or (x['out'] + ('\n' if x['out'] else ''))) for x in json.loads(r.stdout)]
     if FENCE in ('php', 'ruby'):
         return [cmd_run(c, t) for c, t in jobs]
+    if FENCE == 'go':
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
+            return list(ex.map(lambda j: go_run(*j), jobs))
     return None
 
 

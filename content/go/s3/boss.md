@@ -1,150 +1,121 @@
 ---
-title: "Boss: lo zoo virtuale"
+title: "Boss: la torre dei cento piani"
 type: boss
-xp: 140
+xp: 120
 ---
 
 # Spiegazione
-Il Guardiano dello Zoo Virtuale vuole un sistema per i suoi animali fatto alla maniera di Go: **interfacce, composizione, ricevitori puntatore, type switch e Stringer**.
+Ogni fase richiede un ciclo diverso.
 
 # Esempio
 ```go
-type Verso interface{ Verso() string }
+package main
+
+import "fmt"
+
+func main() {
+	// scrivi qui
+}
 ```
 
 # Esercizio
-Ogni animale incorpora `Base` (nome ed energia) e implementa l'interfaccia `Animale`.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```go
 package main
 
-import (
-	"fmt"
-	"sort"
-)
+import "fmt"
 
-type Animale interface {
-	Verso() string
-	Mangia(kg int)
-	Energia() int
-}
-
-type Base struct {
-	Nome    string
-	energia int
-}
+// scrivi qui le funzioni
 
 func main() {
-	fmt.Println("zoo")
+	fmt.Println("la torre")
 }
 ```
 
 # Fase 1
-Dai a `Base` i metodi `Energia() int` e `Mangia(kg int)` (l'energia aumenta di `kg * 10`, massimo 100). Crea `Leone` e `Pappagallo` che incorporano `*Base` e hanno `Verso()`: `"ROAR"` e `"Ciao! Ciao!"`. Il costruttore `NuovaBase(nome string) *Base` crea un animale con energia 50.
+Scrivi `Fattoriale(n int) int` con un `for` classico (il fattoriale di 0 è 1).
 
 # Test 1
 ```go
-l := &Leone{NuovaBase("Simba")}
-p := &Pappagallo{NuovaBase("Coco")}
-var animali []Animale = []Animale{l, p}
-eq("versi", []string{animali[0].Verso(), animali[1].Verso()}, []string{"ROAR", "Ciao! Ciao!"})
-l.Mangia(3)
-eq("energia", l.Energia(), 80)
-l.Mangia(10)
-eq("massimo 100", l.Energia(), 100)
-eq("nome promosso", p.Nome, "Coco")
+eq("5!", Fattoriale(5), 120)
+eq("0!", Fattoriale(0), 1)
 ```
 
+# Suggerimenti 1
+1. Accumulatore che parte da 1.
+2. `for i := 2; i <= n; i++`
+
 # Fase 2
-Il pappagallo mangia poco: **ridefinisci** `Mangia` per `Pappagallo` in modo che guadagni il **doppio** dell'energia (sempre massimo 100), riusando il metodo di `Base`. Aggiungi a `Leone` e `Pappagallo` il metodo `String()` che restituisce ad esempio `"Simba il leone (80)"` e `"Coco il pappagallo (60)"`.
+Scrivi `Scale(piani int) int`: quante scale servono se ognuna sale 3 piani (usa `for` come while).
 
 # Test 2
 ```go
-p := &Pappagallo{NuovaBase("Coco")}
-p.Mangia(1)
-eq("doppia energia", p.Energia(), 70)
-l := &Leone{NuovaBase("Simba")}
-eq("stringer leone", pcfmt.Sprint(l), "Simba il leone (50)")
-eq("stringer pappagallo", pcfmt.Sprint(p), "Coco il pappagallo (70)")
+eq("10 piani", Scale(10), 4)
+eq("9 piani", Scale(9), 3)
+eq("0", Scale(0), 0)
 ```
 
+# Suggerimenti 2
+1. `saliti, n := 0, 0`
+2. `for saliti < piani {`
+
 # Fase 3
-Scrivi `Rapporto(animali []Animale) []string`: per ogni animale una riga con il suo `String()`, seguita da `" ruggisce"` per i leoni e `" parla"` per i pappagalli (usa un type switch); le righe sono ordinate per energia **decrescente**.
+Scrivi `Quadrato(n int) string`: n righe di n `#` separate da `"\n"` (senza a capo finale).
 
 # Test 3
 ```go
-l := &Leone{NuovaBase("Simba")}
-p := &Pappagallo{NuovaBase("Coco")}
-p.Mangia(2)
-eq("rapporto", Rapporto([]Animale{l, p}), []string{"Coco il pappagallo (90) parla", "Simba il leone (50) ruggisce"})
+eq("2", Quadrato(2), "##\n##")
+eq("3", Quadrato(3), "###\n###\n###")
+eq("0", Quadrato(0), "")
 ```
 
+# Suggerimenti 3
+1. Costruisci la stringa con `s += "#"`.
+2. Aggiungi `"\n"` tra le righe, non dopo l'ultima: `if r > 0 { s += "\n" }`.
+
 # Suggerimenti
-1. `func NuovaBase(nome string) *Base { return &Base{Nome: nome, energia: 50} }`, `type Leone struct{ *Base }` e `func (b *Base) Mangia(kg int) { b.energia = min(100, b.energia+kg*10) }` (oppure con un `if`).
-2. `func (p *Pappagallo) Mangia(kg int) { p.Base.Mangia(kg * 2) }` e `func (l *Leone) String() string { return fmt.Sprintf("%s il leone (%d)", l.Nome, l.Energia()) }`.
-3. Copia la slice, ordinala con `sort.Slice` per `Energia()` e costruisci le righe con `switch a := x.(type) { case *Leone: ... case *Pappagallo: ... }`.
+1. Accumulatore che parte da 1.
+2. `for i := 2; i <= n; i++`
 
 # Soluzione
 ```go
 package main
 
-import (
-	"fmt"
-	"sort"
-)
+import "fmt"
 
-type Animale interface {
-	Verso() string
-	Mangia(kg int)
-	Energia() int
-}
-
-type Base struct {
-	Nome    string
-	energia int
-}
-
-func NuovaBase(nome string) *Base {
-	return &Base{Nome: nome, energia: 50}
-}
-
-func (b *Base) Energia() int { return b.energia }
-
-func (b *Base) Mangia(kg int) {
-	b.energia += kg * 10
-	if b.energia > 100 {
-		b.energia = 100
+func Fattoriale(n int) int {
+	r := 1
+	for i := 2; i <= n; i++ {
+		r *= i
 	}
+	return r
 }
 
-type Leone struct{ *Base }
+func Scale(piani int) int {
+	saliti, n := 0, 0
+	for saliti < piani {
+		saliti += 3
+		n++
+	}
+	return n
+}
 
-func (l *Leone) Verso() string  { return "ROAR" }
-func (l *Leone) String() string { return fmt.Sprintf("%s il leone (%d)", l.Nome, l.Energia()) }
-
-type Pappagallo struct{ *Base }
-
-func (p *Pappagallo) Verso() string  { return "Ciao! Ciao!" }
-func (p *Pappagallo) Mangia(kg int)  { p.Base.Mangia(kg * 2) }
-func (p *Pappagallo) String() string { return fmt.Sprintf("%s il pappagallo (%d)", p.Nome, p.Energia()) }
-
-func Rapporto(animali []Animale) []string {
-	ordinati := append([]Animale{}, animali...)
-	sort.Slice(ordinati, func(i, j int) bool { return ordinati[i].Energia() > ordinati[j].Energia() })
-	righe := []string{}
-	for _, x := range ordinati {
-		switch a := x.(type) {
-		case *Leone:
-			righe = append(righe, a.String()+" ruggisce")
-		case *Pappagallo:
-			righe = append(righe, a.String()+" parla")
+func Quadrato(n int) string {
+	s := ""
+	for r := 0; r < n; r++ {
+		if r > 0 {
+			s += "\n"
+		}
+		for c := 0; c < n; c++ {
+			s += "#"
 		}
 	}
-	return righe
+	return s
 }
 
 func main() {
-	fmt.Println("zoo")
+	fmt.Println(Quadrato(3))
 }
 ```

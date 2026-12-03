@@ -1,173 +1,116 @@
 ---
-title: "Boss finale: il pool di lavoratori"
+title: "Boss: l'alchimista delle formule"
 type: boss
-xp: 200
+xp: 120
 ---
 
 # Spiegazione
-L'ultimo guardiano del mondo Go è il **Signore delle Goroutine**. Per sconfiggerlo costruirai il pattern più famoso della concorrenza in Go: un **pool di lavoratori**, con **goroutine, canali, WaitGroup, mutex, select e generici**.
+L'alchimista parla solo per funzioni.
 
 # Esempio
 ```go
-lavori := make(chan int)
-risultati := make(chan int)
+package main
+
+import "fmt"
+
+func main() {
+	// scrivi qui
+}
 ```
 
 # Esercizio
-Un pool esegue dei lavori (funzioni) usando un numero fisso di goroutine "lavoratrici".
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```go
 package main
 
-import (
-	"errors"
-	"fmt"
-	"sync"
-	"time"
-)
+import "fmt"
 
-type Risultato[T any] struct {
-	Indice int
-	Valore T
-	Err    error
-}
+// scrivi qui le funzioni
 
 func main() {
-	fmt.Println("pool")
+	fmt.Println("alchimia")
 }
 ```
 
 # Fase 1
-Scrivi `Esegui[T any](lavori []func() T, lavoratori int) []T`: avvia `lavoratori` goroutine che prendono i lavori da un canale; restituisce i risultati **nell'ordine dei lavori**.
+Scrivi `Converti(c float64) (f float64, gelo bool)`: i gradi Fahrenheit (C × 9 / 5 + 32) e se la temperatura è sotto zero.
 
 # Test 1
 ```go
-lavori := []func() int{}
-for i := 1; i <= 8; i++ {
-	n := i
-	lavori = append(lavori, func() int { return n * n })
-}
-eq("risultati in ordine", Esegui(lavori, 3), []int{1, 4, 9, 16, 25, 36, 49, 64})
-eq("stringhe", Esegui([]func() string{func() string { return "a" }, func() string { return "b" }}, 2), []string{"a", "b"})
+f, g := Converti(37)
+eq("37", f, 98.6)
+eq("non gelo", g, false)
+_, g = Converti(-3)
+eq("gelo", g, true)
 ```
 
+# Suggerimenti 1
+1. Ritorni con nome `f` e `gelo`.
+2. `f = c*9/5 + 32`
+
 # Fase 2
-Scrivi `MaxInContemporanea(lavori int, lavoratori int) int`: esegue `lavori` lavori fittizi (ognuno dorme 2 ms) con un pool di `lavoratori` goroutine e restituisce il **massimo numero di lavori eseguiti nello stesso momento**, misurato con un contatore protetto da mutex. Non deve mai superare `lavoratori`.
+Scrivi `Media(numeri ...float64) float64` (0 se non ci sono numeri).
 
 # Test 2
 ```go
-eq("al massimo 2", MaxInContemporanea(6, 2), 2)
-eq("al massimo 1", MaxInContemporanea(3, 1), 1)
+eq("tre", Media(1, 2, 6), 3.0)
+eq("nessuno", Media(), 0.0)
 ```
 
+# Suggerimenti 2
+1. Controlla `len(numeri) == 0`.
+2. Dividi per `float64(len(numeri))`.
+
 # Fase 3
-Scrivi `EseguiConTimeout[T any](lavori []func() (T, error), ms int) []Risultato[T]`: esegue tutti i lavori in parallelo; per ogni lavoro restituisce un `Risultato` con indice, valore ed errore (quello del lavoro, oppure `errors.New("timeout")` se non finisce entro `ms` millisecondi). I risultati sono ordinati per indice.
+Scrivi `Componi(f, g func(float64) float64) func(float64) float64`: una funzione che applica prima `f` e poi `g`.
 
 # Test 3
 ```go
-veloce := func() (string, error) { return "ok", nil }
-rotto := func() (string, error) { return "", errors.New("guasto") }
-lento := func() (string, error) { time.Sleep(200 * time.Millisecond); return "tardi", nil }
-r := EseguiConTimeout([]func() (string, error){veloce, rotto, lento}, 30)
-eq("tre risultati", len(r), 3)
-eq("veloce", r[0].Valore, "ok")
-check("rotto", r[1].Err != nil && r[1].Err.Error() == "guasto", "il secondo deve avere l'errore 'guasto'")
-check("lento", r[2].Err != nil && r[2].Err.Error() == "timeout", "il terzo deve andare in timeout")
-eq("indici", []int{r[0].Indice, r[1].Indice, r[2].Indice}, []int{0, 1, 2})
+piu1 := func(x float64) float64 { return x + 1 }
+per10 := func(x float64) float64 { return x * 10 }
+eq("componi", Componi(piu1, per10)(2), 30.0)
 ```
 
+# Suggerimenti 3
+1. Restituisci `func(x float64) float64 { ... }`.
+2. Dentro: `return g(f(x))`.
+
 # Suggerimenti
-1. In `Esegui` crea un canale di indici, avvia i lavoratori con un `for` che legge `for i := range indici { risultati[i] = lavori[i]() }`, invia tutti gli indici, chiudi il canale e aspetta con un `WaitGroup`.
-2. In `MaxInContemporanea` ogni lavoro incrementa un contatore `attivi` (con il mutex), aggiorna il massimo, dorme con `time.Sleep(2 * time.Millisecond)` e poi decrementa.
-3. In `EseguiConTimeout` avvia una goroutine per lavoro: dentro, esegui il lavoro in un'altra goroutine che scrive su un canale con buffer 1 e usa `select` tra quel canale e `time.After`; salva il `Risultato` nella posizione giusta di una slice.
+1. Ritorni con nome `f` e `gelo`.
+2. `f = c*9/5 + 32`
 
 # Soluzione
 ```go
 package main
 
-import (
-	"errors"
-	"fmt"
-	"sync"
-	"time"
-)
+import "fmt"
 
-type Risultato[T any] struct {
-	Indice int
-	Valore T
-	Err    error
+func Converti(c float64) (f float64, gelo bool) {
+	f = c*9/5 + 32
+	gelo = c < 0
+	return
 }
 
-func Esegui[T any](lavori []func() T, lavoratori int) []T {
-	risultati := make([]T, len(lavori))
-	indici := make(chan int)
-	var wg sync.WaitGroup
-	for w := 0; w < lavoratori; w++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for i := range indici {
-				risultati[i] = lavori[i]()
-			}
-		}()
+func Media(numeri ...float64) float64 {
+	if len(numeri) == 0 {
+		return 0
 	}
-	for i := range lavori {
-		indici <- i
+	t := 0.0
+	for _, n := range numeri {
+		t += n
 	}
-	close(indici)
-	wg.Wait()
-	return risultati
+	return t / float64(len(numeri))
 }
 
-func MaxInContemporanea(lavori int, lavoratori int) int {
-	var mu sync.Mutex
-	attivi, massimo := 0, 0
-	compiti := make([]func() int, lavori)
-	for i := range compiti {
-		compiti[i] = func() int {
-			mu.Lock()
-			attivi++
-			if attivi > massimo {
-				massimo = attivi
-			}
-			mu.Unlock()
-			time.Sleep(2 * time.Millisecond)
-			mu.Lock()
-			attivi--
-			mu.Unlock()
-			return 0
-		}
+func Componi(f, g func(float64) float64) func(float64) float64 {
+	return func(x float64) float64 {
+		return g(f(x))
 	}
-	Esegui(compiti, lavoratori)
-	return massimo
-}
-
-func EseguiConTimeout[T any](lavori []func() (T, error), ms int) []Risultato[T] {
-	risultati := make([]Risultato[T], len(lavori))
-	var wg sync.WaitGroup
-	for i, lavoro := range lavori {
-		wg.Add(1)
-		go func(i int, lavoro func() (T, error)) {
-			defer wg.Done()
-			fatto := make(chan Risultato[T], 1)
-			go func() {
-				v, err := lavoro()
-				fatto <- Risultato[T]{Indice: i, Valore: v, Err: err}
-			}()
-			select {
-			case r := <-fatto:
-				risultati[i] = r
-			case <-time.After(time.Duration(ms) * time.Millisecond):
-				risultati[i] = Risultato[T]{Indice: i, Err: errors.New("timeout")}
-			}
-		}(i, lavoro)
-	}
-	wg.Wait()
-	return risultati
 }
 
 func main() {
-	fmt.Println("pool")
+	fmt.Println(Media(1, 2, 6))
 }
 ```
