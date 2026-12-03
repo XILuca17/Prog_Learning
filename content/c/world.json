@@ -8,52 +8,130 @@
   "description": "C è il nonno di molti linguaggi: è vicino alla macchina, veloce e preciso. Qui compili con il vero **Clang/LLVM** in WebAssembly e il programma gira in una sandbox con memoria limitata. La prima volta il compilatore va scaricato (≈100 MB).",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "printf, tipi, condizioni, array e puntatori",
+      "title": "Primi passi",
+      "description": "printf, variabili, divisione intera, double e cast, costanti",
       "levels": [
-        "01-printf.md",
-        "02-tipi.md",
-        "03-condizioni.md",
-        "04-array.md",
-        "05-puntatori.md"
+        "s1/01-printf.md",
+        "s1/02-variabili.md",
+        "s1/03-divisione.md",
+        "s1/04-double.md",
+        "s1/05-costanti.md",
+        "s1/06-prevedi.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Memoria e struct",
-      "description": "struct, aritmetica dei puntatori, stringhe, malloc e ricorsione",
+      "title": "Prendere decisioni",
+      "description": "confronti, if, else if, && || !, operatore ternario, switch",
       "levels": [
-        "s2/01-struct.md",
-        "s2/02-aritmetica.md",
-        "s2/03-stringhe.md",
-        "s2/04-malloc.md",
-        "s2/05-ricorsione.md"
+        "s2/01-confronti.md",
+        "s2/02-if.md",
+        "s2/03-else-if.md",
+        "s2/04-logici.md",
+        "s2/05-ternario.md",
+        "s2/06-switch.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "C da professionisti",
-      "description": "enum, bit, puntatori a funzione, preprocessore e visibilità",
+      "title": "Ripetere",
+      "description": "for, accumulatori, while, do-while, break e continue, cicli annidati",
       "levels": [
-        "s3/01-enum.md",
-        "s3/02-bit.md",
-        "s3/03-funzptr.md",
-        "s3/04-macro.md",
-        "s3/05-static.md"
+        "s3/01-for.md",
+        "s3/02-accumulatore.md",
+        "s3/03-while.md",
+        "s3/04-do-while.md",
+        "s3/05-break-continue.md",
+        "s3/06-annidati.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "Strutture dati",
-      "description": "liste, code, tabelle hash, union ed errori",
+      "title": "Funzioni",
+      "description": "funzioni, void, prototipi, ricorsione, variabili static",
       "levels": [
-        "s4/01-lista.md",
-        "s4/02-pila.md",
-        "s4/03-hash.md",
-        "s4/04-variadic.md",
-        "s4/05-errori.md"
+        "s4/01-funzioni.md",
+        "s4/02-void.md",
+        "s4/03-prototipi.md",
+        "s4/04-ricorsione.md",
+        "s4/05-fibonacci.md",
+        "s4/06-static.md"
       ],
       "boss": "s4/boss.md"
+    },
+    {
+      "title": "Array",
+      "description": "dichiarare, scorrere, passare a funzioni, cercare, matrici, ordinare",
+      "levels": [
+        "s5/01-array.md",
+        "s5/02-scorrere.md",
+        "s5/03-parametri.md",
+        "s5/04-cercare.md",
+        "s5/05-matrici.md",
+        "s5/06-ordinare.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Puntatori",
+      "description": "& e *, passare per indirizzo, più risultati, aritmetica, array e puntatori, NULL",
+      "levels": [
+        "s6/01-indirizzi.md",
+        "s6/02-scambia.md",
+        "s6/03-piu-risultati.md",
+        "s6/04-aritmetica.md",
+        "s6/05-null.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Stringhe",
+      "description": "char e \\0, lunghezza a mano, string.h, ctype.h, modificare sul posto, sprintf e atoi",
+      "levels": [
+        "s7/01-char.md",
+        "s7/02-lunghezza.md",
+        "s7/03-string-h.md",
+        "s7/04-ctype.md",
+        "s7/05-sul-posto.md",
+        "s7/06-sprintf.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Struct",
+      "description": "struct, typedef, array di struct, puntatori e ->, struct annidate",
+      "levels": [
+        "s8/01-struct.md",
+        "s8/02-typedef.md",
+        "s8/03-array-struct.md",
+        "s8/04-freccia.md",
+        "s8/05-annidate.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Memoria dinamica",
+      "description": "malloc e free, array dinamici, realloc, stringhe dinamiche, liste collegate",
+      "levels": [
+        "s9/01-malloc.md",
+        "s9/02-copia.md",
+        "s9/03-realloc.md",
+        "s9/04-stringhe.md",
+        "s9/05-lista.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "C da professionisti",
+      "description": "enum, operatori sui bit, puntatori a funzione, qsort, macro",
+      "levels": [
+        "s10/01-enum.md",
+        "s10/02-bit.md",
+        "s10/03-puntatori-funzione.md",
+        "s10/04-qsort.md",
+        "s10/05-macro.md"
+      ],
+      "boss": "s10/boss.md"
     }
   ]
 }

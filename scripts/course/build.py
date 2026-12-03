@@ -57,7 +57,7 @@ def harness(worker):
 def parse_tests(out, tests):
     """stdout con le righe ##TEST → (ok, output del programma)."""
     lines = out.split('\n')
-    prog = '\n'.join(l for l in lines if not l.startswith('##'))
+    prog = '\n'.join(l for l in lines if not l.startswith(('##TEST', '##ERROR', '##PCERR')))
     if any(l.startswith(('##ERROR', '##TESTERROR', '##PCERR')) for l in lines):
         return False, prog
     res = [l.split('|')[1] == 'OK' for l in lines if l.startswith('##TEST|')]
@@ -147,6 +147,43 @@ def go_run(code, tests):
         shutil.rmtree(d)
 
 
+def loose(x):
+    """Come il confronto elastico del gioco: spazi multipli contano come uno, righe vuote finali ignorate."""
+    return '\n'.join(' '.join(l.split()) for l in x.replace('\r', '').strip('\n').split('\n')).strip()
+
+
+def c_run(code, tests):
+    """C/C++ con il clang di sistema e lo stesso preludio dei test di clang.worker.js."""
+    import re, tempfile
+    cpp = FENCE == 'cpp'
+    src = open(os.path.join(HERE, '..', '..', 'src', 'runtimes', 'workers', 'clang.worker.js')).read()
+    main = 'main.cpp' if cpp else 'main.c'
+    d = tempfile.mkdtemp()
+    try:
+        open(f'{d}/{main}', 'w').write(code)
+        entry = main
+        if tests is not None:
+            has_main = re.search(r'\bint\s+main\s*\(', code)
+            tpl = re.search(r'const %s_PRELUDE = \(hasMain\) => `(.*?)`;' % ('CPP' if cpp else 'C'), src, re.S).group(1).replace('\\\\', '\\')
+            tpl = re.sub(r"\$\{hasMain \? '([^']*)' : ''\}", lambda m: m.group(1) if has_main else '', tpl)
+            flush = 'std::cout << std::flush; std::fflush(stdout);' if cpp else 'fflush(stdout);'
+            entry = 'test.cpp' if cpp else 'test.c'
+            open(f'{d}/{entry}', 'w').write(tpl + '\nint main(void) {\n' + (f'  pc_user_main(); {flush} printf("\\n");\n' if has_main else '') + tests + f'\n  {flush}\n  return 0;\n}}\n')
+        flags = ['clang++', '-std=c++20', '-fno-exceptions'] if cpp else ['clang', '-std=c17']
+        r = subprocess.run(flags + ['-O1', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', entry, '-o', 'prog', '-lm'], cwd=d, capture_output=True, text=True)
+        if r.returncode:
+            return False, r.stderr
+        try:
+            r = subprocess.run([f'{d}/prog'], capture_output=True, text=True, errors='replace', timeout=10)
+        except subprocess.TimeoutExpired:
+            return False, 'tempo scaduto'
+        if r.returncode:
+            return False, r.stdout + r.stderr
+        return parse_tests(r.stdout, tests)
+    finally:
+        shutil.rmtree(d)
+
+
 def run_many(jobs):
     """jobs = [(code, tests|None)] → [(ok, stdout)]. None se il linguaggio non ha verifica locale."""
     if FENCE == 'python':
@@ -158,10 +195,11 @@ def run_many(jobs):
         return [(x['ok'], x.get('err') or (x['out'] + ('\n' if x['out'] else ''))) for x in json.loads(r.stdout)]
     if FENCE in ('php', 'ruby'):
         return [cmd_run(c, t) for c, t in jobs]
-    if FENCE == 'go':
+    if FENCE in ('go', 'c', 'cpp'):
         from concurrent.futures import ThreadPoolExecutor
+        fn = go_run if FENCE == 'go' else c_run
         with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
-            return list(ex.map(lambda j: go_run(*j), jobs))
+            return list(ex.map(lambda j: fn(*j), jobs))
     return None
 
 
@@ -193,6 +231,9 @@ def main():
             if L.get('type') == 'predict':
                 predicts.append(L)
                 checks.append((L['code'], None, True, f'{key}: il programma da prevedere va in errore'))
+            elif L.get('out') is not None:  # livello con «Output atteso» invece dei test
+                checks.append((L['sol'], None, ('out', L['out']), f'{key}: la soluzione NON stampa l\'output atteso'))
+                checks.append((L.get('start', COMMENT + '\n'), None, ('notout', L['out']), f'{key}: il codice iniziale stampa già l\'output atteso'))
             else:
                 checks.append((L['sol'], L['tests'], True, f'{key}: la soluzione NON passa i test'))
                 checks.append((L.get('start', COMMENT + '\n'), L['tests'], False, f'{key}: il codice iniziale passa già i test'))
@@ -205,6 +246,11 @@ def main():
     outs = {}
     if local:
         for (c, t, want, msg), (ok, out) in zip(checks, res):
+            if isinstance(want, tuple):
+                same = ok and loose(out) == loose(want[1])
+                if same != (want[0] == 'out'):
+                    errors.append(msg + (f' [{out.strip()[:200]}]' if want[0] == 'out' else ''))
+                continue
             if ok != want:
                 errors.append(msg + (f' [{out.strip()[:200]}]' if want and out.strip() else ''))
             if t is None:
@@ -230,7 +276,7 @@ def main():
             else:
                 start = L.get('start', COMMENT + '\n')
                 text = md(L['title'], typ, 25, [('Spiegazione', L['expl']), ('Esempio', block(L['ex'])), ('Esercizio', L['task']), ('Codice', block(start)),
-                                               ('Test', block(L['tests'], TEST_FENCE)), ('Suggerimenti', hints(L['hints'])), ('Soluzione', block(L['sol']))])
+                                               (('Output atteso', f"```\n{L['out']}\n```") if L.get('out') is not None else ('Test', block(L['tests'], TEST_FENCE))), ('Suggerimenti', hints(L['hints'])), ('Soluzione', block(L['sol']))])
             open(os.path.join(ROOT, folder, L['id'] + '.md'), 'w').write(text)
             files.append(f"{folder}/{L['id']}.md")
         B = sec['boss']
