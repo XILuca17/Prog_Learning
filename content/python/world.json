@@ -8,78 +8,133 @@
   "description": "Python è il linguaggio perfetto per cominciare: si legge quasi come l'inglese. Qui il codice gira davvero, con **CPython** compilato in WebAssembly direttamente nel tuo browser, anche offline.",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "variabili, condizioni, cicli, funzioni",
+      "title": "Primi passi",
+      "description": "print, testo e numeri, variabili, operazioni, f-string",
       "levels": [
-        "01-ciao.md",
-        "02-variabili.md",
-        "03-stringhe.md",
-        "04-condizioni.md",
-        "05-cicli.md",
-        "06-funzioni.md",
-        "07-liste-dizionari.md"
+        "s1/01-print.md",
+        "s1/02-numeri.md",
+        "s1/03-variabili.md",
+        "s1/04-riassegnare.md",
+        "s1/05-operatori.md",
+        "s1/06-fstring.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Strutture dati",
-      "description": "tuple, set, slicing, comprehension, ordinamenti",
+      "title": "Prendere decisioni",
+      "description": "vero e falso, confronti, if, else, elif, and/or/not",
       "levels": [
-        "s2/01-tuple.md",
-        "s2/02-set.md",
-        "s2/03-slicing.md",
-        "s2/04-comprehension.md",
-        "s2/05-ordinare.md"
+        "s2/01-bool.md",
+        "s2/02-if.md",
+        "s2/03-else.md",
+        "s2/04-elif.md",
+        "s2/05-and-or.md",
+        "s2/06-prevedi.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "Funzioni avanzate",
-      "description": "*args, closure, lambda, ricorsione, decoratori",
+      "title": "Ripetere con i cicli",
+      "description": "for e range, contatori, accumulatori, while, break, cicli annidati",
       "levels": [
-        "s3/01-args.md",
-        "s3/02-scope.md",
-        "s3/03-lambda.md",
-        "s3/04-ricorsione.md",
-        "s3/05-decoratori.md"
+        "s3/01-for-range.md",
+        "s3/02-range-passo.md",
+        "s3/03-accumulatore.md",
+        "s3/04-while.md",
+        "s3/05-break-continue.md",
+        "s3/06-annidati.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "Programmazione a oggetti",
-      "description": "classi, metodi speciali, ereditarietà, property, dataclass",
+      "title": "Funzioni",
+      "description": "def, parametri, return, valori predefiniti, più risultati, funzioni che usano funzioni",
       "levels": [
-        "s4/01-classi.md",
-        "s4/02-dunder.md",
-        "s4/03-ereditarieta.md",
-        "s4/04-property.md",
-        "s4/05-dataclass.md"
+        "s4/01-def.md",
+        "s4/02-parametri.md",
+        "s4/03-return.md",
+        "s4/04-default.md",
+        "s4/05-piu-valori.md",
+        "s4/06-composizione.md"
       ],
       "boss": "s4/boss.md"
     },
     {
-      "title": "Errori e iteratori",
-      "description": "eccezioni, generatori, iteratori, context manager",
+      "title": "Stringhe",
+      "description": "indici, slicing, metodi, split e join, cercare, sostituire",
       "levels": [
-        "s5/01-eccezioni.md",
-        "s5/02-raise.md",
-        "s5/03-generatori.md",
-        "s5/04-iteratori.md",
-        "s5/05-with.md"
+        "s5/01-indici.md",
+        "s5/02-slicing.md",
+        "s5/03-metodi.md",
+        "s5/04-split-join.md",
+        "s5/05-cercare.md",
+        "s5/06-replace.md"
       ],
       "boss": "s5/boss.md"
     },
     {
-      "title": "Python moderno",
-      "description": "collections, itertools, match, regex, JSON e tipi",
+      "title": "Liste",
+      "description": "creare, indici, append, modificare, sum/min/max, ordinare, comprehension, liste di liste",
       "levels": [
-        "s6/01-collections.md",
-        "s6/02-itertools.md",
-        "s6/03-match.md",
-        "s6/04-regex.md",
-        "s6/05-json-typing.md"
+        "s6/01-liste.md",
+        "s6/02-append.md",
+        "s6/03-modificare.md",
+        "s6/04-sum-min-max.md",
+        "s6/05-sorted.md",
+        "s6/06-comprehension.md",
+        "s6/07-matrici.md"
       ],
       "boss": "s6/boss.md"
+    },
+    {
+      "title": "Dizionari, insiemi e tuple",
+      "description": "dizionari, get, iterare, contare, set, tuple",
+      "levels": [
+        "s7/01-dizionari.md",
+        "s7/02-get.md",
+        "s7/03-iterare.md",
+        "s7/04-contare.md",
+        "s7/05-set.md",
+        "s7/06-tuple.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Gestire gli errori",
+      "description": "try/except, tipi di eccezione, raise, else e finally, eccezioni personalizzate",
+      "levels": [
+        "s8/01-try.md",
+        "s8/02-tipi.md",
+        "s8/03-raise.md",
+        "s8/04-finally.md",
+        "s8/05-personalizzate.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Oggetti e classi",
+      "description": "classi, __init__, metodi, __str__, ereditarietà, super",
+      "levels": [
+        "s9/01-classe.md",
+        "s9/02-metodi.md",
+        "s9/03-str.md",
+        "s9/04-ereditarieta.md",
+        "s9/05-super.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Python da esperti",
+      "description": "lambda e key, enumerate e zip, comprehension di dizionari, generatori, decoratori, dataclass",
+      "levels": [
+        "s10/01-lambda.md",
+        "s10/02-enumerate-zip.md",
+        "s10/03-dict-comp.md",
+        "s10/04-generatori.md",
+        "s10/05-decoratori.md",
+        "s10/06-dataclass.md"
+      ],
+      "boss": "s10/boss.md"
     }
   ]
 }

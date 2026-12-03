@@ -1,85 +1,88 @@
 ---
-title: "Boss: l'analizzatore di testi"
+title: "Boss: il guardiano del ponte"
 type: boss
 xp: 120
 ---
 
 # Spiegazione
-Il Bibliotecario Oscuro ha nascosto i suoi segreti in testi lunghissimi. Per sconfiggerlo devi analizzarli con le strutture dati di Python: **dizionari, set, comprehension, slicing e ordinamenti**.
+Il guardiano fa passare solo chi supera le sue regole. Scrivi le tre funzioni una sotto l'altra.
 
 # Esempio
 ```python
-testo = "il gatto e il cane"
-parole = testo.split()
-print(len(set(parole)))   # 4 parole diverse
+# scrivi qui
 ```
 
 # Esercizio
-Costruisci un piccolo analizzatore di testi. Le parole si ottengono con `testo.lower().split()`; considera parole solo le sequenze di lettere (rimuovi la punteggiatura `.,!?;:` con `strip`).
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```python
-def parole(testo):
-    pass
-
-
-def frequenze(testo):
-    pass
-
-
-def top(testo, n):
-    pass
+# scrivi qui
 ```
 
 # Fase 1
-Scrivi `parole(testo)`: la lista delle parole in minuscolo, senza la punteggiatura `.,!?;:` attaccata, ignorando quelle che restano vuote.
+Scrivi `pedaggio(eta)`: 0 monete sotto i 10 anni, 5 dai 10 ai 64 anni, 2 dai 65 in su.
 
 # Test 1
 ```python
-eq("parole", parole("Ciao, mondo! Ciao."), ["ciao", "mondo", "ciao"])
-eq("vuoto", parole(""), [])
-eq("solo punteggiatura", parole("... !!!"), [])
+eq("bambino", pedaggio(6), 0)
+eq("adulto", pedaggio(30), 5)
+eq("10 anni", pedaggio(10), 5)
+eq("anziano", pedaggio(70), 2)
 ```
 
+# Suggerimenti 1
+1. `if eta < 10: return 0`
+2. Poi `elif eta < 65: return 5` ed `else: return 2`.
+
 # Fase 2
-Scrivi `frequenze(testo)`: un dizionario `parola → quante volte compare`.
+Scrivi `puo_passare(eta, monete)`: vero se le monete bastano a pagare il pedaggio (usa la funzione `pedaggio`).
 
 # Test 2
 ```python
-eq("frequenze", frequenze("Il gatto e il cane. Il gatto!"), {"il": 3, "gatto": 2, "e": 1, "cane": 1})
-eq("frequenze vuote", frequenze(""), {})
+eq("bastano", puo_passare(30, 5), True)
+eq("non bastano", puo_passare(30, 4), False)
+eq("gratis", puo_passare(5, 0), True)
 ```
 
+# Suggerimenti 2
+1. Confronta `monete >= pedaggio(eta)`.
+2. `return monete >= pedaggio(eta)`
+
 # Fase 3
-Scrivi `top(testo, n)`: la lista delle `n` parole più frequenti come tuple `(parola, conteggio)`, dalla più frequente; a parità di conteggio, in ordine alfabetico.
+Scrivi `messaggio(eta, monete)`: `"Passa pure"` se può passare, `"Ti mancano N monete"` altrimenti (con N calcolato).
 
 # Test 3
 ```python
-t = "b a c b a b d"
-eq("top 2", top(t, 2), [("b", 3), ("a", 2)])
-eq("top con parità", top("z y x", 2), [("x", 1), ("y", 1)])
-eq("n più grande", top("uno", 5), [("uno", 1)])
+eq("passa", messaggio(30, 9), "Passa pure")
+eq("mancano", messaggio(30, 2), "Ti mancano 3 monete")
 ```
 
+# Suggerimenti 3
+1. Usa `if puo_passare(...)`.
+2. `return f"Ti mancano {pedaggio(eta) - monete} monete"`
+
 # Suggerimenti
-1. In `parole` usa una comprehension: `[p.strip(".,!?;:") for p in testo.lower().split()]` e poi tieni solo quelle non vuote.
-2. In `frequenze` riusa `parole(testo)` e un dizionario con `d[p] = d.get(p, 0) + 1`.
-3. In `top`: `sorted(frequenze(testo).items(), key=lambda kv: (-kv[1], kv[0]))[:n]`.
+1. `if eta < 10: return 0`
+2. Poi `elif eta < 65: return 5` ed `else: return 2`.
 
 # Soluzione
 ```python
-def parole(testo):
-    pulite = [p.strip(".,!?;:") for p in testo.lower().split()]
-    return [p for p in pulite if p]
+def pedaggio(eta):
+    if eta < 10:
+        return 0
+    elif eta < 65:
+        return 5
+    else:
+        return 2
 
 
-def frequenze(testo):
-    d = {}
-    for p in parole(testo):
-        d[p] = d.get(p, 0) + 1
-    return d
+def puo_passare(eta, monete):
+    return monete >= pedaggio(eta)
 
 
-def top(testo, n):
-    return sorted(frequenze(testo).items(), key=lambda kv: (-kv[1], kv[0]))[:n]
+def messaggio(eta, monete):
+    if puo_passare(eta, monete):
+        return "Passa pure"
+    return f"Ti mancano {pedaggio(eta) - monete} monete"
 ```

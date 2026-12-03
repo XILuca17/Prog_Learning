@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+# Generatore dei mondi "un concetto per livello" (tutti i linguaggi tranne SQL, che ha il suo).
+# Uso: python3 scripts/course/build.py <linguaggio>   → legge scripts/course/<linguaggio>.py e riscrive content/<linguaggio>
+# Per Python verifica subito ogni livello in locale (soluzione passa, codice iniziale no, output dei "prevedi").
+# Per tutti i linguaggi la verifica completa resta: npm run validate -- --worlds <linguaggio>
+import contextlib, importlib.util, io, json, os, shutil, sys
+
+HERE = os.path.dirname(__file__)
+LANG = sys.argv[1]
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', 'content', LANG))
+spec = importlib.util.spec_from_file_location('course', os.path.join(HERE, f'{LANG}.py'))
+course = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(course)
+FENCE = course.FENCE  # es. 'python'
+COMMENT = course.COMMENT  # es. '# scrivi qui'
+
+
+def py_run(code, tests):
+    """Esegue come il gioco: codice dell'utente, poi i test con check/eq e OUTPUT. True se tutti OK."""
+    results = []
+
+    def check(nome, cond, msg='condizione falsa'):
+        results.append(bool(cond))
+
+    def eq(nome, a, b):
+        same = a == b or (isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and abs(a - b) <= 1e-9 * max(1, abs(a), abs(b)))
+        if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+            same = list(a) == list(b)
+        results.append(bool(same))
+
+    g = {'__name__': '__main__'}
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            exec(compile(code, 'main.py', 'exec'), g)
+    except BaseException:
+        return False, out.getvalue()
+    if tests is None:
+        return True, out.getvalue()
+    g.update(OUTPUT=out.getvalue(), check=check, eq=eq)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(tests, 'test.py', 'exec'), g)
+    except BaseException:
+        return False, out.getvalue()
+    return bool(results) and all(results), out.getvalue()
+
+
+def block(code, lang=FENCE):
+    return f'```{lang}\n{code.strip()}\n```'
+
+
+def md(title, typ, xp, parts):
+    out = [f'---\ntitle: "{title}"\ntype: {typ}\nxp: {xp}\n---\n']
+    for head, body in parts:
+        if body is not None:
+            out.append(f'# {head}\n{body.strip()}\n')
+    return '\n'.join(out)
+
+
+def hints(h):
+    return '\n'.join(f'{i + 1}. {x}' for i, x in enumerate(h))
+
+
+def main():
+    errors = []
+    local = FENCE == 'python'
+    for f in os.listdir(ROOT):
+        p = os.path.join(ROOT, f)
+        if f != 'world.json':
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    world = json.load(open(os.path.join(ROOT, 'world.json')))
+    sections, n = [], 0
+    for si, sec in enumerate(course.S):
+        folder = f's{si + 1}'
+        os.makedirs(os.path.join(ROOT, folder))
+        files = []
+        for L in sec['levels']:
+            n += 1
+            key = f"{folder}/{L['id']}"
+            typ = L.get('type', 'code')
+            if typ == 'predict':
+                out = L.get('out')
+                if local:
+                    ok, got = py_run(L['code'], None)
+                    if not ok:
+                        errors.append(f'{key}: il programma da prevedere va in errore')
+                    out = got.rstrip('\n')
+                text = md(L['title'], 'predict', 20, [('Spiegazione', L['expl']), ('Esempio', block(L['ex'])), ('Esercizio', L.get('task', 'Prevedi esattamente cosa stampa il programma, riga per riga.')),
+                                                      ('Codice', block(L['code'])), ('Suggerimenti', hints(L['hints'])), ('Soluzione', f'```\n{out}\n```')])
+            else:
+                start = L.get('start', COMMENT + '\n')
+                if local:
+                    if not py_run(L['sol'], L['tests'])[0]:
+                        errors.append(f'{key}: la soluzione NON passa i test')
+                    if py_run(start, L['tests'])[0]:
+                        errors.append(f'{key}: il codice iniziale passa già i test')
+                text = md(L['title'], typ, 25, [('Spiegazione', L['expl']), ('Esempio', block(L['ex'])), ('Esercizio', L['task']), ('Codice', block(start)),
+                                               ('Test', block(L['tests'])), ('Suggerimenti', hints(L['hints'])), ('Soluzione', block(L['sol']))])
+            open(os.path.join(ROOT, folder, L['id'] + '.md'), 'w').write(text)
+            files.append(f"{folder}/{L['id']}.md")
+        B = sec['boss']
+        n += 1
+        start = B.get('start', COMMENT + '\n')
+        if local:
+            for i, p in enumerate(B['phases']):
+                if not py_run(B['sol'], p['tests'])[0]:
+                    errors.append(f'{folder}/boss fase {i + 1}: la soluzione NON passa')
+            if py_run(start, B['phases'][0]['tests'])[0]:
+                errors.append(f'{folder}/boss: il codice iniziale passa la fase 1')
+        parts = [('Spiegazione', B['expl']), ('Esempio', block(B.get('ex', COMMENT))),
+                 ('Esercizio', 'Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all\'altra.'),
+                 ('Codice', block(start))]
+        for i, p in enumerate(B['phases']):
+            parts += [(f'Fase {i + 1}', p['task']), (f'Test {i + 1}', block(p['tests'])), (f'Suggerimenti {i + 1}', hints(p['hints']))]
+        parts += [('Suggerimenti', hints(B['phases'][0]['hints'])), ('Soluzione', block(B['sol']))]
+        open(os.path.join(ROOT, folder, 'boss.md'), 'w').write(md(B['title'], 'boss', 120, parts))
+        sections.append({'title': sec['title'], 'description': sec['desc'], 'levels': files, 'boss': f'{folder}/boss.md'})
+    world['sections'] = sections
+    world.pop('levels', None)
+    world.pop('boss', None)
+    json.dump(world, open(os.path.join(ROOT, 'world.json'), 'w'), ensure_ascii=False, indent=2)
+    print(f'{LANG}: {n} livelli in {len(sections)} sezioni.')
+    if errors:
+        print('\n'.join('✘ ' + e for e in errors))
+        sys.exit(1)
+    if local:
+        print('✔ verifica locale: tutte le soluzioni passano, nessun codice iniziale passa')
+
+
+main()

@@ -1,114 +1,87 @@
 ---
-title: "Boss: la fabbrica di incantesimi"
+title: "Boss: la torre dei cento piani"
 type: boss
-xp: 140
+xp: 120
 ---
 
 # Spiegazione
-Lo Stregone delle Funzioni ti sfida: dovrai creare funzioni che creano altre funzioni! Userai **closure, decoratori, `*args`/`**kwargs` e ricorsione**.
+Il boss abita in cima a una torre. Ogni fase richiede un ciclo diverso.
 
 # Esempio
 ```python
-def potenza(esp):
-    return lambda base: base ** esp
-
-quadrato = potenza(2)
-print(quadrato(9))   # 81
+# scrivi qui
 ```
 
 # Esercizio
-Costruisci gli strumenti dello Stregone: un contatore di mana, un decoratore di memoria e un risolutore ricorsivo.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```python
-def crea_mana(iniziale):
-    pass
-
-
-def memorizza(f):
-    pass
-
-
-def combinazioni(monete, totale):
-    pass
+# scrivi qui
 ```
 
 # Fase 1
-Scrivi `crea_mana(iniziale)`: restituisce una funzione `lancia(costo)` che toglie il costo dal mana e restituisce il mana rimasto; se il mana non basta non toglie nulla e restituisce `-1`.
+Scrivi `pari_fino(n)`: la lista dei numeri pari da 2 a n compreso.
 
 # Test 1
 ```python
-lancia = crea_mana(10)
-eq("primo incantesimo", lancia(3), 7)
-eq("secondo", lancia(5), 2)
-eq("troppo costoso", lancia(4), -1)
-eq("mana intatto", lancia(2), 0)
-altro = crea_mana(1)
-eq("mana separato", altro(1), 0)
+eq("fino a 10", pari_fino(10), [2, 4, 6, 8, 10])
+eq("fino a 1", pari_fino(1), [])
 ```
 
+# Suggerimenti 1
+1. `range(2, n + 1, 2)`
+2. Puoi usare un ciclo con `append` oppure `list(range(...))`.
+
 # Fase 2
-Scrivi il decoratore `memorizza(f)`: ricorda i risultati già calcolati per gli stessi argomenti (posizionali) e non richiama `f`. Aggiungi alla funzione decorata l'attributo `cache` (il dizionario usato).
+Scrivi `scale(piani)`: quante scale servono se ogni scala fa salire di 3 piani (l'ultima può salirne di meno). Usa un `while`.
 
 # Test 2
 ```python
-chiamate = []
-
-@memorizza
-def lento(x, y):
-    chiamate.append((x, y))
-    return x * y
-
-eq("risultato", lento(3, 4), 12)
-eq("dalla cache", lento(3, 4), 12)
-eq("chiamata una volta", len(chiamate), 1)
-lento(2, 2)
-eq("cache con due voci", len(lento.cache), 2)
+eq("10 piani", scale(10), 4)
+eq("9 piani", scale(9), 3)
+eq("0 piani", scale(0), 0)
 ```
 
+# Suggerimenti 2
+1. Parti da `saliti = 0` e `n = 0`.
+2. `while saliti < piani: saliti += 3; n += 1`
+
 # Fase 3
-Scrivi `combinazioni(monete, totale)`: in quanti modi diversi si può ottenere `totale` usando le monete (ognuna disponibile infinite volte, l'ordine non conta). Usa la ricorsione.
+Scrivi `quadrato(n)`: una stringa di n righe con n `#` ciascuna, separate da `\n` (senza a capo finale).
 
 # Test 3
 ```python
-eq("5 con 1 e 2", combinazioni([1, 2], 5), 3)
-eq("totale zero", combinazioni([1, 2], 0), 1)
-eq("impossibile", combinazioni([5], 3), 0)
-eq("4 con 1, 2, 3", combinazioni([1, 2, 3], 4), 4)
+eq("2", quadrato(2), "##\n##")
+eq("3", quadrato(3).count("#"), 9)
 ```
 
+# Suggerimenti 3
+1. Costruisci una lista di righe `"#" * n`.
+2. `"\n".join(righe)` unisce le righe.
+
 # Suggerimenti
-1. In `crea_mana` usa una variabile `mana` nella funzione esterna e `nonlocal mana` in quella interna.
-2. In `memorizza` crea `cache = {}` e una funzione interna che controlla `if args in cache`. Assegna `interna.cache = cache` prima del `return`.
-3. Per `combinazioni`: se il totale è 0 c'è 1 modo; se è negativo o non ci sono monete, 0 modi; altrimenti somma i modi che **usano** la prima moneta (`combinazioni(monete, totale - monete[0])`) e quelli che **non** la usano (`combinazioni(monete[1:], totale)`).
+1. `range(2, n + 1, 2)`
+2. Puoi usare un ciclo con `append` oppure `list(range(...))`.
 
 # Soluzione
 ```python
-def crea_mana(iniziale):
-    mana = iniziale
-    def lancia(costo):
-        nonlocal mana
-        if costo > mana:
-            return -1
-        mana -= costo
-        return mana
-    return lancia
+def pari_fino(n):
+    return list(range(2, n + 1, 2))
 
 
-def memorizza(f):
-    cache = {}
-    def interna(*args):
-        if args not in cache:
-            cache[args] = f(*args)
-        return cache[args]
-    interna.cache = cache
-    return interna
+def scale(piani):
+    saliti = 0
+    n = 0
+    while saliti < piani:
+        saliti += 3
+        n += 1
+    return n
 
 
-def combinazioni(monete, totale):
-    if totale == 0:
-        return 1
-    if totale < 0 or not monete:
-        return 0
-    return combinazioni(monete, totale - monete[0]) + combinazioni(monete[1:], totale)
+def quadrato(n):
+    righe = []
+    for _ in range(n):
+        righe.append("#" * n)
+    return "\n".join(righe)
 ```

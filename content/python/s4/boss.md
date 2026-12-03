@@ -1,136 +1,79 @@
 ---
-title: "Boss: lo zoo dei mostri"
+title: "Boss: l'alchimista delle formule"
 type: boss
-xp: 150
+xp: 120
 ---
 
 # Spiegazione
-Il Domatore di Classi ha liberato i mostri dallo zoo! Per riportare l'ordine serve un vero progetto a oggetti: **classi base, ereditarietà, metodi speciali e polimorfismo**.
+L'alchimista parla solo per funzioni. Scrivile una sotto l'altra.
 
 # Esempio
 ```python
-class Base:
-    def suono(self):
-        raise NotImplementedError
-
-class Cane(Base):
-    def suono(self):
-        return "bau"
+# scrivi qui
 ```
 
 # Esercizio
-Modella lo zoo con una classe base `Mostro` e due sottoclassi, poi una classe `Zoo` che li gestisce.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```python
-class Mostro:
-    pass
-
-
-class Volante(Mostro):
-    pass
-
-
-class Acquatico(Mostro):
-    pass
-
-
-class Zoo:
-    pass
+# scrivi qui
 ```
 
 # Fase 1
-`Mostro(nome, cibo)`: salva nome e cibo giornaliero (kg). `str(m)` restituisce `"nome (tipo)"`, dove il tipo è restituito dal metodo `tipo()`: `"mostro"` per la classe base, `"volante"` per `Volante` e `"acquatico"` per `Acquatico`.
+Scrivi `celsius_a_fahrenheit(c)` (F = C × 9 / 5 + 32).
 
 # Test 1
 ```python
-eq("base", str(Mostro("Gnomo", 1)), "Gnomo (mostro)")
-eq("volante", str(Volante("Grifo", 4)), "Grifo (volante)")
-eq("acquatico", str(Acquatico("Kraken", 30)), "Kraken (acquatico)")
-check("ereditarietà", isinstance(Volante("x", 1), Mostro))
+eq("0 gradi", celsius_a_fahrenheit(0), 32)
+eq("100 gradi", celsius_a_fahrenheit(100), 212)
 ```
 
+# Suggerimenti 1
+1. `return c * 9 / 5 + 32`
+2. È una sola riga.
+
 # Fase 2
-I volanti mangiano il cibo indicato, gli acquatici il **doppio**. Aggiungi il metodo `cibo_giornaliero()` (polimorfismo!) e fai sì che due mostri siano uguali (`==`) se hanno stesso nome e stessa classe.
+Scrivi `descrivi(c, unita="C")`: restituisce `"20 C"` oppure, con `unita="F"`, la temperatura convertita: `"68.0 F"`.
 
 # Test 2
 ```python
-eq("cibo volante", Volante("Grifo", 4).cibo_giornaliero(), 4)
-eq("cibo acquatico", Acquatico("Kraken", 30).cibo_giornaliero(), 60)
-check("uguali", Volante("A", 1) == Volante("A", 9))
-check("classi diverse", not (Volante("A", 1) == Acquatico("A", 1)))
+eq("celsius", descrivi(20), "20 C")
+eq("fahrenheit", descrivi(20, "F"), "68.0 F")
 ```
 
+# Suggerimenti 2
+1. Valore predefinito `unita="C"`.
+2. Se `unita == "F"` usa `celsius_a_fahrenheit(c)`.
+
 # Fase 3
-`Zoo()` con `aggiungi(m)` (ignora i duplicati secondo `==`), `len(zoo)`, `cibo_totale()` e `per_tipo()` → dizionario `tipo → lista dei nomi in ordine alfabetico`.
+Scrivi `escursione(temperature)`: restituisce **due valori**, la temperatura minima e la massima della lista.
 
 # Test 3
 ```python
-z = Zoo()
-z.aggiungi(Volante("Grifo", 4))
-z.aggiungi(Acquatico("Kraken", 30))
-z.aggiungi(Volante("Arpia", 2))
-z.aggiungi(Volante("Grifo", 4))
-eq("niente duplicati", len(z), 3)
-eq("cibo totale", z.cibo_totale(), 4 + 60 + 2)
-eq("per tipo", z.per_tipo(), {"volante": ["Arpia", "Grifo"], "acquatico": ["Kraken"]})
+eq("estremi", escursione([12, 30, 18]), (12, 30))
 ```
 
+# Suggerimenti 3
+1. `return min(temperature), max(temperature)`
+2. Due valori separati da virgola.
+
 # Suggerimenti
-1. In `Mostro` definisci `tipo()` che restituisce `"mostro"` e `__str__` che usa `self.tipo()`; nelle sottoclassi ridefinisci solo `tipo()`.
-2. `__eq__` può confrontare `type(self) == type(altro) and self.nome == altro.nome`. `Acquatico` ridefinisce `cibo_giornaliero` usando `super()`.
-3. `Zoo` tiene una lista; `aggiungi` controlla `if m not in self.mostri` (che usa `__eq__`) e `__len__` restituisce la lunghezza della lista.
+1. `return c * 9 / 5 + 32`
+2. È una sola riga.
 
 # Soluzione
 ```python
-class Mostro:
-    def __init__(self, nome, cibo):
-        self.nome = nome
-        self.cibo = cibo
-
-    def tipo(self):
-        return "mostro"
-
-    def cibo_giornaliero(self):
-        return self.cibo
-
-    def __str__(self):
-        return f"{self.nome} ({self.tipo()})"
-
-    def __eq__(self, altro):
-        return type(self) == type(altro) and self.nome == altro.nome
+def celsius_a_fahrenheit(c):
+    return c * 9 / 5 + 32
 
 
-class Volante(Mostro):
-    def tipo(self):
-        return "volante"
+def descrivi(c, unita="C"):
+    if unita == "F":
+        return f"{celsius_a_fahrenheit(c)} F"
+    return f"{c} C"
 
 
-class Acquatico(Mostro):
-    def tipo(self):
-        return "acquatico"
-
-    def cibo_giornaliero(self):
-        return super().cibo_giornaliero() * 2
-
-
-class Zoo:
-    def __init__(self):
-        self.mostri = []
-
-    def aggiungi(self, m):
-        if m not in self.mostri:
-            self.mostri.append(m)
-
-    def __len__(self):
-        return len(self.mostri)
-
-    def cibo_totale(self):
-        return sum(m.cibo_giornaliero() for m in self.mostri)
-
-    def per_tipo(self):
-        gruppi = {}
-        for m in self.mostri:
-            gruppi.setdefault(m.tipo(), []).append(m.nome)
-        return {t: sorted(nomi) for t, nomi in gruppi.items()}
+def escursione(temperature):
+    return min(temperature), max(temperature)
 ```
