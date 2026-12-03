@@ -1,114 +1,92 @@
 ---
-title: "Boss: il magazzino della gilda"
+title: "Boss: il guardiano del ponte"
 type: boss
-xp: 140
+xp: 120
 ---
 
 # Spiegazione
-Il Re Slime ha messo a soqquadro il magazzino della gilda. Rimettilo in ordine con **Dictionary, LINQ, stringhe interpolate e operatori sui null**.
+Il guardiano fa passare solo chi rispetta le regole.
 
 # Esempio
 ```csharp
-var scorte = new Dictionary<string, int>();
+// scrivi qui
 ```
 
 # Esercizio
-Implementa la classe `Magazzino`. Ogni articolo ha un nome, una quantità e un prezzo unitario (in monete intere).
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```csharp
-class Magazzino {
-    public void Carica(string articolo, int quantita, int prezzo) {}
-    public bool Scarica(string articolo, int quantita) { return true; }
-    public int Quantita(string articolo) { return -1; }
-    public int ValoreTotale() { return -1; }
-    public List<string> SottoScorta(int soglia) { return null; }
-    public string Inventario() { return null; }
+class Ponte
+{
+    // scrivi qui i metodi public static
 }
 ```
 
 # Fase 1
-`Carica` aggiunge la quantità all'articolo (creandolo se serve) e aggiorna il prezzo all'ultimo indicato. `Scarica` toglie la quantità se disponibile e restituisce `true`, altrimenti non cambia nulla e restituisce `false`. `Quantita` restituisce la quantità (0 se l'articolo non esiste).
+Nella classe `Ponte` scrivi `Pedaggio(int eta)`: 0 sotto i 10 anni, 2 dai 65 in su, altrimenti 5.
 
 # Test 1
 ```csharp
-var m = new Magazzino();
-m.Carica("frecce", 50, 1);
-m.Carica("pozioni", 5, 20);
-m.Carica("frecce", 10, 2);
-eq("frecce", m.Quantita("frecce"), 60);
-eq("scarica ok", m.Scarica("pozioni", 3), true);
-eq("pozioni", m.Quantita("pozioni"), 2);
-eq("scarica troppo", m.Scarica("pozioni", 5), false);
-eq("pozioni invariate", m.Quantita("pozioni"), 2);
-eq("scarica inesistente", m.Scarica("scudi", 1), false);
-eq("inesistente", m.Quantita("scudi"), 0);
+eq("bambino", Ponte.Pedaggio(6), 0);
+eq("adulto", Ponte.Pedaggio(30), 5);
+eq("10 anni", Ponte.Pedaggio(10), 5);
+eq("anziano", Ponte.Pedaggio(70), 2);
 ```
 
+# Suggerimenti 1
+1. Una catena di `if` / `else if`.
+2. Attenzione ai confini.
+
 # Fase 2
-`ValoreTotale` restituisce la somma di quantità × prezzo di tutti gli articoli; `SottoScorta(soglia)` restituisce i nomi degli articoli con quantità **minore** della soglia, dal meno fornito (a parità per nome). Usa LINQ.
+Aggiungi `PuoPassare(int eta, int monete)` (un `bool`).
 
 # Test 2
 ```csharp
-var m2 = new Magazzino();
-m2.Carica("frecce", 60, 2);
-m2.Carica("pozioni", 2, 20);
-m2.Carica("elmi", 2, 30);
-m2.Carica("torce", 7, 1);
-eq("valore", m2.ValoreTotale(), 227);
-eq("sotto scorta", m2.SottoScorta(10), new List<string> { "elmi", "pozioni", "torce" });
-eq("niente sotto", m2.SottoScorta(1), new List<string>());
+eq("bastano", Ponte.PuoPassare(30, 5), true);
+eq("non bastano", Ponte.PuoPassare(30, 4), false);
 ```
 
+# Suggerimenti 2
+1. `return monete >= Pedaggio(eta);`
+2. Riusa `Pedaggio`.
+
 # Fase 3
-`Inventario` restituisce una riga per articolo in ordine alfabetico, nel formato `nome: quantità x prezzo = totale`, separate da `\n`; gli articoli con quantità 0 vanno **esclusi**; se non c'è niente restituisce `"magazzino vuoto"`.
+Aggiungi `Messaggio(int eta, int monete)`: `"Passa pure"` oppure `"Ti mancano N monete"`.
 
 # Test 3
 ```csharp
-var m3 = new Magazzino();
-eq("vuoto", m3.Inventario(), "magazzino vuoto");
-m3.Carica("spade", 2, 50);
-m3.Carica("archi", 1, 40);
-m3.Carica("corde", 3, 5);
-m3.Scarica("corde", 3);
-eq("inventario", m3.Inventario(), "archi: 1 x 40 = 40\nspade: 2 x 50 = 100");
+eq("passa", Ponte.Messaggio(30, 9), "Passa pure");
+eq("mancano", Ponte.Messaggio(30, 2), "Ti mancano 3 monete");
 ```
 
+# Suggerimenti 3
+1. Un ternario con `PuoPassare`.
+2. `$"Ti mancano {Pedaggio(eta) - monete} monete"`
+
 # Suggerimenti
-1. Usa due dizionari (`quantita` e `prezzo`) oppure un dizionario di una piccola classe/record. `GetValueOrDefault` è comodo per leggere le quantità.
-2. `q.Sum(kv => kv.Value * prezzi[kv.Key])` e `q.Where(...).OrderBy(kv => kv.Value).ThenBy(kv => kv.Key).Select(kv => kv.Key).ToList()`.
-3. Costruisci le righe con LINQ e `$"{nome}: {q} x {p} = {q * p}"`, poi `string.Join("\n", righe)`.
+1. Una catena di `if` / `else if`.
+2. Attenzione ai confini.
 
 # Soluzione
 ```csharp
-class Magazzino {
-    private readonly Dictionary<string, int> quantita = new();
-    private readonly Dictionary<string, int> prezzi = new();
-
-    public void Carica(string articolo, int q, int prezzo) {
-        quantita[articolo] = quantita.GetValueOrDefault(articolo) + q;
-        prezzi[articolo] = prezzo;
+class Ponte
+{
+    public static int Pedaggio(int eta)
+    {
+        if (eta < 10) return 0;
+        else if (eta >= 65) return 2;
+        return 5;
     }
 
-    public bool Scarica(string articolo, int q) {
-        if (quantita.GetValueOrDefault(articolo) < q || !quantita.ContainsKey(articolo)) return false;
-        quantita[articolo] -= q;
-        return true;
+    public static bool PuoPassare(int eta, int monete)
+    {
+        return monete >= Pedaggio(eta);
     }
 
-    public int Quantita(string articolo) => quantita.GetValueOrDefault(articolo);
-
-    public int ValoreTotale() => quantita.Sum(kv => kv.Value * prezzi[kv.Key]);
-
-    public List<string> SottoScorta(int soglia) =>
-        quantita.Where(kv => kv.Value < soglia).OrderBy(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key).ToList();
-
-    public string Inventario() {
-        var righe = quantita.Where(kv => kv.Value > 0)
-            .OrderBy(kv => kv.Key, StringComparer.Ordinal)
-            .Select(kv => $"{kv.Key}: {kv.Value} x {prezzi[kv.Key]} = {kv.Value * prezzi[kv.Key]}")
-            .ToList();
-        return righe.Count == 0 ? "magazzino vuoto" : string.Join("\n", righe);
+    public static string Messaggio(int eta, int monete)
+    {
+        return PuoPassare(eta, monete) ? "Passa pure" : $"Ti mancano {Pedaggio(eta) - monete} monete";
     }
 }
 ```
