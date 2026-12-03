@@ -6,6 +6,135 @@
   "editor": "kotlin",
   "indent": "    ",
   "description": "Kotlin è il linguaggio preferito per le app Android: moderno, conciso e sicuro contro gli errori di `null`. Il codice viene compilato da `kotlinc` sul tuo Mac (la compilazione richiede qualche secondo) ed eseguito in sandbox.",
-  "levels": ["01-println.md", "02-val-var.md", "03-when.md", "04-collezioni.md", "05-null.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Primi passi",
+      "description": "println, val e var, divisione, template di stringa, const",
+      "levels": [
+        "s1/01-println.md",
+        "s1/02-val-var.md",
+        "s1/03-divisione.md",
+        "s1/04-template.md",
+        "s1/05-const.md",
+        "s1/06-prevedi.md"
+      ],
+      "boss": "s1/boss.md"
+    },
+    {
+      "title": "Prendere decisioni",
+      "description": "Boolean, if come espressione, else if, && || !, when, when con intervalli",
+      "levels": [
+        "s2/01-boolean.md",
+        "s2/02-if.md",
+        "s2/03-else-if.md",
+        "s2/04-logici.md",
+        "s2/05-when.md",
+        "s2/06-when-range.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Ripetere",
+      "description": "for e intervalli, step e downTo, while, do-while, break e continue, repeat e annidati",
+      "levels": [
+        "s3/01-for.md",
+        "s3/02-step.md",
+        "s3/03-while.md",
+        "s3/04-do-while.md",
+        "s3/05-break-continue.md",
+        "s3/06-annidati.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Funzioni",
+      "description": "fun, corpo a espressione, parametri predefiniti e con nome, vararg, Pair, ricorsione",
+      "levels": [
+        "s4/01-fun.md",
+        "s4/02-espressione.md",
+        "s4/03-predefiniti.md",
+        "s4/04-vararg.md",
+        "s4/05-pair.md",
+        "s4/06-ricorsione.md"
+      ],
+      "boss": "s4/boss.md"
+    },
+    {
+      "title": "Stringhe",
+      "description": "indici e substring, confronti, indexOf, buildString, split e joinToString, Char e numeri",
+      "levels": [
+        "s5/01-substring.md",
+        "s5/02-confronti.md",
+        "s5/03-indexof.md",
+        "s5/04-buildstring.md",
+        "s5/05-split.md",
+        "s5/06-char.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Liste",
+      "description": "listOf, scorrere con indici, mutableListOf, modificare, ordinare, cercare",
+      "levels": [
+        "s6/01-listof.md",
+        "s6/02-scorrere.md",
+        "s6/03-mutable.md",
+        "s6/04-modificare.md",
+        "s6/05-ordinare.md",
+        "s6/06-cercare.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Mappe e insiemi",
+      "description": "mapOf e to, chiavi che mancano, contare, scorrere, Set",
+      "levels": [
+        "s7/01-mapof.md",
+        "s7/02-null-map.md",
+        "s7/03-contare.md",
+        "s7/04-scorrere.md",
+        "s7/05-set.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Classi e oggetti",
+      "description": "costruttore primario, metodi, private set e init, toString, data class, companion object",
+      "levels": [
+        "s8/01-classe.md",
+        "s8/02-metodi.md",
+        "s8/03-private-set.md",
+        "s8/04-tostring.md",
+        "s8/05-data.md",
+        "s8/06-companion.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Ereditarietà ed eccezioni",
+      "description": "open e override, abstract, interface, sealed e when, try come espressione, eccezioni tue",
+      "levels": [
+        "s9/01-open.md",
+        "s9/02-abstract.md",
+        "s9/03-interface.md",
+        "s9/04-sealed.md",
+        "s9/05-try.md",
+        "s9/06-throw.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Kotlin moderno",
+      "description": "null safety, lambda, filter e map, sortedBy e groupBy, funzioni di estensione, enum class",
+      "levels": [
+        "s10/01-null.md",
+        "s10/02-lambda.md",
+        "s10/03-filter-map.md",
+        "s10/04-sortedby.md",
+        "s10/05-estensioni.md",
+        "s10/06-enum.md"
+      ],
+      "boss": "s10/boss.md"
+    }
+  ]
 }
