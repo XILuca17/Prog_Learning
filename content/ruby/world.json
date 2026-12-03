@@ -8,52 +8,130 @@
   "description": "Ruby è stato creato per rendere felici i programmatori: è elegante e si legge come una frase. Qui gira il vero **CRuby 3.4** compilato in WebAssembly.",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "puts, stringhe, condizioni, blocchi, classi",
+      "title": "Primi passi",
+      "description": "puts, testo e numeri, variabili, operazioni, interpolazione",
       "levels": [
-        "01-puts.md",
-        "02-stringhe.md",
-        "03-condizioni.md",
-        "04-blocchi.md",
-        "05-classi.md"
+        "s1/01-puts.md",
+        "s1/02-numeri.md",
+        "s1/03-variabili.md",
+        "s1/04-operatori.md",
+        "s1/05-interpolazione.md",
+        "s1/06-prevedi.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Collezioni e blocchi",
-      "description": "simboli, iteratori, yield, lambda, Enumerable",
+      "title": "Prendere decisioni",
+      "description": "confronti, if, else, elsif, && || !, unless, case",
       "levels": [
-        "s2/01-simboli-hash.md",
-        "s2/02-iteratori.md",
-        "s2/03-yield.md",
-        "s2/04-proc-lambda.md",
-        "s2/05-enumerable.md"
+        "s2/01-confronti.md",
+        "s2/02-if.md",
+        "s2/03-else.md",
+        "s2/04-elsif.md",
+        "s2/05-logici.md",
+        "s2/06-case.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "Oggetti in Ruby",
-      "description": "accessori, ereditarietà, mixin, Data, visibilità",
+      "title": "Ripetere",
+      "description": "times, intervalli ed each, while, step, break e next, accumulatori",
       "levels": [
-        "s3/01-attr.md",
-        "s3/02-ereditarieta.md",
-        "s3/03-moduli.md",
-        "s3/04-struct.md",
-        "s3/05-classe-metodi.md"
+        "s3/01-times.md",
+        "s3/02-range.md",
+        "s3/03-step.md",
+        "s3/04-while.md",
+        "s3/05-break-next.md",
+        "s3/06-annidati.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "Ruby avanzato",
-      "description": "eccezioni, regex, metaprogrammazione, lazy, freeze",
+      "title": "Metodi",
+      "description": "def, ritorno implicito, valori predefiniti, parametri con nome, metodi ? e !",
       "levels": [
-        "s4/01-eccezioni.md",
-        "s4/02-regex.md",
-        "s4/03-meta.md",
-        "s4/04-lazy.md",
-        "s4/05-freeze.md"
+        "s4/01-def.md",
+        "s4/02-return.md",
+        "s4/03-default.md",
+        "s4/04-keyword.md",
+        "s4/05-predicati.md"
       ],
       "boss": "s4/boss.md"
+    },
+    {
+      "title": "Stringhe",
+      "description": "indici e lunghezza, maiuscole e spazi, split e join, cercare, gsub",
+      "levels": [
+        "s5/01-indici.md",
+        "s5/02-metodi.md",
+        "s5/03-split-join.md",
+        "s5/04-cercare.md",
+        "s5/05-gsub.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Array",
+      "description": "creare, aggiungere e togliere, map, select, sort_by, sum e max",
+      "levels": [
+        "s6/01-array.md",
+        "s6/02-aggiungere.md",
+        "s6/03-map.md",
+        "s6/04-select.md",
+        "s6/05-sort.md",
+        "s6/06-somme.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Hash e simboli",
+      "description": "simboli, hash, aggiungere, each, fetch, contare, group_by",
+      "levels": [
+        "s7/01-simboli.md",
+        "s7/02-fetch.md",
+        "s7/03-each.md",
+        "s7/04-contare.md",
+        "s7/05-group-by.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Blocchi",
+      "description": "yield, block_given?, lambda, each_with_index, reduce, each_with_object",
+      "levels": [
+        "s8/01-yield.md",
+        "s8/02-block-given.md",
+        "s8/03-lambda.md",
+        "s8/04-with-index.md",
+        "s8/05-reduce.md",
+        "s8/06-each-with-object.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Classi",
+      "description": "class e initialize, attr_accessor, metodi, to_s, ereditarietà, moduli",
+      "levels": [
+        "s9/01-classe.md",
+        "s9/02-attr.md",
+        "s9/03-to-s.md",
+        "s9/04-ereditarieta.md",
+        "s9/05-moduli.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Errori ed eleganza",
+      "description": "begin/rescue, raise, eccezioni personalizzate, ensure, Struct, freeze",
+      "levels": [
+        "s10/01-rescue.md",
+        "s10/02-raise.md",
+        "s10/03-personalizzate.md",
+        "s10/04-ensure.md",
+        "s10/05-struct.md",
+        "s10/06-freeze.md"
+      ],
+      "boss": "s10/boss.md"
     }
   ]
 }

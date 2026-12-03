@@ -1,130 +1,90 @@
 ---
-title: "Boss: il gioco di carte"
+title: "Boss: la torre dei cento piani"
 type: boss
-xp: 140
+xp: 120
 ---
 
 # Spiegazione
-Il Baro delle Taverne ti sfida a carte, ma vuole un mazzo programmato in Ruby. Userai **Data, Comparable, Enumerable, metodi di classe e moduli**.
+Ogni fase richiede un ciclo diverso.
 
 # Esempio
 ```ruby
-Carta = Data.define(:valore, :seme)
+# scrivi qui
 ```
 
 # Esercizio
-Costruisci carte confrontabili, un mazzo enumerabile e una funzione che valuta una mano.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```ruby
-SEMI = %w[cuori quadri fiori picche].freeze
-
-class Carta
-end
-
-class Mazzo
-end
-
-def valuta(mano)
-end
+# scrivi qui
 ```
 
 # Fase 1
-`Carta.new(valore, seme)` (valore da 1 a 13) è confrontabile con `<=>` in base al **valore** (`include Comparable`), ha `to_s` (es. `"Q♠"`: 1 = A, 11 = J, 12 = Q, 13 = K, altri numeri così come sono; simboli ♥ ♦ ♣ ♠ nell'ordine dei `SEMI`) e due carte sono `==` se hanno valore e seme uguali.
+Scrivi `pari_fino(n)`: l'array dei pari da 2 a n.
 
 # Test 1
 ```ruby
-eq("to_s figura", Carta.new(12, "picche").to_s, "Q♠")
-eq("to_s numero", Carta.new(7, "cuori").to_s, "7♥")
-check("confronto", Carta.new(13, "fiori") > Carta.new(1, "cuori"))
-check("uguaglianza", Carta.new(5, "quadri") == Carta.new(5, "quadri") && Carta.new(5, "quadri") != Carta.new(5, "fiori"))
+eq("fino a 10", pari_fino(10), [2, 4, 6, 8, 10])
+eq("fino a 1", pari_fino(1), [])
 ```
 
+# Suggerimenti 1
+1. `2.step(n, 2)` e `<<`.
+2. Oppure `(2..n).step(2).to_a`.
+
 # Fase 2
-`Mazzo.completo` (metodo di classe) crea un mazzo con le 52 carte, ordinate per seme (nell'ordine di `SEMI`) e poi per valore. Il mazzo include `Enumerable` (con `each`) e ha `pesca(n)`, che toglie e restituisce le prime `n` carte.
+Scrivi `scale(piani)`: quante scale servono se ognuna sale 3 piani. Usa un `while`.
 
 # Test 2
 ```ruby
-m = Mazzo.completo
-eq("52 carte", m.count, 52)
-eq("prima carta", m.first.to_s, "A♥")
-eq("picche", m.select { |c| c.seme == "picche" }.size, 13)
-mano = m.pesca(3)
-eq("pescate", mano.map(&:to_s), ["A♥", "2♥", "3♥"])
-eq("rimaste", m.count, 49)
+eq("10 piani", scale(10), 4)
+eq("9 piani", scale(9), 3)
+eq("0", scale(0), 0)
 ```
 
+# Suggerimenti 2
+1. `saliti = 0`, `n = 0`.
+2. `while saliti < piani`
+
 # Fase 3
-`valuta(mano)` restituisce il punteggio di una mano di carte: `"colore"` se sono tutte dello stesso seme, `"scala"` se i valori ordinati sono consecutivi, `"coppia"` se almeno due hanno lo stesso valore, altrimenti `"carta alta: X"` con la carta più alta (`to_s`). Controlla nell'ordine colore, scala, coppia.
+Scrivi `quadrato(n)`: una stringa di n righe con n `#`, separate da `"\n"`.
 
 # Test 3
 ```ruby
-c = ->(v, s) { Carta.new(v, s) }
-eq("colore", valuta([c.(2, "cuori"), c.(9, "cuori"), c.(5, "cuori")]), "colore")
-eq("scala", valuta([c.(5, "fiori"), c.(3, "cuori"), c.(4, "picche")]), "scala")
-eq("coppia", valuta([c.(8, "fiori"), c.(8, "cuori"), c.(2, "picche")]), "coppia")
-eq("carta alta", valuta([c.(2, "fiori"), c.(13, "cuori"), c.(9, "picche")]), "carta alta: K♥")
+eq("2", quadrato(2), "##\n##")
+eq("3", quadrato(3).count("#"), 9)
 ```
 
+# Suggerimenti 3
+1. Raccogli le righe in un array.
+2. `righe.join("\n")`
+
 # Suggerimenti
-1. `Carta`: `include Comparable`, `attr_reader :valore, :seme`, `def <=>(o) = valore <=> o.valore` e un `==` che confronta anche il seme. Per i nomi usa un hash `{ 1 => "A", 11 => "J", 12 => "Q", 13 => "K" }` e `%w[♥ ♦ ♣ ♠][SEMI.index(seme)]`.
-2. `def self.completo = new(SEMI.flat_map { |s| (1..13).map { |v| Carta.new(v, s) } })` e `pesca(n) = @carte.shift(n)`.
-3. In `valuta`: `mano.map(&:seme).uniq.size == 1`, valori ordinati confrontati con `each_cons(2).all? { |a, b| b == a + 1 }`, `valori.uniq.size < valori.size` per la coppia e `mano.max` per la carta alta.
+1. `2.step(n, 2)` e `<<`.
+2. Oppure `(2..n).step(2).to_a`.
 
 # Soluzione
 ```ruby
-SEMI = %w[cuori quadri fiori picche].freeze
-
-class Carta
-  include Comparable
-  attr_reader :valore, :seme
-
-  NOMI = { 1 => "A", 11 => "J", 12 => "Q", 13 => "K" }.freeze
-  SIMBOLI = %w[♥ ♦ ♣ ♠].freeze
-
-  def initialize(valore, seme)
-    @valore = valore
-    @seme = seme
-  end
-
-  def <=>(altra)
-    valore <=> altra.valore
-  end
-
-  def ==(altra)
-    altra.is_a?(Carta) && valore == altra.valore && seme == altra.seme
-  end
-
-  def to_s
-    "#{NOMI.fetch(valore, valore.to_s)}#{SIMBOLI[SEMI.index(seme)]}"
-  end
+def pari_fino(n)
+  r = []
+  2.step(n, 2) { |i| r << i }
+  r
 end
 
-class Mazzo
-  include Enumerable
-
-  def self.completo
-    new(SEMI.flat_map { |s| (1..13).map { |v| Carta.new(v, s) } })
+def scale(piani)
+  saliti = 0
+  n = 0
+  while saliti < piani
+    saliti += 3
+    n += 1
   end
-
-  def initialize(carte)
-    @carte = carte
-  end
-
-  def each(&blocco)
-    @carte.each(&blocco)
-  end
-
-  def pesca(n)
-    @carte.shift(n)
-  end
+  n
 end
 
-def valuta(mano)
-  valori = mano.map(&:valore).sort
-  return "colore" if mano.map(&:seme).uniq.size == 1
-  return "scala" if valori.each_cons(2).all? { |a, b| b == a + 1 }
-  return "coppia" if valori.uniq.size < valori.size
-  "carta alta: #{mano.max}"
+def quadrato(n)
+  righe = []
+  n.times { righe << "#" * n }
+  righe.join("\n")
 end
 ```
