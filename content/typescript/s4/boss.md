@@ -1,148 +1,89 @@
 ---
-title: "Boss finale: il sistema a plugin"
+title: "Boss: il fabbro delle funzioni"
 type: boss
-xp: 200
+xp: 120
 ---
 
 # Spiegazione
-L'ultimo guardiano di TypeScript è l'**Architetto**: vuole un sistema a plugin tipizzato, come quelli degli editor di codice. Userai **interfacce, classi astratte, generici vincolati, Map, unioni discriminate e Risultato**.
+Il fabbro forgia funzioni a partire da altre funzioni.
 
 # Esempio
 ```typescript
-interface Plugin { nome: string; esegui(testo: string): string }
+// scrivi qui
 ```
 
 # Esercizio
-Un `Plugin` trasforma un testo. Il `Registro` li gestisce e li applica in sequenza (una "pipeline").
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```typescript
-interface Plugin {
-  readonly nome: string;
-  readonly priorita: number;
-  esegui(testo: string): string;
-}
-
-abstract class PluginBase implements Plugin {
-  constructor(public readonly nome: string, public readonly priorita = 0) {}
-  abstract esegui(testo: string): string;
-}
-
-class Maiuscolo extends PluginBase {}
-
-class Sostituisci extends PluginBase {}
-
-type Esito = { ok: true; testo: string; usati: string[] } | { ok: false; plugin: string; errore: string };
-
-class Registro {}
+// scrivi qui
 ```
 
 # Fase 1
-Completa i due plugin: `Maiuscolo` (nome `"maiuscolo"`) trasforma il testo in maiuscolo; `Sostituisci(da, a, priorita?)` (nome `"sostituisci"`) sostituisce **tutte** le occorrenze di `da` con `a`.
+Definisci `type Regola = (n: number) => boolean` e `tutte(regole: Regola[]): Regola`: una regola che è vera solo se lo sono tutte.
 
 # Test 1
 ```typescript
-eq("maiuscolo", new Maiuscolo().esegui("ciao"), "CIAO");
-eq("nome", new Maiuscolo().nome, "maiuscolo");
-eq("sostituisci", new Sostituisci("a", "4").esegui("banana"), "b4n4n4");
-eq("priorità", new Sostituisci("x", "y", 5).priorita, 5);
+const pari: Regola = (n) => n % 2 === 0;
+const grande: Regola = (n) => n > 10;
+eq("pari e grande", tutte([pari, grande])(12), true);
+eq("non grande", tutte([pari, grande])(4), false);
+eq("nessuna regola", tutte([])(1), true);
 ```
 
+# Suggerimenti 1
+1. Restituisci `(n) => regole.every((r) => r(n))`.
+2. Il tipo di ritorno è `Regola`.
+
 # Fase 2
-`Registro`: `registra(p)` aggiunge un plugin (restituisce `false` se ce n'è già uno con lo stesso nome), `nomi()` restituisce i nomi ordinati per priorità **decrescente** (a parità, per nome).
+Scrivi `conta(numeri: number[], r: Regola): [number, number]`: quanti numeri rispettano la regola e quanti no.
 
 # Test 2
 ```typescript
-const r = new Registro();
-eq("registra", r.registra(new Maiuscolo("maiuscolo", 1)), true);
-r.registra(new Sostituisci("e", "3", 9));
-eq("doppione", r.registra(new Maiuscolo()), false);
-eq("nomi per priorità", r.nomi(), ["sostituisci", "maiuscolo"]);
+eq("conta", conta([1, 2, 3, 4], (n) => n > 2), [2, 2]);
 ```
 
+# Suggerimenti 2
+1. Due contatori.
+2. Restituisci la tupla `[si, no]`.
+
 # Fase 3
-`esegui(testo)` applica i plugin in ordine di priorità e restituisce un `Esito`. Se un plugin lancia un errore, la pipeline si ferma e l'esito è `{ ok: false, plugin, errore }` con il messaggio.
+Scrivi `componi(...fs: ((n: number) => number)[]): (n: number) => number`: applica le funzioni in ordine.
 
 # Test 3
 ```typescript
-class Rotto extends PluginBase {
-  esegui(): string { throw new Error("guasto"); }
-}
-const r3 = new Registro();
-r3.registra(new Maiuscolo("maiuscolo", 1));
-r3.registra(new Sostituisci("e", "3", 9));
-eq("pipeline", r3.esegui("bene"), { ok: true, testo: "B3N3", usati: ["sostituisci", "maiuscolo"] });
-r3.registra(new Rotto("rotto", 5));
-eq("errore", r3.esegui("x"), { ok: false, plugin: "rotto", errore: "guasto" });
+eq("componi", componi((n) => n + 1, (n) => n * 10)(2), 30);
+eq("nessuna", componi()(5), 5);
 ```
 
+# Suggerimenti 3
+1. Restituisci `(n) => fs.reduce((acc, f) => f(acc), n)`.
+2. Il parametro rest è un array di funzioni.
+
 # Suggerimenti
-1. `Maiuscolo` deve passare un nome predefinito: `constructor(nome = "maiuscolo", priorita = 0) { super(nome, priorita); }`. Per sostituire tutte le occorrenze usa `testo.split(da).join(a)` (oppure `replaceAll`).
-2. Nel `Registro` usa una `Map<string, Plugin>`; `nomi()` ordina con `(a, b) => b.priorita - a.priorita || a.nome.localeCompare(b.nome)`.
-3. In `esegui` scorri i plugin ordinati dentro un `try/catch`: nel `catch` restituisci l'esito negativo con `(e as Error).message`.
+1. Restituisci `(n) => regole.every((r) => r(n))`.
+2. Il tipo di ritorno è `Regola`.
 
 # Soluzione
 ```typescript
-interface Plugin {
-  readonly nome: string;
-  readonly priorita: number;
-  esegui(testo: string): string;
+type Regola = (n: number) => boolean;
+
+function tutte(regole: Regola[]): Regola {
+  return (n) => regole.every((r) => r(n));
 }
 
-abstract class PluginBase implements Plugin {
-  constructor(public readonly nome: string, public readonly priorita = 0) {}
-  abstract esegui(testo: string): string;
+function conta(numeri: number[], r: Regola): [number, number] {
+  let si = 0;
+  let no = 0;
+  for (const n of numeri) {
+    if (r(n)) si++;
+    else no++;
+  }
+  return [si, no];
 }
 
-class Maiuscolo extends PluginBase {
-  constructor(nome = "maiuscolo", priorita = 0) {
-    super(nome, priorita);
-  }
-  esegui(testo: string): string {
-    return testo.toUpperCase();
-  }
-}
-
-class Sostituisci extends PluginBase {
-  constructor(private da: string, private a: string, priorita = 0) {
-    super("sostituisci", priorita);
-  }
-  esegui(testo: string): string {
-    return testo.split(this.da).join(this.a);
-  }
-}
-
-type Esito = { ok: true; testo: string; usati: string[] } | { ok: false; plugin: string; errore: string };
-
-class Registro {
-  private plugin = new Map<string, Plugin>();
-
-  registra(p: Plugin): boolean {
-    if (this.plugin.has(p.nome)) return false;
-    this.plugin.set(p.nome, p);
-    return true;
-  }
-
-  private ordinati(): Plugin[] {
-    return [...this.plugin.values()].sort((a, b) => b.priorita - a.priorita || a.nome.localeCompare(b.nome));
-  }
-
-  nomi(): string[] {
-    return this.ordinati().map((p) => p.nome);
-  }
-
-  esegui(testo: string): Esito {
-    let t = testo;
-    const usati: string[] = [];
-    for (const p of this.ordinati()) {
-      try {
-        t = p.esegui(t);
-        usati.push(p.nome);
-      } catch (e) {
-        return { ok: false, plugin: p.nome, errore: (e as Error).message };
-      }
-    }
-    return { ok: true, testo: t, usati };
-  }
+function componi(...fs: ((n: number) => number)[]): (n: number) => number {
+  return (n) => fs.reduce((acc, f) => f(acc), n);
 }
 ```

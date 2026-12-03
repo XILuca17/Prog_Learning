@@ -50,11 +50,11 @@ def run_many(jobs):
     """jobs = [(code, tests|None)] → [(ok, stdout)]. None se il linguaggio non ha verifica locale."""
     if FENCE == 'python':
         return [py_run(c, t) for c, t in jobs]
-    if FENCE in ('javascript',):
-        r = subprocess.run(['node', os.path.join(HERE, 'js-run.mjs')], input=json.dumps([{'code': c, 'tests': t} for c, t in jobs]), capture_output=True, text=True)
+    if FENCE in ('javascript', 'typescript'):
+        r = subprocess.run(['node', os.path.join(HERE, 'js-run.mjs')], input=json.dumps([{'code': c, 'tests': t, 'lang': FENCE} for c, t in jobs]), capture_output=True, text=True)
         if r.returncode:
             sys.exit('verifica JS fallita:\n' + r.stderr)
-        return [(x['ok'], x['out'] + ('\n' if x['out'] else '')) for x in json.loads(r.stdout)]
+        return [(x['ok'], x.get('err') or (x['out'] + ('\n' if x['out'] else ''))) for x in json.loads(r.stdout)]
     return None
 
 
@@ -97,7 +97,7 @@ def main():
     if local:
         for (c, t, want, msg), (ok, out) in zip(checks, res):
             if ok != want:
-                errors.append(msg)
+                errors.append(msg + (f' [{out.strip()[:200]}]' if want and out.strip() else ''))
             if t is None:
                 outs[c] = out.rstrip('\n')
     for f in os.listdir(ROOT):

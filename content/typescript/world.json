@@ -8,52 +8,91 @@
   "description": "TypeScript è JavaScript con i **tipi**: il compilatore controlla il codice prima ancora di eseguirlo. Qui usi il compilatore TypeScript ufficiale (modalità `strict`) direttamente nel browser.",
   "sections": [
     {
-      "title": "Le basi dei tipi",
-      "description": "annotazioni, funzioni, interfacce, unioni, generici",
+      "title": "Primi tipi",
+      "description": "annotazioni, inferenza, tipi nelle funzioni, array, any e unknown",
       "levels": [
-        "01-tipi.md",
-        "02-funzioni.md",
-        "03-interfacce.md",
-        "04-unioni.md",
-        "05-generici.md"
+        "s1/01-annotazioni.md",
+        "s1/02-inferenza.md",
+        "s1/03-funzioni.md",
+        "s1/04-array.md",
+        "s1/05-unknown.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Tipi avanzati",
-      "description": "tuple, enum, narrowing, unioni discriminate, readonly",
+      "title": "Oggetti tipizzati",
+      "description": "type, proprietà opzionali, interface, readonly, extends, Record",
       "levels": [
-        "s2/01-alias-tuple.md",
-        "s2/02-narrowing.md",
-        "s2/03-discriminate.md",
-        "s2/04-funzioni.md",
-        "s2/05-readonly.md"
+        "s2/01-type.md",
+        "s2/02-opzionali.md",
+        "s2/03-interface.md",
+        "s2/04-readonly.md",
+        "s2/05-extends.md",
+        "s2/06-record.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "Generici e utility",
-      "description": "vincoli, keyof, utility types, tipi mappati, type guard",
+      "title": "Unioni e restringimento",
+      "description": "union, tipi letterali, narrowing, null e undefined, unioni discriminate",
       "levels": [
-        "s3/01-vincoli.md",
-        "s3/02-utility.md",
-        "s3/03-mapped.md",
-        "s3/04-guardie.md",
-        "s3/05-risultato.md"
+        "s3/01-union.md",
+        "s3/02-letterali.md",
+        "s3/03-narrowing.md",
+        "s3/04-null.md",
+        "s3/05-discriminate.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "Classi e architettura",
-      "description": "modificatori, astratte, classi generiche, tipi strutturali, moduli",
+      "title": "Funzioni tipizzate",
+      "description": "parametri opzionali, tipi funzione, callback, tuple, void e never",
       "levels": [
-        "s4/01-modificatori.md",
-        "s4/02-astratte.md",
-        "s4/03-generiche.md",
-        "s4/04-tipi-strutturali.md",
-        "s4/05-moduli.md"
+        "s4/01-opzionali.md",
+        "s4/02-tipo-funzione.md",
+        "s4/03-callback.md",
+        "s4/04-tuple.md",
+        "s4/05-never.md"
       ],
       "boss": "s4/boss.md"
+    },
+    {
+      "title": "Generici",
+      "description": "funzioni generiche, vincoli, keyof, interfacce e classi generiche",
+      "levels": [
+        "s5/01-generici.md",
+        "s5/02-piu-generici.md",
+        "s5/03-vincoli.md",
+        "s5/04-keyof.md",
+        "s5/05-interfacce-generiche.md",
+        "s5/06-classi-generiche.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Tipi di utilità",
+      "description": "Partial, Pick e Omit, Readonly, ReturnType, tipi mappati, type guard",
+      "levels": [
+        "s6/01-partial.md",
+        "s6/02-pick-omit.md",
+        "s6/03-readonly-array.md",
+        "s6/04-returntype.md",
+        "s6/05-mappati.md",
+        "s6/06-type-guard.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Classi tipizzate",
+      "description": "public e private, proprietà nel costruttore, implements, abstract, enum",
+      "levels": [
+        "s7/01-private.md",
+        "s7/02-parametri-proprieta.md",
+        "s7/03-implements.md",
+        "s7/04-abstract.md",
+        "s7/05-enum.md"
+      ],
+      "boss": "s7/boss.md"
     }
   ]
 }
