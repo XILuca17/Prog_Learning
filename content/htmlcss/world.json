@@ -8,52 +8,112 @@
   "description": "HTML dà la **struttura** a una pagina web, CSS le dà lo **stile**. L'anteprima si aggiorna mentre scrivi, in un riquadro isolato: la pagina non può uscire su Internet né toccare l'app. I test controllano davvero la pagina generata.",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "tag, liste, link, selettori, struttura, flexbox",
+      "title": "I primi tag",
+      "description": "titoli, paragrafi, enfasi, liste, link, immagini",
       "levels": [
-        "01-tag.md",
-        "02-liste-link.md",
-        "03-selettori.md",
-        "04-struttura.md",
-        "05-flexbox.md"
+        "s1/01-titoli.md",
+        "s1/02-paragrafi.md",
+        "s1/03-enfasi.md",
+        "s1/04-ul.md",
+        "s1/05-ol.md",
+        "s1/06-link.md",
+        "s1/07-img.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Form e accessibilità",
-      "description": "moduli, tabelle, immagini, ARIA, head",
+      "title": "Struttura della pagina",
+      "description": "id e class, header/nav/main/footer, section e article, div e span, button",
       "levels": [
-        "s2/01-form.md",
-        "s2/02-tabelle.md",
-        "s2/03-media.md",
-        "s2/04-accessibilita.md",
-        "s2/05-meta.md"
+        "s2/01-attributi.md",
+        "s2/02-semantica.md",
+        "s2/03-nav.md",
+        "s2/04-section.md",
+        "s2/05-div-span.md",
+        "s2/06-button.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "CSS avanzato",
-      "description": "selettori, specificità, variabili, box model, posizionamento",
+      "title": "Moduli",
+      "description": "form, input e label, tipi di input, required, select, checkbox e radio, textarea",
       "levels": [
-        "s3/01-selettori.md",
-        "s3/02-specificita.md",
-        "s3/03-variabili.md",
-        "s3/04-box-unita.md",
-        "s3/05-posizionamento.md"
+        "s3/01-input.md",
+        "s3/02-tipi.md",
+        "s3/03-required.md",
+        "s3/04-select.md",
+        "s3/05-scelte.md",
+        "s3/06-textarea.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "Layout e responsive",
-      "description": "grid, flex avanzato, media query, animazioni, pseudo-elementi",
+      "title": "Tabelle e accessibilità",
+      "description": "tabelle, intestazioni, figure, testo alternativo, aria-label, head",
       "levels": [
-        "s4/01-grid.md",
-        "s4/02-flex.md",
-        "s4/03-responsive.md",
-        "s4/04-animazioni.md",
-        "s4/05-pseudo.md"
+        "s4/01-table.md",
+        "s4/02-th.md",
+        "s4/03-figure.md",
+        "s4/04-aria.md",
+        "s4/05-head.md"
       ],
       "boss": "s4/boss.md"
+    },
+    {
+      "title": "Primi passi con il CSS",
+      "description": "regole e selettori, classi e id, colori, testo, cascata, discendenti",
+      "levels": [
+        "s5/01-regola.md",
+        "s5/02-classi.md",
+        "s5/03-id.md",
+        "s5/04-colori.md",
+        "s5/05-testo.md",
+        "s5/06-cascata.md",
+        "s5/07-discendenti.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Il modello a scatola",
+      "description": "larghezza e altezza, padding, bordi, margin, angoli arrotondati, box-sizing, display",
+      "levels": [
+        "s6/01-dimensioni.md",
+        "s6/02-padding.md",
+        "s6/03-border.md",
+        "s6/04-margin.md",
+        "s6/05-radius.md",
+        "s6/06-box-sizing.md",
+        "s6/07-display.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Flexbox",
+      "description": "display flex, justify-content, align-items, gap, direzione, flex-wrap e flex",
+      "levels": [
+        "s7/01-flex.md",
+        "s7/02-justify.md",
+        "s7/03-align.md",
+        "s7/04-gap.md",
+        "s7/05-direction.md",
+        "s7/06-flex-grow.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Grid, responsive e ritocchi",
+      "description": "griglie, fr e repeat, span, media query, variabili, :hover, position, transizioni",
+      "levels": [
+        "s8/01-grid.md",
+        "s8/02-fr.md",
+        "s8/03-span.md",
+        "s8/04-media.md",
+        "s8/05-variabili.md",
+        "s8/06-hover.md",
+        "s8/07-position.md",
+        "s8/08-transition.md"
+      ],
+      "boss": "s8/boss.md"
     }
   ]
 }

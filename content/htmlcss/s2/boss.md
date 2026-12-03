@@ -1,98 +1,97 @@
 ---
-title: "Boss: il modulo d'iscrizione"
+title: "Boss: il portale del regno"
 type: boss
 xp: 120
 ---
 
 # Spiegazione
-Lo Scriba Severo accetta nella gilda solo chi compila un modulo **perfetto**: semantico, accessibile e con la validazione del browser. Usa tutto ciò che hai imparato su form, tabelle e accessibilità.
+Costruisci la struttura di un sito vero, fase dopo fase.
 
 # Esempio
 ```html
-<fieldset>
-  <legend>Classe</legend>
-  <label><input type="radio" name="classe" value="mago"> Mago</label>
-</fieldset>
+<!-- scrivi qui -->
 ```
 
 # Esercizio
-Costruisci la pagina di iscrizione alla gilda dentro un `<main>`.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```html
-<main>
-
-</main>
+<!-- scrivi qui -->
 ```
 
 # Fase 1
-Crea un `<form>` con: un campo nome (`id="nome"`, obbligatorio) con `<label>`, un campo età (`id="eta"`, `type="number"`, minimo 10) con `<label>` e un pulsante `submit`.
+Crea un `<header>` con un `<h1>` e un `<nav>` con almeno 3 link.
 
 # Test 1
 ```javascript
-check("form nel main", el("main form") !== null, "serve un <form> dentro <main>");
-check("nome obbligatorio", el("#nome") && el("#nome").required && el('label[for="nome"]'), "serve #nome obbligatorio con la sua label");
-const eta = el("#eta");
-check("età", eta && eta.type === "number" && eta.min === "10" && el('label[for="eta"]'), "serve #eta di tipo number con min=\"10\" e la sua label");
-check("invio", el('form [type="submit"]') !== null, "serve un pulsante submit");
+check("h1", el("header h1") !== null, "un <h1> nell'header");
+check("menu", all("header nav a").length >= 3, "almeno 3 link in un <nav> dentro l'header");
 ```
 
+# Suggerimenti 1
+1. Il `<nav>` va dentro l'`<header>`.
+2. Puoi usare `<ul>` e `<li>` per i link.
+
 # Fase 2
-Aggiungi al modulo un `<fieldset>` con `<legend>Classe</legend>` e tre pulsanti radio con lo stesso `name="classe"` (valori `mago`, `guerriero`, `ladro`), ognuno dentro la sua `<label>`; il primo deve essere selezionato (`checked`).
+Aggiungi un `<main>` con una `<section id="notizie">` che contiene almeno 2 `<article>` con un `<h3>` ciascuno.
 
 # Test 2
 ```javascript
-check("fieldset", el("form fieldset legend") && text("form fieldset legend") === "Classe", "serve un fieldset con legend 'Classe'");
-const radio = all('fieldset input[type="radio"]');
-check("tre radio", radio.length === 3 && radio.every((r) => r.name === "classe"), "servono 3 radio con name=\"classe\"");
-check("valori", radio.map((r) => r.value).join(",") === "mago,guerriero,ladro", "i valori devono essere mago, guerriero, ladro");
-check("dentro le label", radio.every((r) => r.closest("label")), "ogni radio deve stare dentro una <label>");
-check("primo selezionato", radio.length > 0 && radio[0].checked, "il primo radio deve essere checked");
+check("section", el("main section#notizie") !== null, "una <section id=\"notizie\"> dentro <main>");
+check("articoli", all("#notizie article h3").length >= 2, "almeno 2 article con <h3>");
 ```
 
+# Suggerimenti 2
+1. `<main><section id="notizie">...</section></main>`
+2. Ogni `<article>` con il suo `<h3>`.
+
 # Fase 3
-Sotto il modulo, sempre nel `<main>`, aggiungi una tabella con `<caption>Iscritti</caption>`, una `thead` con le intestazioni `Nome` e `Classe` e almeno una riga di dati nella `tbody`.
+Aggiungi un `<footer>` con un `<button type="button">` di testo `Torna su` e un `<span class="anno">` con l'anno.
 
 # Test 3
 ```javascript
-check("tabella", text("main table caption") === "Iscritti", "serve una tabella con caption 'Iscritti'");
-check("intestazioni", all("main table thead th").map((t) => t.textContent.trim()).join(",") === "Nome,Classe", "le intestazioni devono essere Nome e Classe");
-check("righe", all("main table tbody tr").length >= 1 && all("main table tbody tr td").length >= 2, "serve almeno una riga di dati con 2 celle");
+check("pulsante", el("footer button[type=button]") && text("footer button") === "Torna su", "un button Torna su nel footer");
+check("anno", /^\d{4}$/.test(text("footer span.anno") || ""), "uno <span class=\"anno\"> con un anno di 4 cifre");
 ```
 
+# Suggerimenti 3
+1. `<footer><button type="button">Torna su</button></footer>`
+2. `<span class="anno">2026</span>`
+
 # Suggerimenti
-1. Ogni `<label for="...">` deve corrispondere all'`id` del suo campo.
-2. Per i radio: `<label><input type="radio" name="classe" value="mago" checked> Mago</label>`.
-3. La tabella va dopo `</form>` ma prima di `</main>`.
+1. Il `<nav>` va dentro l'`<header>`.
+2. Puoi usare `<ul>` e `<li>` per i link.
 
 # Soluzione
 ```html
+<header>
+  <h1>Regno di Bit</h1>
+  <nav>
+    <ul>
+      <li><a href="#notizie">Notizie</a></li>
+      <li><a href="#eroi">Eroi</a></li>
+      <li><a href="#mappa">Mappa</a></li>
+    </ul>
+  </nav>
+</header>
+
 <main>
-  <form>
-    <label for="nome">Nome</label>
-    <input id="nome" name="nome" required>
-
-    <label for="eta">Età</label>
-    <input id="eta" name="eta" type="number" min="10">
-
-    <fieldset>
-      <legend>Classe</legend>
-      <label><input type="radio" name="classe" value="mago" checked> Mago</label>
-      <label><input type="radio" name="classe" value="guerriero"> Guerriero</label>
-      <label><input type="radio" name="classe" value="ladro"> Ladro</label>
-    </fieldset>
-
-    <button type="submit">Iscriviti</button>
-  </form>
-
-  <table>
-    <caption>Iscritti</caption>
-    <thead>
-      <tr><th>Nome</th><th>Classe</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>Ada</td><td>Mago</td></tr>
-    </tbody>
-  </table>
+  <section id="notizie">
+    <h2>Notizie</h2>
+    <article>
+      <h3>Nuovo ponte</h3>
+      <p>Costruito sul fiume dei dati.</p>
+    </article>
+    <article>
+      <h3>Festa al castello</h3>
+      <p>Sabato si balla.</p>
+    </article>
+  </section>
 </main>
+
+<footer>
+  <p>Regno di Bit, <span class="anno">2026</span></p>
+  <button type="button">Torna su</button>
+</footer>
 ```

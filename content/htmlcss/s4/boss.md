@@ -1,99 +1,89 @@
 ---
-title: "Boss finale: la homepage della gilda"
+title: "Boss: la classifica accessibile"
 type: boss
-xp: 200
+xp: 120
 ---
 
 # Spiegazione
-L'ultimo boss del mondo HTML e CSS è l'**Architetto delle Pagine**: devi costruire una homepage completa, semantica e responsive, con **grid, flexbox, media query, variabili e animazioni**.
+Il boss controlla che tutti possano leggere la tua classifica.
 
 # Esempio
-```css
-.layout { display: grid; grid-template-areas: "testa" "corpo" "piede"; }
+```html
+<!-- scrivi qui -->
 ```
 
 # Esercizio
-Costruisci una pagina con `<header>`, `<main>` e `<footer>`. Nel `<header>` c'è un `<nav>` con almeno 3 link; nel `<main>` una `<section class="eroi">` con almeno 3 `<article class="eroe">`. L'anteprima dei test è larga 800px.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```html
-<style>
-  /* il tuo CSS */
-</style>
-<!-- il tuo HTML -->
-
+<!-- scrivi qui -->
 ```
 
 # Fase 1
-Struttura: `header > nav` con almeno 3 link, `main > section.eroi` con almeno 3 `article.eroe` (ognuno con un `<h2>`), e un `footer`. Il `nav` deve essere un contenitore **flex** con `gap` di almeno 8px.
+Crea una tabella con `<caption>Classifica</caption>`, un `<thead>` con `Posizione`, `Nome`, `Punti` (in `<th>`) e un `<tbody>` con 3 righe.
 
 # Test 1
 ```javascript
-check("struttura", el("header nav") && el("main section.eroi") && el("footer"), "servono header con nav, main con section.eroi e footer");
-check("link", all("header nav a").length >= 3, "servono almeno 3 link nel nav");
-check("eroi", all("section.eroi > article.eroe").length >= 3 && all("article.eroe h2").length >= 3, "servono almeno 3 article.eroe con un h2");
-check("nav flex", css("header nav", "display") === "flex" && parseFloat(css("header nav", "column-gap")) >= 8, "il nav deve essere flex con gap di almeno 8px");
+check("caption", text("caption") === "Classifica", "caption Classifica");
+check("intestazioni", all("thead th").map((t) => t.textContent.trim()).join(",") === "Posizione,Nome,Punti", "tre th: Posizione, Nome, Punti");
+check("righe", all("tbody tr").length === 3 && all("tbody tr").every((r) => r.children.length === 3), "3 righe da 3 celle nel tbody");
 ```
 
+# Suggerimenti 1
+1. `<thead><tr><th>Posizione</th>...</tr></thead>`
+2. Ogni riga del corpo ha 3 celle.
+
 # Fase 2
-Layout: `.eroi` è una **grid** con una sola colonna di base e **3 colonne** da `min-width: 600px` in su (quindi 3 nell'anteprima), con `gap` di 16px. Ogni `.eroe` ha `border-radius` preso dalla variabile `--raggio` (definita in `:root` a `8px`).
+Sopra la tabella aggiungi una `<figure>` con un'immagine `coppa.png` (alt descrittivo) e una `<figcaption>`.
 
 # Test 2
 ```javascript
-check("grid", css(".eroi", "display") === "grid", ".eroi deve essere una grid");
-check("tre colonne a 800px", css(".eroi", "grid-template-columns").split(" ").length === 3, "a 800px servono 3 colonne");
-check("gap", css(".eroi", "row-gap") === "16px", "serve gap: 16px");
-check("variabile raggio", getComputedStyle(document.documentElement).getPropertyValue("--raggio").trim() === "8px" && css(".eroe", "border-top-left-radius") === "8px", "definisci --raggio: 8px in :root e usala sugli eroi");
-const regole = [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).join(" ");
-check("media query", /@media[^{]*min-width:\s*600px/.test(regole), "serve una media query con min-width: 600px");
+const i = el("figure img[src='coppa.png']");
+check("immagine", i && (i.getAttribute("alt") || "").length >= 10, "img coppa.png con alt descrittivo dentro figure");
+check("didascalia", (text("figure figcaption") || "").length > 0, "una figcaption non vuota");
 ```
 
+# Suggerimenti 2
+1. `<figure><img ...><figcaption>...</figcaption></figure>`
+2. L'alt descrive la coppa.
+
 # Fase 3
-Ritocchi: al passaggio del mouse gli `.eroe` si sollevano (`transform` in `.eroe:hover`) con una `transition` su `transform`; il primo eroe ha un'animazione `@keyframes` chiamata `brilla`; i link del nav mostrano dopo il testo un `::after` con un contenuto a piacere.
+Aggiungi due pulsanti icona `▲` e `▼` con `aria-label` `Ordina crescente` e `Ordina decrescente`.
 
 # Test 3
 ```javascript
-const regole = [...document.styleSheets].flatMap((s) => [...s.cssRules]);
-const testo = regole.map((r) => r.cssText).join(" ");
-check("hover", /\.eroe:hover[^{]*\{[^}]*transform/.test(testo), "serve .eroe:hover con un transform");
-check("transizione", css(".eroe", "transition-property").includes("transform"), "gli eroi devono avere una transition su transform");
-check("animazione", css(".eroe:first-child", "animation-name") === "brilla" && regole.some((r) => r.type === CSSRule.KEYFRAMES_RULE && r.name === "brilla"), "il primo eroe deve usare @keyframes brilla");
-const dopo = getComputedStyle(el("header nav a"), "::after").content;
-check("after sui link", dopo && dopo !== "none" && dopo !== "normal", "i link del nav devono avere un ::after con content");
+const b = all("button").map((x) => x.getAttribute("aria-label"));
+check("ordina", b.includes("Ordina crescente") && b.includes("Ordina decrescente"), "due pulsanti con gli aria-label richiesti");
 ```
 
+# Suggerimenti 3
+1. `<button type="button" aria-label="Ordina crescente">▲</button>`
+2. E l'altro per il decrescente.
+
 # Suggerimenti
-1. La struttura: `<header><nav><a>…</a>…</nav></header><main><section class="eroi"><article class="eroe"><h2>…</h2></article>…</section></main><footer>…</footer>`. Nel CSS: `nav { display: flex; gap: 12px; }`.
-2. `.eroi { display: grid; grid-template-columns: 1fr; gap: 16px; }` e dentro `@media (min-width: 600px)` metti `repeat(3, 1fr)`. Per il raggio: `:root { --raggio: 8px; }` e `.eroe { border-radius: var(--raggio); }`.
-3. `.eroe { transition: transform 0.2s; }`, `.eroe:hover { transform: translateY(-4px); }`, `@keyframes brilla { … }` con `.eroe:first-child { animation: brilla 2s infinite; }` e `nav a::after { content: " ›"; }`.
+1. `<thead><tr><th>Posizione</th>...</tr></thead>`
+2. Ogni riga del corpo ha 3 celle.
 
 # Soluzione
 ```html
-<style>
-  :root { --raggio: 8px; }
-  nav { display: flex; gap: 12px; }
-  nav a::after { content: " ›"; }
-  .eroi { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  @media (min-width: 600px) {
-    .eroi { grid-template-columns: repeat(3, 1fr); }
-  }
-  .eroe { border: 2px solid #333; border-radius: var(--raggio); padding: 8px; transition: transform 0.2s; }
-  .eroe:hover { transform: translateY(-4px); }
-  @keyframes brilla {
-    from { box-shadow: 0 0 0 gold; }
-    to { box-shadow: 0 0 12px gold; }
-  }
-  .eroe:first-child { animation: brilla 2s infinite alternate; }
-</style>
-<header>
-  <nav><a href="#home">Home</a><a href="#eroi">Eroi</a><a href="#contatti">Contatti</a></nav>
-</header>
-<main>
-  <section class="eroi">
-    <article class="eroe"><h2>Ada</h2><p>Maga del codice</p></article>
-    <article class="eroe"><h2>Bob</h2><p>Guerriero dei bug</p></article>
-    <article class="eroe"><h2>Cid</h2><p>Ladro di pixel</p></article>
-  </section>
-</main>
-<footer>Gilda dei pixel · 2026</footer>
+<figure>
+  <img src="coppa.png" alt="Coppa dorata con tre stelle">
+  <figcaption>Il trofeo della stagione</figcaption>
+</figure>
+
+<button type="button" aria-label="Ordina crescente">▲</button>
+<button type="button" aria-label="Ordina decrescente">▼</button>
+
+<table>
+  <caption>Classifica</caption>
+  <thead>
+    <tr><th>Posizione</th><th>Nome</th><th>Punti</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Ada</td><td>90</td></tr>
+    <tr><td>2</td><td>Bob</td><td>75</td></tr>
+    <tr><td>3</td><td>Cid</td><td>60</td></tr>
+  </tbody>
+</table>
 ```

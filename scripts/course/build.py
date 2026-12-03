@@ -13,6 +13,7 @@ course = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(course)
 FENCE = course.FENCE  # es. 'python'
 COMMENT = course.COMMENT  # es. '# scrivi qui'
+TEST_FENCE = getattr(course, 'TEST_FENCE', FENCE)  # HTML/CSS: i test sono JavaScript
 
 
 def py_run(code, tests):
@@ -121,7 +122,7 @@ def main():
             else:
                 start = L.get('start', COMMENT + '\n')
                 text = md(L['title'], typ, 25, [('Spiegazione', L['expl']), ('Esempio', block(L['ex'])), ('Esercizio', L['task']), ('Codice', block(start)),
-                                               ('Test', block(L['tests'])), ('Suggerimenti', hints(L['hints'])), ('Soluzione', block(L['sol']))])
+                                               ('Test', block(L['tests'], TEST_FENCE)), ('Suggerimenti', hints(L['hints'])), ('Soluzione', block(L['sol']))])
             open(os.path.join(ROOT, folder, L['id'] + '.md'), 'w').write(text)
             files.append(f"{folder}/{L['id']}.md")
         B = sec['boss']
@@ -131,7 +132,7 @@ def main():
                  ('Esercizio', 'Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all\'altra.'),
                  ('Codice', block(start))]
         for i, p in enumerate(B['phases']):
-            parts += [(f'Fase {i + 1}', p['task']), (f'Test {i + 1}', block(p['tests'])), (f'Suggerimenti {i + 1}', hints(p['hints']))]
+            parts += [(f'Fase {i + 1}', p['task']), (f'Test {i + 1}', block(p['tests'], TEST_FENCE)), (f'Suggerimenti {i + 1}', hints(p['hints']))]
         parts += [('Suggerimenti', hints(B['phases'][0]['hints'])), ('Soluzione', block(B['sol']))]
         open(os.path.join(ROOT, folder, 'boss.md'), 'w').write(md(B['title'], 'boss', 120, parts))
         sections.append({'title': sec['title'], 'description': sec['desc'], 'levels': files, 'boss': f'{folder}/boss.md'})

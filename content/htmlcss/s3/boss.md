@@ -1,97 +1,100 @@
 ---
-title: "Boss: il negozio di pozioni"
+title: "Boss: l'ufficio iscrizioni"
 type: boss
-xp: 140
+xp: 120
 ---
 
 # Spiegazione
-La Strega del CSS ha incantato la vetrina del suo negozio: per spezzare l'incantesimo devi darle uno stile impeccabile usando **variabili, selettori avanzati, specificità, box model e posizionamento**.
+Per entrare nella gilda serve un modulo perfetto.
 
 # Esempio
-```css
-:root { --oro: rgb(255, 211, 92); }
-.prodotto:nth-child(odd) { background: var(--oro); }
+```html
+<!-- scrivi qui -->
 ```
 
 # Esercizio
-L'HTML della vetrina è già pronto: scrivi solo il CSS.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```html
-<style>
-  /* scrivi qui il CSS */
-</style>
-<ul class="vetrina">
-  <li class="pozione">Pozione rossa <span class="prezzo">5</span></li>
-  <li class="pozione">Pozione blu <span class="prezzo">7</span></li>
-  <li class="pozione esaurita">Elisir d'oro <span class="prezzo">50</span></li>
-</ul>
+<form>
+  <!-- scrivi qui -->
+</form>
 ```
 
 # Fase 1
-Definisci in `:root` la variabile `--bordo` con valore `rgb(106, 58, 178)` e usala per dare a ogni `.pozione` un bordo `3px solid var(--bordo)`. Le pozioni devono avere `box-sizing: border-box`, larghezza `240px` e `padding: 10px`.
+Nel form crea i campi `nome` (testo, obbligatorio, almeno 2 caratteri) ed `email` (email, obbligatoria), con `id` uguali al nome e le label.
 
 # Test 1
 ```javascript
-const p = el(".pozione");
-check("variabile", getComputedStyle(document.documentElement).getPropertyValue("--bordo").trim() === "rgb(106, 58, 178)", "definisci --bordo in :root");
-check("bordo", css(".pozione", "border-top-color") === "rgb(106, 58, 178)" && css(".pozione", "border-top-width") === "3px", "ogni pozione deve avere un bordo di 3px con var(--bordo)");
-check("larghezza totale", Math.round(p.getBoundingClientRect().width) === 240, "ogni pozione deve misurare 240px in totale");
+const n = el("form #nome");
+check("nome", n && n.type === "text" && n.required && n.minLength === 2, "nome: text, required, minlength 2");
+const e = el("form #email");
+check("email", e && e.type === "email" && e.required, "email: type email e required");
+check("label", el("label[for=nome]") && el("label[for=email]"), "le due label");
 ```
 
+# Suggerimenti 1
+1. `<input id="nome" type="text" required minlength="2">`
+2. Una label per ciascuno.
+
 # Fase 2
-Le pozioni in posizione **dispari** devono avere lo sfondo `rgb(255, 240, 200)`, le altre no. La pozione `.esaurita` deve avere il testo barrato (`text-decoration: line-through`) e opacità `0.5`, anche se è in posizione dispari.
+Aggiungi un `<select id="classe">` con almeno 3 classi e un gruppo di radio `name="livello"` con value `principiante` ed `esperto`.
 
 # Test 2
 ```javascript
-const li = all(".pozione");
-check("dispari colorate", getComputedStyle(li[0]).backgroundColor === "rgb(255, 240, 200)", "la prima pozione deve avere lo sfondo colorato");
-check("pari normali", getComputedStyle(li[1]).backgroundColor !== "rgb(255, 240, 200)", "la seconda no");
-check("esaurita barrata", getComputedStyle(li[2]).textDecorationLine === "line-through", "la pozione esaurita deve essere barrata");
-check("esaurita trasparente", getComputedStyle(li[2]).opacity === "0.5", "la pozione esaurita deve avere opacità 0.5");
+check("classi", el("select#classe") && el("select#classe").options.length >= 3, "un select classe con almeno 3 option");
+const r = all("input[type=radio][name=livello]").map((x) => x.value).sort().join(",");
+check("livello", r === "esperto,principiante", "due radio name=livello: principiante ed esperto");
 ```
 
+# Suggerimenti 2
+1. Il select con le sue `<option>`.
+2. Stesso `name` per i radio.
+
 # Fase 3
-Ogni `.pozione` diventa il riferimento per il suo `.prezzo` (`position: relative`), e il `.prezzo` va nell'angolo **in alto a destra** della pozione (`position: absolute`, `top: 0`, `right: 0`).
+Aggiungi una checkbox **obbligatoria** `id="privacy"` con label e il pulsante `<button type="submit">Iscriviti</button>`.
 
 # Test 3
 ```javascript
-const li = all(".pozione");
-const ok = li.every((x) => {
-  const a = x.getBoundingClientRect();
-  const b = x.querySelector(".prezzo").getBoundingClientRect();
-  return Math.round(b.top) === Math.round(a.top + 3) && Math.round(b.right) === Math.round(a.right - 3);
-});
-check("pozione relative", css(".pozione", "position") === "relative", "le pozioni devono essere position: relative");
-check("prezzo absolute", css(".prezzo", "position") === "absolute", "il prezzo deve essere position: absolute");
-check("nell'angolo", ok, "il prezzo deve stare nell'angolo in alto a destra (dentro il bordo)");
+const p = el("#privacy");
+check("privacy", p && p.type === "checkbox" && p.required, "checkbox privacy con required");
+check("label", el("label[for=privacy]") !== null, "la label della privacy");
+check("invio", el("form button[type=submit]") && /Iscriviti/.test(text("form button[type=submit]")), "pulsante submit Iscriviti");
 ```
 
+# Suggerimenti 3
+1. `<input id="privacy" type="checkbox" required>`
+2. Il pulsante alla fine del form.
+
 # Suggerimenti
-1. `:root { --bordo: rgb(106, 58, 178); }` e `.pozione { box-sizing: border-box; width: 240px; padding: 10px; border: 3px solid var(--bordo); }`.
-2. `.pozione:nth-child(odd)` per lo sfondo, e `.pozione.esaurita` (più specifico) per barrato e opacità.
-3. `.pozione { position: relative; }` e `.prezzo { position: absolute; top: 0; right: 0; }`.
+1. `<input id="nome" type="text" required minlength="2">`
+2. Una label per ciascuno.
 
 # Soluzione
 ```html
-<style>
-  :root { --bordo: rgb(106, 58, 178); }
-  .vetrina { list-style: none; padding: 0; }
-  .pozione {
-    box-sizing: border-box;
-    width: 240px;
-    padding: 10px;
-    border: 3px solid var(--bordo);
-    position: relative;
-    margin-bottom: 6px;
-  }
-  .pozione:nth-child(odd) { background-color: rgb(255, 240, 200); }
-  .pozione.esaurita { text-decoration: line-through; opacity: 0.5; }
-  .prezzo { position: absolute; top: 0; right: 0; }
-</style>
-<ul class="vetrina">
-  <li class="pozione">Pozione rossa <span class="prezzo">5</span></li>
-  <li class="pozione">Pozione blu <span class="prezzo">7</span></li>
-  <li class="pozione esaurita">Elisir d'oro <span class="prezzo">50</span></li>
-</ul>
+<form>
+  <label for="nome">Nome</label>
+  <input id="nome" type="text" required minlength="2">
+
+  <label for="email">Email</label>
+  <input id="email" type="email" required>
+
+  <label for="classe">Classe</label>
+  <select id="classe">
+    <option value="mago">Mago</option>
+    <option value="guerriero">Guerriero</option>
+    <option value="ladro">Ladro</option>
+  </select>
+
+  <input id="princ" type="radio" name="livello" value="principiante">
+  <label for="princ">Principiante</label>
+  <input id="esp" type="radio" name="livello" value="esperto">
+  <label for="esp">Esperto</label>
+
+  <input id="privacy" type="checkbox" required>
+  <label for="privacy">Accetto la privacy</label>
+
+  <button type="submit">Iscriviti</button>
+</form>
 ```

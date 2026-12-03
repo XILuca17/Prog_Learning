@@ -7,7 +7,7 @@ export { RARITY, RARITIES };
 // Versione dei salvataggi: i salvataggi con versione più vecchia vengono azzerati (ripartenza da zero).
 export const SAVE_VERSION = 2;
 // versione dei contenuti di un mondo: si alza quando i livelli vengono riordinati
-export const CONTENT_VERSIONS = { sql: 2, python: 2, javascript: 2, typescript: 2 };
+export const CONTENT_VERSIONS = { sql: 2, python: 2, javascript: 2, typescript: 2, htmlcss: 2 };
 export const REVIEW_INTERVALS = [1, 2, 4, 7, 15]; // giorni per box Leitner
 export const DAY_MS = 86400000;
 
@@ -51,7 +51,7 @@ export function newSave(now = Date.now()) {
     chestPity: {},
     petUses: {},
     cleanStreak: 0,
-    contentVersions: { sql: 2, python: 2, javascript: 2, typescript: 2 },
+    contentVersions: { sql: 2, python: 2, javascript: 2, typescript: 2, htmlcss: 2 },
     streak: { current: 0, best: 0, lastDay: null },
     levels: {},
     bossProgress: {},
