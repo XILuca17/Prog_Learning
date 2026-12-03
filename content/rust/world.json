@@ -6,6 +6,135 @@
   "editor": "rust",
   "indent": "    ",
   "description": "Rust è veloce come il C ma ti protegge dagli errori di memoria grazie al **borrow checker**. Il compilatore è severo ma i suoi messaggi sono tra i più gentili che esistano! Il codice viene compilato da `rustc` sul tuo Mac ed eseguito in sandbox.",
-  "levels": ["01-println.md", "02-variabili.md", "03-match.md", "04-vec.md", "05-ownership.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Primi passi",
+      "description": "println!, let e mut, tipi e as, format!, const",
+      "levels": [
+        "s1/01-println.md",
+        "s1/02-mut.md",
+        "s1/03-tipi.md",
+        "s1/04-format.md",
+        "s1/05-const.md",
+        "s1/06-prevedi.md"
+      ],
+      "boss": "s1/boss.md"
+    },
+    {
+      "title": "Prendere decisioni",
+      "description": "bool, if, else if, if come espressione, && || !, match",
+      "levels": [
+        "s2/01-bool.md",
+        "s2/02-if.md",
+        "s2/03-else-if.md",
+        "s2/04-if-espressione.md",
+        "s2/05-logici.md",
+        "s2/06-match.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Ripetere",
+      "description": "for e intervalli, step_by, while, loop, break e continue, annidati",
+      "levels": [
+        "s3/01-for.md",
+        "s3/02-step.md",
+        "s3/03-while.md",
+        "s3/04-loop.md",
+        "s3/05-break-continue.md",
+        "s3/06-annidati.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Funzioni e ownership",
+      "description": "funzioni, tuple, ownership e clone, prestiti &, prestiti &mut, ricorsione",
+      "levels": [
+        "s4/01-fn.md",
+        "s4/02-tuple.md",
+        "s4/03-ownership.md",
+        "s4/04-prestiti.md",
+        "s4/05-mut-ref.md",
+        "s4/06-ricorsione.md"
+      ],
+      "boss": "s4/boss.md"
+    },
+    {
+      "title": "Stringhe",
+      "description": "String e &str, chars, cercare e sostituire, costruire, split e join, parse",
+      "levels": [
+        "s5/01-string.md",
+        "s5/02-chars.md",
+        "s5/03-cercare.md",
+        "s5/04-split.md",
+        "s5/05-costruire.md",
+        "s5/06-parse.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Vettori",
+      "description": "Vec, scorrere con indici, push e pop, insert e remove, sort, contains e position",
+      "levels": [
+        "s6/01-vec.md",
+        "s6/02-enumerate.md",
+        "s6/03-push.md",
+        "s6/04-remove.md",
+        "s6/05-sort.md",
+        "s6/06-contains.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Mappe e insiemi",
+      "description": "HashMap, get e Option, contare con entry, BTreeMap, HashSet",
+      "levels": [
+        "s7/01-hashmap.md",
+        "s7/02-get.md",
+        "s7/03-entry.md",
+        "s7/04-btreemap.md",
+        "s7/05-hashset.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Struct",
+      "description": "struct, impl e new, metodi &self, metodi &mut self, Display, derive",
+      "levels": [
+        "s8/01-struct.md",
+        "s8/02-impl.md",
+        "s8/03-mut-self.md",
+        "s8/04-display.md",
+        "s8/05-derive.md",
+        "s8/06-associate.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Enum, Option e Result",
+      "description": "enum con dati, Option, Result, l'operatore ?, tratti, tratti con metodi predefiniti",
+      "levels": [
+        "s9/01-enum.md",
+        "s9/02-option.md",
+        "s9/03-result.md",
+        "s9/04-questione.md",
+        "s9/05-tratti.md",
+        "s9/06-tratti-default.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Iteratori e generics",
+      "description": "closure, map e filter, sum e fold, sort_by, generics, max_by_key",
+      "levels": [
+        "s10/01-closure.md",
+        "s10/02-map-filter.md",
+        "s10/03-sum-fold.md",
+        "s10/04-sort-by.md",
+        "s10/05-generics.md",
+        "s10/06-max-by-key.md"
+      ],
+      "boss": "s10/boss.md"
+    }
+  ]
 }

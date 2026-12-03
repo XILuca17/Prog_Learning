@@ -6,6 +6,136 @@
   "editor": "bash",
   "indent": "  ",
   "description": "Bash è la **shell**: il linguaggio del Terminale, perfetto per automatizzare compiti ripetitivi. Gli script vengono eseguiti dal `bash` del tuo Mac dentro una sandbox (niente rete, niente accesso ai tuoi file). Le lezioni funzionano anche con il bash 3.2 incluso in macOS.",
-  "levels": ["01-echo.md", "02-variabili.md", "03-if.md", "04-cicli.md", "05-funzioni.md"],
-  "boss": "boss.md"
+  "sections": [
+    {
+      "title": "Primi passi",
+      "description": "echo, variabili, aritmetica, virgolette, sostituzione di comando",
+      "levels": [
+        "s1/01-echo.md",
+        "s1/02-variabili.md",
+        "s1/03-aritmetica.md",
+        "s1/04-virgolette.md",
+        "s1/05-sostituzione.md",
+        "s1/06-prevedi.md"
+      ],
+      "boss": "s1/boss.md"
+    },
+    {
+      "title": "Prendere decisioni",
+      "description": "confronti numerici, if, elif, && e ||, confronti di testo, case",
+      "levels": [
+        "s2/01-confronti.md",
+        "s2/02-if-else.md",
+        "s2/03-elif.md",
+        "s2/04-logici.md",
+        "s2/05-testo.md",
+        "s2/06-case.md"
+      ],
+      "boss": "s2/boss.md"
+    },
+    {
+      "title": "Ripetere",
+      "description": "for su liste, for con contatore, while, until, break e continue, annidati",
+      "levels": [
+        "s3/01-for.md",
+        "s3/02-for-contatore.md",
+        "s3/03-while.md",
+        "s3/04-until.md",
+        "s3/05-break-continue.md",
+        "s3/06-annidati.md"
+      ],
+      "boss": "s3/boss.md"
+    },
+    {
+      "title": "Funzioni",
+      "description": "argomenti, $# e $@, local, return e codici di uscita, valori predefiniti, ricorsione",
+      "levels": [
+        "s4/01-argomenti.md",
+        "s4/02-tutti.md",
+        "s4/03-local.md",
+        "s4/04-return.md",
+        "s4/05-predefiniti.md",
+        "s4/06-ricorsione.md"
+      ],
+      "boss": "s4/boss.md"
+    },
+    {
+      "title": "Testo",
+      "description": "lunghezza e pezzi, sostituire, togliere prefissi e suffissi, maiuscole, modelli, scorrere le lettere",
+      "levels": [
+        "s5/01-lunghezza.md",
+        "s5/02-sostituire.md",
+        "s5/03-prefissi.md",
+        "s5/04-maiuscole.md",
+        "s5/05-modelli.md",
+        "s5/06-lettere.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Array",
+      "description": "creare e leggere, scorrere, aggiungere, indici, pezzi e unset, ordinare",
+      "levels": [
+        "s6/01-array.md",
+        "s6/02-scorrere.md",
+        "s6/03-aggiungere.md",
+        "s6/04-indici.md",
+        "s6/05-pezzi.md",
+        "s6/06-ordinare.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Pipe e filtri",
+      "description": "pipe, grep, wc, cut, sort e uniq, leggere riga per riga",
+      "levels": [
+        "s7/01-pipe.md",
+        "s7/02-grep.md",
+        "s7/03-wc.md",
+        "s7/04-cut.md",
+        "s7/05-sort-uniq.md",
+        "s7/06-while-read.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "File",
+      "description": "scrivere con > e >>, leggere un file, controllare i file, scorrere i file, here-doc, creare cartelle",
+      "levels": [
+        "s8/01-scrivere.md",
+        "s8/02-leggere.md",
+        "s8/03-test-file.md",
+        "s8/04-glob.md",
+        "s8/05-heredoc.md",
+        "s8/06-cartelle.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Script robusti",
+      "description": "codici di uscita, && e || tra comandi, errori su stderr, controllare gli argomenti, printf, funzioni di supporto",
+      "levels": [
+        "s9/01-codici.md",
+        "s9/02-and-or.md",
+        "s9/03-stderr.md",
+        "s9/04-argomenti.md",
+        "s9/05-printf.md",
+        "s9/06-funzioni-supporto.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Strumenti potenti",
+      "description": "sed, awk, sort per colonne, find, xargs, combinare tutto",
+      "levels": [
+        "s10/01-sed.md",
+        "s10/02-awk.md",
+        "s10/03-sort-colonne.md",
+        "s10/04-find.md",
+        "s10/05-xargs.md",
+        "s10/06-tutto.md"
+      ],
+      "boss": "s10/boss.md"
+    }
+  ]
 }
