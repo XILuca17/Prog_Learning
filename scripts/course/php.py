@@ -275,6 +275,18 @@ $p = $prezzi["arco"] ?? -1;    // -1 se manca
    '<?php\nfunction prezzo($listino, $oggetto) {\n    return $listino[$oggetto] ?? -1;\n}',
    'eq("presente", prezzo(["spada" => 50], "spada"), 50);\neq("assente", prezzo(["spada" => 50], "arco"), -1);',
    ['`??` evita l\'errore sulla chiave mancante.', '`return $listino[$oggetto] ?? -1;`'], start=F('function prezzo($listino, $oggetto) {\n    // scrivi qui\n}\n')),
+ L('05-unset', 'Togliere per chiave: unset',
+   """`unset($a[$chiave])` toglie un elemento da un array (associativo o no). Attenzione: negli array a indici numerici restano dei "buchi", e `array_values` rinumera da 0.
+
+```php
+$zaino = ["spada" => 1, "sasso" => 3];
+unset($zaino["sasso"]);
+```""",
+   '<?php\n$v = ["a" => 1, "b" => 2];\nunset($v["a"]);\necho count($v) . "\\n";',
+   'Completa `buttaVia($zaino, $oggetto)`: toglie la chiave `$oggetto` dall\'array associativo e lo restituisce (se la chiave non c\'è, lo restituisce invariato).',
+   '<?php\nfunction buttaVia($zaino, $oggetto) {\n    unset($zaino[$oggetto]);\n    return $zaino;\n}',
+   'eq("buttato", buttaVia(["spada" => 1, "sasso" => 3], "sasso"), ["spada" => 1]);\neq("assente", buttaVia(["spada" => 1], "arco"), ["spada" => 1]);',
+   ['`unset($zaino[$oggetto]);`', 'Poi `return $zaino;` (unset su una chiave mancante non dà errore).'], start=F('function buttaVia($zaino, $oggetto) {\n    // scrivi qui\n}\n')),
 ], B('Boss: il magazzino', 'Il magazziniere vuole i conti in ordine.', [
    ('Crea l\'array associativo `$scorte` con `"mele" => 10`, `"pere" => 4`, `"kiwi" => 0`.', 'eq("scorte", $scorte, ["mele" => 10, "pere" => 4, "kiwi" => 0]);', ['Chiave `=>` valore.', 'Tre coppie separate da virgole.']),
    ('Scrivi `disponibile($scorte, $frutto)`: vero se il frutto esiste e la quantità è maggiore di 0.', 'eq("mele", disponibile($scorte, "mele"), true);\neq("kiwi", disponibile($scorte, "kiwi"), false);\neq("banane", disponibile($scorte, "banane"), false);', ['`($scorte[$frutto] ?? 0) > 0`', 'Restituisci il confronto.']),

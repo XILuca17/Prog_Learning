@@ -41,7 +41,8 @@
         "s3/01-array.md",
         "s3/02-aggiungere.md",
         "s3/03-associativi.md",
-        "s3/04-cercare.md"
+        "s3/04-cercare.md",
+        "s3/05-unset.md"
       ],
       "boss": "s3/boss.md"
     },

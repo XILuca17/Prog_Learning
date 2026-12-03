@@ -124,6 +124,8 @@ def main():
     checks = []  # (codice, test, deve_passare, messaggio)
     predicts = []
     for si, sec in enumerate(course.S):
+        if len(sec['levels']) < 5:
+            errors.append(f's{si + 1}: servono almeno 5 livelli per sezione (il gioco lo richiede)')
         for L in sec['levels']:
             key = f"s{si + 1}/{L['id']}"
             if L.get('type') == 'predict':
