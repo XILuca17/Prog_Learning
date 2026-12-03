@@ -8,64 +8,137 @@
   "description": "JavaScript è il linguaggio del web: gira in ogni browser. Qui il tuo codice viene eseguito davvero in un **Web Worker isolato**, senza accesso alla rete né ai tuoi dati.",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "console, variabili, condizioni, array, oggetti",
+      "title": "Primi passi",
+      "description": "console.log, numeri e testo, let, const, operatori, template string",
       "levels": [
-        "01-console.md",
-        "02-variabili.md",
-        "03-condizioni.md",
-        "04-array.md",
-        "05-oggetti.md"
+        "s1/01-console.md",
+        "s1/02-numeri.md",
+        "s1/03-let.md",
+        "s1/04-const.md",
+        "s1/05-operatori.md",
+        "s1/06-template.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Funzioni e array",
-      "description": "destrutturazione, arrow, metodi degli array, closure, reduce",
+      "title": "Prendere decisioni",
+      "description": "confronti, if, else, else if, && || !, operatore ternario",
       "levels": [
-        "s2/01-destrutturazione.md",
-        "s2/02-parametri.md",
-        "s2/03-metodi-array.md",
-        "s2/04-closure.md",
-        "s2/05-reduce.md"
+        "s2/01-confronti.md",
+        "s2/02-if.md",
+        "s2/03-else.md",
+        "s2/04-else-if.md",
+        "s2/05-logici.md",
+        "s2/06-ternario.md",
+        "s2/07-prevedi.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "Oggetti e collezioni",
-      "description": "oggetti, this, classi moderne, Map e Set, JSON",
+      "title": "Ripetere con i cicli",
+      "description": "for, accumulatori, while, break e continue, for...of, cicli annidati",
       "levels": [
-        "s3/01-oggetti.md",
-        "s3/02-this.md",
-        "s3/03-classi.md",
-        "s3/04-map-set.md",
-        "s3/05-json.md"
+        "s3/01-for.md",
+        "s3/02-passo.md",
+        "s3/03-accumulatore.md",
+        "s3/04-while.md",
+        "s3/05-break.md",
+        "s3/06-for-of.md",
+        "s3/07-annidati.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "Asincrono",
-      "description": "event loop, Promise, async/await, errori, parallelo",
+      "title": "Funzioni",
+      "description": "function, parametri, return, valori predefiniti, arrow function, funzioni come valori",
       "levels": [
-        "s4/01-event-loop.md",
-        "s4/02-promise.md",
-        "s4/03-async-await.md",
-        "s4/04-errori-async.md",
-        "s4/05-promise-all.md"
+        "s4/01-function.md",
+        "s4/02-parametri.md",
+        "s4/03-return.md",
+        "s4/04-default.md",
+        "s4/05-arrow.md",
+        "s4/06-callback.md"
       ],
       "boss": "s4/boss.md"
     },
     {
-      "title": "JavaScript avanzato",
-      "description": "?. e ??, generatori, regex, errori, immutabilità",
+      "title": "Stringhe",
+      "description": "lunghezza e indici, slice, maiuscole e spazi, split e join, cercare, sostituire",
       "levels": [
-        "s5/01-nullish.md",
-        "s5/02-generatori.md",
-        "s5/03-regex.md",
-        "s5/04-errori.md",
-        "s5/05-immutabilita.md"
+        "s5/01-indici.md",
+        "s5/02-slice.md",
+        "s5/03-metodi.md",
+        "s5/04-split-join.md",
+        "s5/05-cercare.md",
+        "s5/06-replace.md"
       ],
       "boss": "s5/boss.md"
+    },
+    {
+      "title": "Array",
+      "description": "creare, push e pop, modificare, sort, map, filter, reduce, find",
+      "levels": [
+        "s6/01-array.md",
+        "s6/02-push-pop.md",
+        "s6/03-modificare.md",
+        "s6/04-sort.md",
+        "s6/05-map.md",
+        "s6/06-filter.md",
+        "s6/07-reduce.md",
+        "s6/08-find.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Oggetti",
+      "description": "oggetti, proprietà, Object.keys/entries, destrutturazione, spread, array di oggetti",
+      "levels": [
+        "s7/01-oggetti.md",
+        "s7/02-parentesi.md",
+        "s7/03-entries.md",
+        "s7/04-contare.md",
+        "s7/05-destrutturazione.md",
+        "s7/06-spread.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Classi",
+      "description": "class e constructor, metodi, getter, extends, super, static",
+      "levels": [
+        "s8/01-class.md",
+        "s8/02-metodi.md",
+        "s8/03-getter.md",
+        "s8/04-extends.md",
+        "s8/05-super.md",
+        "s8/06-static.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Errori e JSON",
+      "description": "try/catch, throw, finally, errori personalizzati, JSON",
+      "levels": [
+        "s9/01-try.md",
+        "s9/02-throw.md",
+        "s9/03-finally.md",
+        "s9/04-errore-classe.md",
+        "s9/05-json.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "JavaScript da esperti",
+      "description": "closure, Map, Set, Promise, async/await, Promise.all",
+      "levels": [
+        "s10/01-closure.md",
+        "s10/02-map.md",
+        "s10/03-set.md",
+        "s10/04-promise.md",
+        "s10/05-async.md",
+        "s10/06-promise-all.md"
+      ],
+      "boss": "s10/boss.md"
     }
   ]
 }

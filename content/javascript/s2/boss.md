@@ -1,82 +1,84 @@
 ---
-title: "Boss: il carrello dell'alchimista"
+title: "Boss: il guardiano del ponte"
 type: boss
 xp: 120
 ---
 
 # Spiegazione
-L'Alchimista Distratto ha perso il conto delle sue pozioni. Aiutalo con un carrello scritto in JavaScript moderno: **arrow function, destrutturazione, spread, metodi degli array, reduce e closure**.
+Il guardiano fa passare solo chi rispetta le sue regole.
 
 # Esempio
 ```javascript
-const prezzi = [{ p: 3, q: 2 }, { p: 1, q: 5 }];
-console.log(prezzi.reduce((s, { p, q }) => s + p * q, 0));   // 11
+// scrivi qui
 ```
 
 # Esercizio
-Un articolo è un oggetto `{ nome, prezzo, quantita }`. Le funzioni non devono **mai** modificare l'array ricevuto: restituiscono sempre nuovi array.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```javascript
-const aggiungi = (carrello, articolo) => {};
-
-const totale = (carrello) => {};
-
-const creaSconto = (percentuale) => {};
+// scrivi qui
 ```
 
 # Fase 1
-Scrivi `aggiungi(carrello, articolo)`: restituisce un **nuovo** carrello; se un articolo con lo stesso nome c'è già, ne somma la quantità invece di duplicarlo.
+Scrivi `pedaggio(eta)`: 0 sotto i 10 anni, 5 dai 10 ai 64, 2 dai 65 in su.
 
 # Test 1
 ```javascript
-const c0 = [];
-const c1 = aggiungi(c0, { nome: "pozione", prezzo: 5, quantita: 1 });
-const c2 = aggiungi(c1, { nome: "pozione", prezzo: 5, quantita: 2 });
-eq("nuovo articolo", c1, [{ nome: "pozione", prezzo: 5, quantita: 1 }]);
-eq("quantità sommata", c2, [{ nome: "pozione", prezzo: 5, quantita: 3 }]);
-eq("originale intatto", c0.length, 0);
-eq("c1 intatto", c1[0].quantita, 1);
+eq("bambino", pedaggio(6), 0);
+eq("adulto", pedaggio(30), 5);
+eq("10 anni", pedaggio(10), 5);
+eq("anziano", pedaggio(70), 2);
 ```
 
+# Suggerimenti 1
+1. `if (eta < 10) return 0;`
+2. Poi `else if (eta < 65) return 5;` e infine `return 2;`.
+
 # Fase 2
-Scrivi `totale(carrello)`: la somma di prezzo × quantità, arrotondata a 2 decimali (come numero).
+Scrivi `puoPassare(eta, monete)`: vero se le monete bastano a pagare il pedaggio.
 
 # Test 2
 ```javascript
-eq("totale vuoto", totale([]), 0);
-eq("totale", totale([{ nome: "a", prezzo: 1.1, quantita: 3 }, { nome: "b", prezzo: 2, quantita: 1 }]), 5.3);
+eq("bastano", puoPassare(30, 5), true);
+eq("non bastano", puoPassare(30, 4), false);
+eq("gratis", puoPassare(5, 0), true);
 ```
 
+# Suggerimenti 2
+1. Usa `pedaggio(eta)`.
+2. `return monete >= pedaggio(eta);`
+
 # Fase 3
-Scrivi `creaSconto(percentuale)`: restituisce una funzione che, dato un carrello, restituisce un nuovo carrello con tutti i prezzi scontati (arrotondati a 2 decimali).
+Scrivi `messaggio(eta, monete)`: `"Passa pure"` se può passare, altrimenti `"Ti mancano N monete"`.
 
 # Test 3
 ```javascript
-const meta = creaSconto(50);
-const carrello = [{ nome: "elmo", prezzo: 9, quantita: 1 }];
-eq("scontato", meta(carrello), [{ nome: "elmo", prezzo: 4.5, quantita: 1 }]);
-eq("originale intatto", carrello[0].prezzo, 9);
-eq("sconto del 10%", totale(creaSconto(10)([{ nome: "x", prezzo: 3.33, quantita: 3 }])), 9);
+eq("passa", messaggio(30, 9), "Passa pure");
+eq("mancano", messaggio(30, 2), "Ti mancano 3 monete");
 ```
 
+# Suggerimenti 3
+1. Usa `puoPassare`.
+2. Una template string: `` `Ti mancano ${pedaggio(eta) - monete} monete` ``.
+
 # Suggerimenti
-1. In `aggiungi` usa `findIndex`; se esiste, crea l'array con `map` restituendo `{ ...a, quantita: a.quantita + articolo.quantita }` per quello giusto; altrimenti `[...carrello, { ...articolo }]`.
-2. Per arrotondare a 2 decimali: `Math.round(x * 100) / 100`.
-3. `creaSconto` restituisce `(carrello) => carrello.map((a) => ({ ...a, prezzo: ... }))`.
+1. `if (eta < 10) return 0;`
+2. Poi `else if (eta < 65) return 5;` e infine `return 2;`.
 
 # Soluzione
 ```javascript
-const arrotonda = (x) => Math.round(x * 100) / 100;
+function pedaggio(eta) {
+  if (eta < 10) return 0;
+  else if (eta < 65) return 5;
+  return 2;
+}
 
-const aggiungi = (carrello, articolo) => {
-  const i = carrello.findIndex((a) => a.nome === articolo.nome);
-  if (i === -1) return [...carrello, { ...articolo }];
-  return carrello.map((a, j) => (j === i ? { ...a, quantita: a.quantita + articolo.quantita } : a));
-};
+function puoPassare(eta, monete) {
+  return monete >= pedaggio(eta);
+}
 
-const totale = (carrello) => arrotonda(carrello.reduce((s, { prezzo, quantita }) => s + prezzo * quantita, 0));
-
-const creaSconto = (percentuale) => (carrello) =>
-  carrello.map((a) => ({ ...a, prezzo: arrotonda(a.prezzo * (1 - percentuale / 100)) }));
+function messaggio(eta, monete) {
+  return puoPassare(eta, monete) ? "Passa pure" : `Ti mancano ${pedaggio(eta) - monete} monete`;
+}
 ```

@@ -3,7 +3,7 @@
 # Uso: python3 scripts/course/build.py <linguaggio>   → legge scripts/course/<linguaggio>.py e riscrive content/<linguaggio>
 # Per Python verifica subito ogni livello in locale (soluzione passa, codice iniziale no, output dei "prevedi").
 # Per tutti i linguaggi la verifica completa resta: npm run validate -- --worlds <linguaggio>
-import contextlib, importlib.util, io, json, os, shutil, sys
+import contextlib, importlib.util, io, json, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(__file__)
 LANG = sys.argv[1]
@@ -46,6 +46,18 @@ def py_run(code, tests):
     return bool(results) and all(results), out.getvalue()
 
 
+def run_many(jobs):
+    """jobs = [(code, tests|None)] → [(ok, stdout)]. None se il linguaggio non ha verifica locale."""
+    if FENCE == 'python':
+        return [py_run(c, t) for c, t in jobs]
+    if FENCE in ('javascript',):
+        r = subprocess.run(['node', os.path.join(HERE, 'js-run.mjs')], input=json.dumps([{'code': c, 'tests': t} for c, t in jobs]), capture_output=True, text=True)
+        if r.returncode:
+            sys.exit('verifica JS fallita:\n' + r.stderr)
+        return [(x['ok'], x['out'] + ('\n' if x['out'] else '')) for x in json.loads(r.stdout)]
+    return None
+
+
 def block(code, lang=FENCE):
     return f'```{lang}\n{code.strip()}\n```'
 
@@ -64,7 +76,30 @@ def hints(h):
 
 def main():
     errors = []
-    local = FENCE == 'python'
+    checks = []  # (codice, test, deve_passare, messaggio)
+    predicts = []
+    for si, sec in enumerate(course.S):
+        for L in sec['levels']:
+            key = f"s{si + 1}/{L['id']}"
+            if L.get('type') == 'predict':
+                predicts.append(L)
+                checks.append((L['code'], None, True, f'{key}: il programma da prevedere va in errore'))
+            else:
+                checks.append((L['sol'], L['tests'], True, f'{key}: la soluzione NON passa i test'))
+                checks.append((L.get('start', COMMENT + '\n'), L['tests'], False, f'{key}: il codice iniziale passa già i test'))
+        B = sec['boss']
+        for i, p in enumerate(B['phases']):
+            checks.append((B['sol'], p['tests'], True, f's{si + 1}/boss fase {i + 1}: la soluzione NON passa'))
+        checks.append((B.get('start', COMMENT + '\n'), B['phases'][0]['tests'], False, f's{si + 1}/boss: il codice iniziale passa la fase 1'))
+    res = run_many([(c, t) for c, t, _, _ in checks])
+    local = res is not None
+    outs = {}
+    if local:
+        for (c, t, want, msg), (ok, out) in zip(checks, res):
+            if ok != want:
+                errors.append(msg)
+            if t is None:
+                outs[c] = out.rstrip('\n')
     for f in os.listdir(ROOT):
         p = os.path.join(ROOT, f)
         if f != 'world.json':
@@ -80,21 +115,11 @@ def main():
             key = f"{folder}/{L['id']}"
             typ = L.get('type', 'code')
             if typ == 'predict':
-                out = L.get('out')
-                if local:
-                    ok, got = py_run(L['code'], None)
-                    if not ok:
-                        errors.append(f'{key}: il programma da prevedere va in errore')
-                    out = got.rstrip('\n')
+                out = outs.get(L['code'], L.get('out'))
                 text = md(L['title'], 'predict', 20, [('Spiegazione', L['expl']), ('Esempio', block(L['ex'])), ('Esercizio', L.get('task', 'Prevedi esattamente cosa stampa il programma, riga per riga.')),
                                                       ('Codice', block(L['code'])), ('Suggerimenti', hints(L['hints'])), ('Soluzione', f'```\n{out}\n```')])
             else:
                 start = L.get('start', COMMENT + '\n')
-                if local:
-                    if not py_run(L['sol'], L['tests'])[0]:
-                        errors.append(f'{key}: la soluzione NON passa i test')
-                    if py_run(start, L['tests'])[0]:
-                        errors.append(f'{key}: il codice iniziale passa già i test')
                 text = md(L['title'], typ, 25, [('Spiegazione', L['expl']), ('Esempio', block(L['ex'])), ('Esercizio', L['task']), ('Codice', block(start)),
                                                ('Test', block(L['tests'])), ('Suggerimenti', hints(L['hints'])), ('Soluzione', block(L['sol']))])
             open(os.path.join(ROOT, folder, L['id'] + '.md'), 'w').write(text)
@@ -102,12 +127,6 @@ def main():
         B = sec['boss']
         n += 1
         start = B.get('start', COMMENT + '\n')
-        if local:
-            for i, p in enumerate(B['phases']):
-                if not py_run(B['sol'], p['tests'])[0]:
-                    errors.append(f'{folder}/boss fase {i + 1}: la soluzione NON passa')
-            if py_run(start, B['phases'][0]['tests'])[0]:
-                errors.append(f'{folder}/boss: il codice iniziale passa la fase 1')
         parts = [('Spiegazione', B['expl']), ('Esempio', block(B.get('ex', COMMENT))),
                  ('Esercizio', 'Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all\'altra.'),
                  ('Codice', block(start))]

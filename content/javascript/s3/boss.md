@@ -1,124 +1,90 @@
 ---
-title: "Boss: il registro della gilda"
+title: "Boss: la torre dei cento piani"
 type: boss
-xp: 140
+xp: 120
 ---
 
 # Spiegazione
-Il Mastro della Gilda vuole un registro degli avventurieri a prova di imbroglioni. Userai **classi con campi privati, getter, ereditarietà, Map, Set e JSON**.
+Ogni fase richiede un ciclo diverso.
 
 # Esempio
 ```javascript
-class Registro {
-  #voci = new Map();
-  get dimensione() { return this.#voci.size; }
-}
+// scrivi qui
 ```
 
 # Esercizio
-Costruisci la classe `Gilda`. Ogni avventuriero ha `nome` (unico), `classe` e un insieme di `missioni` completate.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```javascript
-class Gilda {}
+// scrivi qui
 ```
 
 # Fase 1
-`iscrivi(nome, classe)` aggiunge un avventuriero e restituisce `true`; se il nome esiste già restituisce `false`. Il getter `membri` restituisce il numero di iscritti. I dati vanno tenuti in un campo **privato** `#avventurieri` (una `Map`).
+Scrivi `pariFino(n)`: l'array dei numeri pari da 2 a n compreso.
 
 # Test 1
 ```javascript
-const g1 = new Gilda();
-eq("iscrivi", g1.iscrivi("Ada", "maga"), true);
-eq("doppione", g1.iscrivi("Ada", "ladra"), false);
-g1.iscrivi("Bob", "guerriero");
-eq("membri", g1.membri, 2);
-check("dati privati", !Object.keys(g1).includes("avventurieri"), "i dati devono stare in un campo privato #avventurieri");
+eq("fino a 10", pariFino(10), [2, 4, 6, 8, 10]);
+eq("fino a 1", pariFino(1), []);
 ```
 
+# Suggerimenti 1
+1. Un `for` che parte da 2 e sale di 2.
+2. Aggiungi con `push`.
+
 # Fase 2
-`completa(nome, missione)` aggiunge la missione all'insieme dell'avventuriero (le missioni ripetute contano una volta) e restituisce quante missioni diverse ha completato; per un nome sconosciuto restituisce `-1`. `perClasse(classe)` restituisce i nomi di quella classe in ordine alfabetico.
+Scrivi `scale(piani)`: quante scale servono se ognuna fa salire 3 piani (l'ultima può salirne meno). Usa un `while`.
 
 # Test 2
 ```javascript
-const g2 = new Gilda();
-g2.iscrivi("Ada", "maga");
-g2.iscrivi("Cid", "maga");
-g2.iscrivi("Bob", "guerriero");
-eq("prima missione", g2.completa("Ada", "drago"), 1);
-eq("missione ripetuta", g2.completa("Ada", "drago"), 1);
-eq("seconda missione", g2.completa("Ada", "slime"), 2);
-eq("sconosciuto", g2.completa("Zed", "x"), -1);
-eq("per classe", g2.perClasse("maga"), ["Ada", "Cid"]);
+eq("10 piani", scale(10), 4);
+eq("9 piani", scale(9), 3);
+eq("0 piani", scale(0), 0);
 ```
 
+# Suggerimenti 2
+1. Parti da `saliti = 0` e `n = 0`.
+2. `while (saliti < piani) { saliti += 3; n++; }`
+
 # Fase 3
-`esporta()` restituisce un JSON con un array di oggetti `{ nome, classe, missioni }` (missioni in ordine alfabetico), ordinato per numero di missioni decrescente e poi per nome. Il metodo statico `Gilda.importa(json)` crea una nuova gilda da quel JSON.
+Scrivi `quadrato(n)`: una stringa di n righe con n `#`, separate da `\n` (senza a capo finale).
 
 # Test 3
 ```javascript
-const g3 = new Gilda();
-g3.iscrivi("Bob", "guerriero");
-g3.iscrivi("Ada", "maga");
-g3.completa("Ada", "slime");
-g3.completa("Ada", "drago");
-const json = g3.esporta();
-eq("esporta", JSON.parse(json), [
-  { nome: "Ada", classe: "maga", missioni: ["drago", "slime"] },
-  { nome: "Bob", classe: "guerriero", missioni: [] },
-]);
-const copia = Gilda.importa(json);
-eq("importa: membri", copia.membri, 2);
-eq("importa: missioni", copia.completa("Ada", "golem"), 3);
+eq("2", quadrato(2), "##\n##");
+eq("3", quadrato(3).split("#").length - 1, 9);
 ```
 
+# Suggerimenti 3
+1. Raccogli le righe in un array: `"#".repeat(n)`.
+2. `righe.join("\n")` le unisce.
+
 # Suggerimenti
-1. `#avventurieri = new Map();` e in `iscrivi` controlla `this.#avventurieri.has(nome)`; salva `{ classe, missioni: new Set() }`.
-2. In `completa` aggiungi al Set e restituisci `.size`; per `perClasse` scorri `[...this.#avventurieri]` con `filter`, `map` e `sort`.
-3. In `esporta` costruisci gli oggetti con `[...missioni].sort()`, ordina con `(a, b) => b.missioni.length - a.missioni.length || a.nome.localeCompare(b.nome)`. In `importa` crea `new Gilda()` e richiama `iscrivi` e `completa`.
+1. Un `for` che parte da 2 e sale di 2.
+2. Aggiungi con `push`.
 
 # Soluzione
 ```javascript
-class Gilda {
-  #avventurieri = new Map();
+function pariFino(n) {
+  const r = [];
+  for (let i = 2; i <= n; i += 2) r.push(i);
+  return r;
+}
 
-  iscrivi(nome, classe) {
-    if (this.#avventurieri.has(nome)) return false;
-    this.#avventurieri.set(nome, { classe, missioni: new Set() });
-    return true;
+function scale(piani) {
+  let saliti = 0;
+  let n = 0;
+  while (saliti < piani) {
+    saliti += 3;
+    n++;
   }
+  return n;
+}
 
-  get membri() {
-    return this.#avventurieri.size;
-  }
-
-  completa(nome, missione) {
-    const a = this.#avventurieri.get(nome);
-    if (!a) return -1;
-    a.missioni.add(missione);
-    return a.missioni.size;
-  }
-
-  perClasse(classe) {
-    return [...this.#avventurieri]
-      .filter(([, a]) => a.classe === classe)
-      .map(([nome]) => nome)
-      .sort();
-  }
-
-  esporta() {
-    const lista = [...this.#avventurieri].map(([nome, a]) => ({ nome, classe: a.classe, missioni: [...a.missioni].sort() }));
-    lista.sort((x, y) => y.missioni.length - x.missioni.length || x.nome.localeCompare(y.nome));
-    return JSON.stringify(lista);
-  }
-
-  static importa(json) {
-    const g = new Gilda();
-    for (const { nome, classe, missioni } of JSON.parse(json)) {
-      g.iscrivi(nome, classe);
-      for (const m of missioni) g.completa(nome, m);
-    }
-    return g;
-  }
+function quadrato(n) {
+  const righe = [];
+  for (let i = 0; i < n; i++) righe.push("#".repeat(n));
+  return righe.join("\n");
 }
 ```
