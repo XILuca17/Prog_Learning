@@ -47,6 +47,48 @@ def py_run(code, tests):
     return bool(results) and all(results), out.getvalue()
 
 
+def harness(worker):
+    """Il programma di test del gioco, preso dal worker (template JS: i \\\\ diventano \\)."""
+    import re
+    src = open(os.path.join(HERE, '..', '..', 'src', 'runtimes', 'workers', worker)).read()
+    return re.search(r'const HARNESS = `(.*?)`;', src, re.S).group(1).replace('\\\\', '\\')
+
+
+def parse_tests(out, tests):
+    """stdout con le righe ##TEST → (ok, output del programma)."""
+    lines = out.split('\n')
+    prog = '\n'.join(l for l in lines if not l.startswith('##'))
+    if any(l.startswith(('##ERROR', '##TESTERROR', '##PCERR')) for l in lines):
+        return False, prog
+    res = [l.split('|')[1] == 'OK' for l in lines if l.startswith('##TEST|')]
+    return (bool(res) and all(res)) if tests is not None else True, prog
+
+
+def cmd_run(code, tests):
+    import tempfile
+    d = tempfile.mkdtemp()
+    try:
+        if FENCE == 'php':
+            h = harness('php.worker.js').replace('/pc/', d + '/')
+            open(f'{d}/main.php', 'w').write(code)
+            open(f'{d}/test.php', 'w').write('<?php\n' + (tests or ''))
+            open(f'{d}/mode', 'w').write('test' if tests is not None else 'run')
+            open(f'{d}/h.php', 'w').write(h)
+            cmd = ['php', '-d', 'display_errors=stderr', f'{d}/h.php']
+        else:  # ruby
+            open(f'{d}/main.rb', 'w').write(code)
+            open(f'{d}/test.rb', 'w').write(tests or '')
+            mode = 'test' if tests is not None else 'run'
+            open(f'{d}/h.rb', 'w').write('require "stringio"\n' + harness('ruby.worker.js') + f'\nprint __pc_run(File.read("{d}/main.rb"), File.read("{d}/test.rb"), "{mode}")\n')
+            cmd = ['ruby', f'{d}/h.rb']
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+        if r.returncode:
+            return False, r.stdout + r.stderr
+        return parse_tests(r.stdout, tests)
+    finally:
+        shutil.rmtree(d)
+
+
 def run_many(jobs):
     """jobs = [(code, tests|None)] → [(ok, stdout)]. None se il linguaggio non ha verifica locale."""
     if FENCE == 'python':
@@ -56,6 +98,8 @@ def run_many(jobs):
         if r.returncode:
             sys.exit('verifica JS fallita:\n' + r.stderr)
         return [(x['ok'], x.get('err') or (x['out'] + ('\n' if x['out'] else ''))) for x in json.loads(r.stdout)]
+    if FENCE in ('php', 'ruby'):
+        return [cmd_run(c, t) for c, t in jobs]
     return None
 
 

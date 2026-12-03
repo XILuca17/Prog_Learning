@@ -8,52 +8,128 @@
   "description": "PHP fa funzionare una buona fetta dei siti web (blog, negozi, forum). Qui gira il vero **PHP 8.3** compilato in WebAssembly, nel tuo browser.",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "echo, variabili, array, funzioni, classi",
+      "title": "Primi passi",
+      "description": "echo, testo e numeri, variabili, operazioni, interpolazione",
       "levels": [
-        "01-echo.md",
-        "02-variabili.md",
-        "03-array.md",
-        "04-funzioni.md",
-        "05-classi.md"
+        "s1/01-echo.md",
+        "s1/02-concatenare.md",
+        "s1/03-variabili.md",
+        "s1/04-operatori.md",
+        "s1/05-interpolazione.md",
+        "s1/06-prevedi.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Stringhe, array e funzioni",
-      "description": "funzioni di stringa e array, closure, match, ordinamento",
+      "title": "Prendere decisioni",
+      "description": "confronti, if, else, elseif, && || !, match, ternario e ??",
       "levels": [
-        "s2/01-stringhe.md",
-        "s2/02-funzioni-array.md",
-        "s2/03-closure.md",
-        "s2/04-match.md",
-        "s2/05-ordinamento.md"
+        "s2/01-confronti.md",
+        "s2/02-if.md",
+        "s2/03-else.md",
+        "s2/04-elseif.md",
+        "s2/05-logici.md",
+        "s2/06-match.md",
+        "s2/07-ternario.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "Oggetti moderni",
-      "description": "readonly, interfacce, trait, static, enum",
+      "title": "Array",
+      "description": "liste, aggiungere, array associativi, count e in_array",
       "levels": [
-        "s3/01-promozione.md",
-        "s3/02-interfacce.md",
-        "s3/03-trait.md",
-        "s3/04-static.md",
-        "s3/05-enum.md"
+        "s3/01-array.md",
+        "s3/02-aggiungere.md",
+        "s3/03-associativi.md",
+        "s3/04-cercare.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "PHP avanzato",
-      "description": "eccezioni, JSON, regex, sicurezza web, generatori",
+      "title": "Ripetere con i cicli",
+      "description": "for, while, foreach, foreach con chiavi, break e continue",
       "levels": [
-        "s4/01-eccezioni.md",
-        "s4/02-json.md",
-        "s4/03-regex.md",
-        "s4/04-sicurezza.md",
-        "s4/05-generatori.md"
+        "s4/01-for.md",
+        "s4/02-accumulatore.md",
+        "s4/03-while.md",
+        "s4/04-foreach.md",
+        "s4/05-foreach-chiavi.md",
+        "s4/06-break.md"
       ],
       "boss": "s4/boss.md"
+    },
+    {
+      "title": "Funzioni",
+      "description": "function e return, tipi, valori predefiniti, null, arrow function",
+      "levels": [
+        "s5/01-function.md",
+        "s5/02-tipi.md",
+        "s5/03-default.md",
+        "s5/04-nullable.md",
+        "s5/05-arrow.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Stringhe",
+      "description": "lunghezza e maiuscole, substr, cercare e sostituire, explode e implode, sprintf",
+      "levels": [
+        "s6/01-strlen.md",
+        "s6/02-substr.md",
+        "s6/03-cercare.md",
+        "s6/04-explode.md",
+        "s6/05-sprintf.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Funzioni sugli array",
+      "description": "array_map, array_filter, sort, usort, array_sum e array_keys",
+      "levels": [
+        "s7/01-map.md",
+        "s7/02-filter.md",
+        "s7/03-sort.md",
+        "s7/04-usort.md",
+        "s7/05-utili.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Classi e oggetti",
+      "description": "class e new, costruttore, metodi, private, promozione nel costruttore, static",
+      "levels": [
+        "s8/01-classe.md",
+        "s8/02-metodi.md",
+        "s8/03-private.md",
+        "s8/04-promozione.md",
+        "s8/05-static.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Oggetti avanzati",
+      "description": "ereditarietà, interfacce, classi astratte, readonly, enum",
+      "levels": [
+        "s9/01-extends.md",
+        "s9/02-interface.md",
+        "s9/03-abstract.md",
+        "s9/04-readonly.md",
+        "s9/05-enum.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Errori e JSON",
+      "description": "try/catch, throw, eccezioni personalizzate, finally, JSON, operatore ?->",
+      "levels": [
+        "s10/01-try.md",
+        "s10/02-throw.md",
+        "s10/03-personalizzate.md",
+        "s10/04-finally.md",
+        "s10/05-json.md",
+        "s10/06-nullsafe.md"
+      ],
+      "boss": "s10/boss.md"
     }
   ]
 }
