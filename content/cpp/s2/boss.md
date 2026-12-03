@@ -1,142 +1,104 @@
 ---
-title: "Boss: il torneo dei campioni"
+title: "Boss: il guardiano del ponte"
 type: boss
-xp: 140
+xp: 120
 ---
 
 # Spiegazione
-Il Re Slime organizza un torneo e tiene i punteggi in un caos di numeri. Usa **map, vector, lambda, algoritmi e optional** per gestire la classifica.
+Il guardiano fa passare solo chi rispetta le regole.
 
 # Esempio
 ```cpp
-std::map<std::string, int> punti;
+#include <iostream>
+
+int main() {
+    // scrivi qui
+    return 0;
+}
 ```
 
 # Esercizio
-Implementa la classe `Torneo`.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```cpp
-#include <algorithm>
-#include <map>
-#include <optional>
+#include <iostream>
 #include <string>
-#include <utility>
-#include <vector>
 
-class Torneo {
-public:
-    void partita(const std::string& a, const std::string& b, int gol_a, int gol_b) {}
-    int punti(const std::string& squadra) const { return -1; }
-    std::vector<std::string> classifica() const { return {}; }
-    std::optional<std::string> capocannoniere() const { return std::nullopt; }
-    std::vector<std::pair<std::string, int>> sopra(int soglia) const { return {}; }
-};
+// scrivi qui le funzioni
+
+int main() {
+    std::cout << "il ponte\n";
+    return 0;
+}
 ```
 
 # Fase 1
-`partita` registra un incontro: chi vince prende 3 punti, il pareggio dà 1 punto a testa, chi perde 0. `punti` restituisce i punti di una squadra (0 se non ha mai giocato).
+Scrivi `int pedaggio(int eta)`: 0 sotto i 10 anni, 2 dai 65 in su, altrimenti 5.
 
 # Test 1
 ```cpp
-Torneo t;
-t.partita("Draghi", "Elfi", 2, 1);
-t.partita("Nani", "Draghi", 0, 0);
-t.partita("Elfi", "Nani", 3, 1);
-eq("Draghi", t.punti("Draghi"), 4);
-eq("Elfi", t.punti("Elfi"), 3);
-eq("Nani", t.punti("Nani"), 1);
-eq("sconosciuta", t.punti("Orchi"), 0);
+eq("bambino", pedaggio(6), 0);
+eq("adulto", pedaggio(30), 5);
+eq("10 anni", pedaggio(10), 5);
+eq("anziano", pedaggio(70), 2);
 ```
 
+# Suggerimenti 1
+1. Una catena di `if` / `else if`.
+2. Attenzione ai confini.
+
 # Fase 2
-`classifica` restituisce i nomi ordinati per punti decrescenti; a parità di punti vince la **differenza reti** (gol fatti − subiti) maggiore, poi l'ordine alfabetico.
+Scrivi `bool puo_passare(int eta, int monete)`.
 
 # Test 2
 ```cpp
-Torneo t2;
-t2.partita("A", "B", 1, 0);
-t2.partita("C", "D", 4, 0);
-t2.partita("B", "D", 2, 2);
-t2.partita("E", "F", 1, 1);
-eq("classifica", t2.classifica(), std::vector<std::string>{"C", "A", "E", "F", "B", "D"});
+eq("bastano", puo_passare(30, 5), true);
+eq("non bastano", puo_passare(30, 4), false);
 ```
 
+# Suggerimenti 2
+1. `return monete >= pedaggio(eta);`
+2. Riusa `pedaggio`.
+
 # Fase 3
-`capocannoniere` restituisce la squadra con più gol segnati (a parità la prima in ordine alfabetico), o `nullopt` se non ci sono partite. `sopra(soglia)` restituisce le coppie (squadra, punti) con punti **≥ soglia**, in ordine alfabetico.
+Scrivi `std::string messaggio(int eta, int monete)`: `"Passa pure"` oppure `"Ti mancano N monete"`.
 
 # Test 3
 ```cpp
-Torneo vuoto;
-check("nessun capocannoniere", !vuoto.capocannoniere().has_value());
-Torneo t3;
-t3.partita("Lupi", "Orsi", 3, 2);
-t3.partita("Orsi", "Volpi", 2, 0);
-t3.partita("Volpi", "Lupi", 1, 1);
-eq("capocannoniere", t3.capocannoniere().value_or("?"), std::string("Lupi"));
-auto s = t3.sopra(3);
-eq("quante sopra", (int)s.size(), 2);
-eq("prima", s[0].first, std::string("Lupi"));
-eq("punti prima", s[0].second, 4);
-eq("seconda", s[1].first, std::string("Orsi"));
+eq("passa", messaggio(30, 9), std::string("Passa pure"));
+eq("mancano", messaggio(30, 2), std::string("Ti mancano 3 monete"));
 ```
 
+# Suggerimenti 3
+1. Usa `puo_passare`.
+2. `std::to_string(pedaggio(eta) - monete)`
+
 # Suggerimenti
-1. Tieni dei membri privati, per esempio `std::map<std::string, int> pt, fatti, subiti;`. In `punti` usa `find` perché il metodo è `const` (non puoi usare `[]`).
-2. Raccogli i nomi in un vector e ordinalo con `std::sort` e una lambda che confronta punti, poi differenza reti, poi nome.
-3. La map è già in ordine alfabetico: scorrendola trovi facilmente il capocannoniere (usa `>` stretto) e le squadre sopra la soglia.
+1. Una catena di `if` / `else if`.
+2. Attenzione ai confini.
 
 # Soluzione
 ```cpp
-#include <algorithm>
-#include <map>
-#include <optional>
+#include <iostream>
 #include <string>
-#include <utility>
-#include <vector>
 
-class Torneo {
-public:
-    void partita(const std::string& a, const std::string& b, int gol_a, int gol_b) {
-        fatti[a] += gol_a; subiti[a] += gol_b;
-        fatti[b] += gol_b; subiti[b] += gol_a;
-        pt[a] += gol_a > gol_b ? 3 : gol_a == gol_b ? 1 : 0;
-        pt[b] += gol_b > gol_a ? 3 : gol_a == gol_b ? 1 : 0;
-    }
+int pedaggio(int eta) {
+    if (eta < 10) return 0;
+    else if (eta >= 65) return 2;
+    return 5;
+}
 
-    int punti(const std::string& squadra) const {
-        auto it = pt.find(squadra);
-        return it == pt.end() ? 0 : it->second;
-    }
+bool puo_passare(int eta, int monete) {
+    return monete >= pedaggio(eta);
+}
 
-    std::vector<std::string> classifica() const {
-        std::vector<std::string> nomi;
-        for (const auto& [n, p] : pt) nomi.push_back(n);
-        std::sort(nomi.begin(), nomi.end(), [this](const std::string& x, const std::string& y) {
-            if (punti(x) != punti(y)) return punti(x) > punti(y);
-            if (diff(x) != diff(y)) return diff(x) > diff(y);
-            return x < y;
-        });
-        return nomi;
-    }
+std::string messaggio(int eta, int monete) {
+    return puo_passare(eta, monete) ? "Passa pure" : "Ti mancano " + std::to_string(pedaggio(eta) - monete) + " monete";
+}
 
-    std::optional<std::string> capocannoniere() const {
-        std::optional<std::string> best;
-        int max = -1;
-        for (const auto& [n, g] : fatti) {
-            if (g > max) { max = g; best = n; }
-        }
-        return best;
-    }
-
-    std::vector<std::pair<std::string, int>> sopra(int soglia) const {
-        std::vector<std::pair<std::string, int>> r;
-        for (const auto& [n, p] : pt) if (p >= soglia) r.push_back({n, p});
-        return r;
-    }
-
-private:
-    std::map<std::string, int> pt, fatti, subiti;
-    int diff(const std::string& s) const { return fatti.at(s) - subiti.at(s); }
-};
+int main() {
+    std::cout << messaggio(30, 2) << '\n';
+    return 0;
+}
 ```

@@ -1,181 +1,112 @@
 ---
-title: "Boss: l'arena polimorfica"
+title: "Boss: la torre dei cento piani"
 type: boss
-xp: 150
+xp: 120
 ---
 
 # Spiegazione
-Il Drago del Bug ha evocato un esercito di creature diverse. Per affrontarlo ti servono **ereditarietà, virtual, smart pointer, operatori e template**.
+Ogni fase richiede un ciclo diverso.
 
 # Esempio
 ```cpp
-std::vector<std::unique_ptr<Creatura>> esercito;
+#include <iostream>
+
+int main() {
+    // scrivi qui
+    return 0;
+}
 ```
 
 # Esercizio
-Costruisci la gerarchia di creature e l'arena che le fa combattere.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```cpp
-#include <algorithm>
-#include <memory>
+#include <iostream>
 #include <string>
 #include <vector>
 
-class Creatura {
-public:
-    Creatura(std::string nome, int vita, int forza) : nome(nome), vita(vita), forza(forza) {}
-    virtual ~Creatura() = default;
-    const std::string& get_nome() const { return nome; }
-    int get_vita() const { return vita; }
-    bool viva() const { return false; }
-    virtual int attacco() const { return 0; }
-    virtual void subisci(int danno) {}
-    virtual std::string tipo() const { return ""; }
-protected:
-    std::string nome;
-    int vita;
-    int forza;
-};
+// scrivi qui le funzioni
+
+int main() {
+    std::cout << "la torre\n";
+    return 0;
+}
 ```
 
 # Fase 1
-Completa `Creatura`: `viva` se la vita è > 0; `attacco` = forza; `subisci` toglie il danno (la vita non scende sotto 0); `tipo` = `"creatura"`. Poi crea `Guerriero` (tipo `"guerriero"`, attacco = forza × 2) e `Golem` (tipo `"golem"`, dimezza i danni subiti arrotondando per difetto).
+Scrivi `long long fattoriale(int n)`.
 
 # Test 1
 ```cpp
-Guerriero g("Ada", 30, 5);
-Golem k("Rocco", 40, 3);
-eq("attacco guerriero", g.attacco(), 10);
-k.subisci(9);
-eq("golem dimezza", k.get_vita(), 36);
-Creatura& rif = g;
-eq("tipo virtuale", rif.tipo(), std::string("guerriero"));
-g.subisci(100);
-eq("vita minima 0", g.get_vita(), 0);
-check("sconfitto", !g.viva());
+eq("5!", fattoriale(5), 120LL);
+eq("0!", fattoriale(0), 1LL);
+eq("15!", fattoriale(15), 1307674368000LL);
 ```
 
+# Suggerimenti 1
+1. Accumulatore che parte da 1.
+2. `for (int i = 2; i <= n; i++)`
+
 # Fase 2
-Crea la classe `Arena` che **possiede** le creature (`std::vector<std::unique_ptr<Creatura>>`) con `void entra(std::unique_ptr<Creatura> c)`, `int vive() const` e `void round()`: ogni creatura viva, in ordine, attacca la **successiva creatura viva** (l'ultima attacca la prima).
+Scrivi `std::vector<int> pari_fino(int n)`: i pari da 2 a n.
 
 # Test 2
 ```cpp
-Arena a;
-a.entra(std::make_unique<Guerriero>("G", 20, 4));
-a.entra(std::make_unique<Golem>("K", 20, 6));
-a.entra(std::make_unique<Creatura>("C", 5, 3));
-eq("tre vive", a.vive(), 3);
-a.round();
-eq("dopo un round", a.vive(), 2);
-a.round();
-a.round();
-eq("vive dopo 3 round", a.vive(), 2);
+eq("fino a 10", pari_fino(10), std::vector<int>{2, 4, 6, 8, 10});
+eq("fino a 1", pari_fino(1).size(), size_t(0));
 ```
 
-# Fase 3
-Aggiungi ad `Arena`:
+# Suggerimenti 2
+1. `for (int i = 2; i <= n; i += 2)`
+2. `push_back`
 
-- `std::string campione() const` → il nome della creatura viva con più vita (a parità la prima entrata), `""` se nessuna
-- un **template** libero `template <typename T> int conta_tipo(const Arena& a)` che conta quante creature sono del tipo `T` (usa `dynamic_cast` su un metodo `const std::vector<std::unique_ptr<Creatura>>& tutte() const`)
+# Fase 3
+Scrivi `std::string quadrato(int n)`: n righe di n `#` separate da `"\n"` (senza a capo finale).
 
 # Test 3
 ```cpp
-Arena b;
-b.entra(std::make_unique<Guerriero>("Uno", 10, 1));
-b.entra(std::make_unique<Golem>("Due", 50, 1));
-b.entra(std::make_unique<Guerriero>("Tre", 30, 1));
-eq("campione", b.campione(), std::string("Due"));
-eq("guerrieri", conta_tipo<Guerriero>(b), 2);
-eq("golem", conta_tipo<Golem>(b), 1);
-Arena vuota;
-eq("nessun campione", vuota.campione(), std::string(""));
+eq("2", quadrato(2), std::string("##\n##"));
+eq("0", quadrato(0), std::string(""));
 ```
 
+# Suggerimenti 3
+1. `std::string(n, '#')` crea n cancelletti.
+2. Aggiungi `"\n"` solo tra le righe.
+
 # Suggerimenti
-1. `class Guerriero : public Creatura { public: using Creatura::Creatura; int attacco() const override { return forza * 2; } std::string tipo() const override { return "guerriero"; } };` Il Golem ridefinisce `subisci` chiamando `Creatura::subisci(danno / 2)`.
-2. In `round`, per ogni indice `i` di una creatura viva cerca la prossima viva con `(j + 1) % n` saltando se stessa, poi `bersaglio->subisci(attaccante->attacco())`. In `entra` usa `std::move(c)`.
-3. `dynamic_cast<const T*>(c.get()) != nullptr` dice se la creatura è di tipo `T`.
+1. Accumulatore che parte da 1.
+2. `for (int i = 2; i <= n; i++)`
 
 # Soluzione
 ```cpp
-#include <algorithm>
-#include <memory>
+#include <iostream>
 #include <string>
 #include <vector>
 
-class Creatura {
-public:
-    Creatura(std::string nome, int vita, int forza) : nome(nome), vita(vita), forza(forza) {}
-    virtual ~Creatura() = default;
-    const std::string& get_nome() const { return nome; }
-    int get_vita() const { return vita; }
-    bool viva() const { return vita > 0; }
-    virtual int attacco() const { return forza; }
-    virtual void subisci(int danno) { vita = std::max(0, vita - danno); }
-    virtual std::string tipo() const { return "creatura"; }
-protected:
-    std::string nome;
-    int vita;
-    int forza;
-};
+long long fattoriale(int n) {
+    long long r = 1;
+    for (int i = 2; i <= n; i++) r *= i;
+    return r;
+}
 
-class Guerriero : public Creatura {
-public:
-    using Creatura::Creatura;
-    int attacco() const override { return forza * 2; }
-    std::string tipo() const override { return "guerriero"; }
-};
+std::vector<int> pari_fino(int n) {
+    std::vector<int> r;
+    for (int i = 2; i <= n; i += 2) r.push_back(i);
+    return r;
+}
 
-class Golem : public Creatura {
-public:
-    using Creatura::Creatura;
-    void subisci(int danno) override { Creatura::subisci(danno / 2); }
-    std::string tipo() const override { return "golem"; }
-};
-
-class Arena {
-public:
-    void entra(std::unique_ptr<Creatura> c) { creature.push_back(std::move(c)); }
-
-    int vive() const {
-        return (int)std::count_if(creature.begin(), creature.end(), [](const auto& c) { return c->viva(); });
+std::string quadrato(int n) {
+    std::string s;
+    for (int r = 0; r < n; r++) {
+        if (r > 0) s += "\n";
+        s += std::string(n, '#');
     }
+    return s;
+}
 
-    void round() {
-        int n = (int)creature.size();
-        for (int i = 0; i < n; i++) {
-            if (!creature[i]->viva()) continue;
-            for (int k = 1; k < n; k++) {
-                int j = (i + k) % n;
-                if (creature[j]->viva()) {
-                    creature[j]->subisci(creature[i]->attacco());
-                    break;
-                }
-            }
-        }
-    }
-
-    std::string campione() const {
-        const Creatura* best = nullptr;
-        for (const auto& c : creature) {
-            if (c->viva() && (!best || c->get_vita() > best->get_vita())) best = c.get();
-        }
-        return best ? best->get_nome() : "";
-    }
-
-    const std::vector<std::unique_ptr<Creatura>>& tutte() const { return creature; }
-
-private:
-    std::vector<std::unique_ptr<Creatura>> creature;
-};
-
-template <typename T>
-int conta_tipo(const Arena& a) {
-    int n = 0;
-    for (const auto& c : a.tutte()) {
-        if (dynamic_cast<const T*>(c.get()) != nullptr) n++;
-    }
-    return n;
+int main() {
+    std::cout << quadrato(3) << '\n';
+    return 0;
 }
 ```
