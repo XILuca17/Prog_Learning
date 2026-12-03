@@ -1,203 +1,102 @@
 ---
-title: "Boss: la banca del regno"
+title: "Boss: la torre dei cento piani"
 type: boss
-xp: 150
+xp: 120
 ---
 
 # Spiegazione
-Il Golem di Pietra custodisce la banca del regno. Per conquistarla dovrai progettare una piccola gerarchia di conti con **classi astratte, interfacce, eccezioni, enum e record**.
+Ogni fase richiede un ciclo diverso.
 
 # Esempio
 ```java
-record Movimento(String tipo, int importo) {}
+public class Main {
+    public static void main(String[] args) {
+        // scrivi qui
+    }
+}
 ```
 
 # Esercizio
-Ogni conto ha un codice, un saldo (in monete intere) e la lista dei movimenti.
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```java
-import java.util.*;
-
-class OperazioneNegata extends Exception {
-    OperazioneNegata(String msg) { super(msg); }
-}
-
-record Movimento(String tipo, int importo) {}
-
-abstract class Conto {
-    protected final String codice;
-    protected int saldo;
-    protected final List<Movimento> movimenti = new ArrayList<>();
-
-    Conto(String codice) { this.codice = codice; }
-
-    int saldo() { return saldo; }
-    List<Movimento> movimenti() { return movimenti; }
-
-    void deposita(int importo) {}
-    void preleva(int importo) throws OperazioneNegata {}
+class Torre {
+    // scrivi qui i metodi static
 }
 ```
 
 # Fase 1
-Completa `Conto`: `deposita` aggiunge al saldo (se l'importo non è positivo lancia `IllegalArgumentException`) e registra `Movimento("deposito", importo)`; `preleva` toglie dal saldo e registra `Movimento("prelievo", importo)`, ma lancia `OperazioneNegata("saldo insufficiente")` se il saldo non basta. Crea `ContoBase extends Conto` (senza aggiunte).
+Nella classe `Torre` scrivi `static long fattoriale(int n)`.
 
 # Test 1
 ```java
-Conto c = new ContoBase("A1");
-c.deposita(100);
-String err1 = "";
-try { c.preleva(30); c.preleva(500); } catch (OperazioneNegata e) { err1 = e.getMessage(); }
-eq("saldo", c.saldo(), 70);
-eq("errore", err1, "saldo insufficiente");
-eq("movimenti", c.movimenti(), List.of(new Movimento("deposito", 100), new Movimento("prelievo", 30)));
-boolean neg = false;
-try { c.deposita(0); } catch (IllegalArgumentException e) { neg = true; }
-eq("deposito nullo", neg, true);
+eq("5!", Torre.fattoriale(5), 120L);
+eq("0!", Torre.fattoriale(0), 1L);
+eq("15!", Torre.fattoriale(15), 1307674368000L);
 ```
 
+# Suggerimenti 1
+1. Accumulatore `long r = 1;`
+2. `for (int i = 2; i <= n; i++)`
+
 # Fase 2
-Crea `ContoOro extends Conto`, che può andare **in rosso** fino a un fido (passato al costruttore: `new ContoOro(codice, fido)`), e l'interfaccia `Interessi` con `void applicaInteressi()`. Un `ContoRisparmio extends Conto implements Interessi` aggiunge il 10% del saldo (arrotondato per difetto) come `Movimento("interessi", x)`, ma non permette più di **3 prelievi** in totale (il quarto lancia `OperazioneNegata("troppi prelievi")`).
+Aggiungi `static int scale(int piani)`: quante scale se ognuna sale 3 piani (con `while`).
 
 # Test 2
 ```java
-Conto oro = new ContoOro("O1", 50);
-String e2 = "";
-try { oro.preleva(40); oro.preleva(10); oro.preleva(1); } catch (OperazioneNegata e) { e2 = e.getMessage(); }
-eq("in rosso", oro.saldo(), -50);
-eq("oltre il fido", e2, "saldo insufficiente");
-ContoRisparmio r = new ContoRisparmio("R1");
-r.deposita(205);
-r.applicaInteressi();
-eq("interessi", r.saldo(), 225);
-String e3 = "";
-try { for (int i = 0; i < 4; i++) r.preleva(1); } catch (OperazioneNegata e) { e3 = e.getMessage(); }
-eq("limite prelievi", e3, "troppi prelievi");
-eq("dopo i prelievi", r.saldo(), 222);
+eq("10 piani", Torre.scale(10), 4);
+eq("9 piani", Torre.scale(9), 3);
+eq("0", Torre.scale(0), 0);
 ```
 
+# Suggerimenti 2
+1. Due contatori.
+2. `while (saliti < piani)`
+
 # Fase 3
-Crea la classe `Banca` con `void apri(Conto c)`, `Conto conto(String codice)` (o `null`), `void bonifico(String da, String a, int importo) throws OperazioneNegata` (se un conto non esiste: `OperazioneNegata("conto inesistente")`; se il prelievo fallisce, nessun soldo deve muoversi) e `int totale()` (somma dei saldi).
+Aggiungi `static boolean primo(int n)`.
 
 # Test 3
 ```java
-Banca b = new Banca();
-b.apri(new ContoBase("X"));
-b.apri(new ContoOro("Y", 100));
-b.conto("X").deposita(60);
-String e4 = "";
-try { b.bonifico("X", "Y", 40); b.bonifico("X", "Y", 40); } catch (OperazioneNegata e) { e4 = e.getMessage(); }
-eq("bonifico fallito", e4, "saldo insufficiente");
-eq("saldo X", b.conto("X").saldo(), 20);
-eq("saldo Y", b.conto("Y").saldo(), 40);
-String e5 = "";
-try { b.bonifico("Y", "Z", 1); } catch (OperazioneNegata e) { e5 = e.getMessage(); }
-eq("conto inesistente", e5, "conto inesistente");
-eq("nulla si è mosso", b.conto("Y").saldo(), 40);
-eq("totale", b.totale(), 60);
+eq("2", Torre.primo(2), true);
+eq("97", Torre.primo(97), true);
+eq("91", Torre.primo(91), false);
+eq("1", Torre.primo(1), false);
 ```
 
+# Suggerimenti 3
+1. Minori di 2: falso.
+2. Prova i divisori finché `d * d <= n`.
+
 # Suggerimenti
-1. In `preleva` controlla `if (saldo - importo < limite())` con un metodo `protected int limite() { return 0; }` che le sottoclassi possono ridefinire.
-2. `ContoOro` ridefinisce `limite()` restituendo `-fido`. `ContoRisparmio` conta i prelievi in un campo e ridefinisce `preleva` chiamando `super.preleva(importo)` solo se il limite non è superato.
-3. In `bonifico` cerca entrambi i conti **prima** di muovere soldi, poi `preleva` (che può lanciare) e solo dopo `deposita`. Usa una `HashMap<String, Conto>`.
+1. Accumulatore `long r = 1;`
+2. `for (int i = 2; i <= n; i++)`
 
 # Soluzione
 ```java
-import java.util.*;
-
-class OperazioneNegata extends Exception {
-    OperazioneNegata(String msg) { super(msg); }
-}
-
-record Movimento(String tipo, int importo) {}
-
-abstract class Conto {
-    protected final String codice;
-    protected int saldo;
-    protected final List<Movimento> movimenti = new ArrayList<>();
-
-    Conto(String codice) { this.codice = codice; }
-
-    int saldo() { return saldo; }
-    List<Movimento> movimenti() { return movimenti; }
-
-    protected int limite() { return 0; }
-
-    void deposita(int importo) {
-        if (importo <= 0) throw new IllegalArgumentException("importo non valido");
-        saldo += importo;
-        movimenti.add(new Movimento("deposito", importo));
+class Torre {
+    static long fattoriale(int n) {
+        long r = 1;
+        for (int i = 2; i <= n; i++) r *= i;
+        return r;
     }
 
-    void preleva(int importo) throws OperazioneNegata {
-        if (importo <= 0) throw new IllegalArgumentException("importo non valido");
-        if (saldo - importo < limite()) throw new OperazioneNegata("saldo insufficiente");
-        saldo -= importo;
-        movimenti.add(new Movimento("prelievo", importo));
-    }
-}
-
-class ContoBase extends Conto {
-    ContoBase(String codice) { super(codice); }
-}
-
-class ContoOro extends Conto {
-    private final int fido;
-
-    ContoOro(String codice, int fido) {
-        super(codice);
-        this.fido = fido;
-    }
-
-    @Override
-    protected int limite() { return -fido; }
-}
-
-interface Interessi {
-    void applicaInteressi();
-}
-
-class ContoRisparmio extends Conto implements Interessi {
-    private int prelievi = 0;
-
-    ContoRisparmio(String codice) { super(codice); }
-
-    @Override
-    void preleva(int importo) throws OperazioneNegata {
-        if (prelievi >= 3) throw new OperazioneNegata("troppi prelievi");
-        super.preleva(importo);
-        prelievi++;
-    }
-
-    public void applicaInteressi() {
-        int x = saldo / 10;
-        if (x > 0) {
-            saldo += x;
-            movimenti.add(new Movimento("interessi", x));
+    static int scale(int piani) {
+        int saliti = 0, n = 0;
+        while (saliti < piani) {
+            saliti += 3;
+            n++;
         }
-    }
-}
-
-class Banca {
-    private final Map<String, Conto> conti = new HashMap<>();
-
-    void apri(Conto c) { conti.put(c.codice, c); }
-
-    Conto conto(String codice) { return conti.get(codice); }
-
-    void bonifico(String da, String a, int importo) throws OperazioneNegata {
-        Conto x = conti.get(da), y = conti.get(a);
-        if (x == null || y == null) throw new OperazioneNegata("conto inesistente");
-        x.preleva(importo);
-        y.deposita(importo);
+        return n;
     }
 
-    int totale() {
-        int t = 0;
-        for (Conto c : conti.values()) t += c.saldo();
-        return t;
+    static boolean primo(int n) {
+        if (n < 2) return false;
+        for (int d = 2; d * d <= n; d++) {
+            if (n % d == 0) return false;
+        }
+        return true;
     }
 }
 ```

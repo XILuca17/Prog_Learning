@@ -184,6 +184,22 @@ def c_run(code, tests):
         shutil.rmtree(d)
 
 
+RUNNER_LANGS = ('java', 'csharp', 'kotlin', 'swift', 'rust', 'bash')
+
+
+def runner_run(code, tests):
+    """Java, C#, Kotlin, Swift, Rust, Bash: tramite il runner locale (node runner/server.mjs --port 5178)."""
+    import urllib.request
+    lang = json.load(open(os.path.join(ROOT, 'world.json')))['runtime']
+    body = json.dumps({'language': lang, 'code': code, 'tests': tests, 'mode': 'test' if tests is not None else 'run', 'timeoutMs': 15000}).encode()
+    req = urllib.request.Request('http://localhost:5178/api/run', data=body, headers={'Content-Type': 'application/json'})
+    r = json.load(urllib.request.urlopen(req, timeout=180))
+    out = r.get('stdout') or ''
+    if r.get('compileError') or r.get('error') or r.get('timedOut') or (r.get('exitCode') or 0):
+        return False, out + json.dumps(r.get('compileError') or r.get('error') or r, ensure_ascii=False)[:400]
+    return parse_tests(out, tests)
+
+
 def run_many(jobs):
     """jobs = [(code, tests|None)] → [(ok, stdout)]. None se il linguaggio non ha verifica locale."""
     if FENCE == 'python':
@@ -195,9 +211,10 @@ def run_many(jobs):
         return [(x['ok'], x.get('err') or (x['out'] + ('\n' if x['out'] else ''))) for x in json.loads(r.stdout)]
     if FENCE in ('php', 'ruby'):
         return [cmd_run(c, t) for c, t in jobs]
-    if FENCE in ('go', 'c', 'cpp'):
+    lang = json.load(open(os.path.join(ROOT, 'world.json'))).get('runtime')
+    if FENCE in ('go', 'c', 'cpp') or lang in RUNNER_LANGS:
         from concurrent.futures import ThreadPoolExecutor
-        fn = go_run if FENCE == 'go' else c_run
+        fn = runner_run if lang in RUNNER_LANGS else go_run if FENCE == 'go' else c_run
         with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
             return list(ex.map(lambda j: fn(*j), jobs))
     return None

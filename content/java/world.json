@@ -8,52 +8,132 @@
   "description": "Java è usato ovunque: app Android, banche, server enormi. È ordinato e rigoroso: ogni cosa vive dentro una **classe**. Il codice viene compilato con `javac` ed eseguito dalla JVM installata sul tuo Mac, dentro una sandbox.",
   "sections": [
     {
-      "title": "Le basi",
-      "description": "main, tipi, condizioni, array e oggetti",
+      "title": "Primi passi",
+      "description": "main e println, variabili e tipi, divisione e cast, String, final",
       "levels": [
-        "01-main.md",
-        "02-tipi.md",
-        "03-condizioni.md",
-        "04-array.md",
-        "05-oggetti.md"
+        "s1/01-println.md",
+        "s1/02-variabili.md",
+        "s1/03-divisione.md",
+        "s1/04-string.md",
+        "s1/05-final.md",
+        "s1/06-prevedi.md"
       ],
-      "boss": "boss.md"
+      "boss": "s1/boss.md"
     },
     {
-      "title": "Stringhe e collezioni",
-      "description": "String, ArrayList, HashMap, static e iteratori",
+      "title": "Prendere decisioni",
+      "description": "boolean, if, else if, && || !, ternario, switch",
       "levels": [
-        "s2/01-stringhe.md",
-        "s2/02-arraylist.md",
-        "s2/03-mappe.md",
-        "s2/04-statici.md",
-        "s2/05-iteratori.md"
+        "s2/01-boolean.md",
+        "s2/02-if.md",
+        "s2/03-else-if.md",
+        "s2/04-logici.md",
+        "s2/05-ternario.md",
+        "s2/06-switch.md"
       ],
       "boss": "s2/boss.md"
     },
     {
-      "title": "Programmazione a oggetti",
-      "description": "ereditarietà, interfacce, eccezioni, enum e record",
+      "title": "Ripetere",
+      "description": "for, accumulatori, while, do-while, break e continue, annidati",
       "levels": [
-        "s3/01-ereditarieta.md",
-        "s3/02-interfacce.md",
-        "s3/03-eccezioni.md",
-        "s3/04-enum.md",
-        "s3/05-equals.md"
+        "s3/01-for.md",
+        "s3/02-accumulatore.md",
+        "s3/03-while.md",
+        "s3/04-do-while.md",
+        "s3/05-break-continue.md",
+        "s3/06-annidati.md"
       ],
       "boss": "s3/boss.md"
     },
     {
-      "title": "Java moderno",
-      "description": "generics, lambda, stream, Optional e sealed",
+      "title": "Metodi",
+      "description": "metodi static, overloading, varargs, ricorsione, ambito",
       "levels": [
-        "s4/01-generici.md",
-        "s4/02-lambda.md",
-        "s4/03-stream.md",
-        "s4/04-optional.md",
-        "s4/05-sealed.md"
+        "s4/01-metodi.md",
+        "s4/02-overloading.md",
+        "s4/03-varargs.md",
+        "s4/04-ricorsione.md",
+        "s4/05-static.md"
       ],
       "boss": "s4/boss.md"
+    },
+    {
+      "title": "Stringhe",
+      "description": "charAt e length, substring e indexOf, equals, StringBuilder, split e join, Character",
+      "levels": [
+        "s5/01-charat.md",
+        "s5/02-equals.md",
+        "s5/03-indexof.md",
+        "s5/04-stringbuilder.md",
+        "s5/05-split.md",
+        "s5/06-character.md"
+      ],
+      "boss": "s5/boss.md"
+    },
+    {
+      "title": "Array e liste",
+      "description": "array, for-each, Arrays, ArrayList, List, Collections",
+      "levels": [
+        "s6/01-array.md",
+        "s6/02-foreach.md",
+        "s6/03-arrays.md",
+        "s6/04-arraylist.md",
+        "s6/05-modificare.md",
+        "s6/06-collections.md"
+      ],
+      "boss": "s6/boss.md"
+    },
+    {
+      "title": "Mappe e insiemi",
+      "description": "HashMap, getOrDefault, contare con merge, scorrere, Set, TreeMap",
+      "levels": [
+        "s7/01-hashmap.md",
+        "s7/02-default.md",
+        "s7/03-contare.md",
+        "s7/04-scorrere.md",
+        "s7/05-set.md"
+      ],
+      "boss": "s7/boss.md"
+    },
+    {
+      "title": "Classi e oggetti",
+      "description": "campi e costruttori, private e getter, metodi, toString, equals, record",
+      "levels": [
+        "s8/01-classe.md",
+        "s8/02-metodi.md",
+        "s8/03-private.md",
+        "s8/04-tostring.md",
+        "s8/05-equals.md",
+        "s8/06-record.md"
+      ],
+      "boss": "s8/boss.md"
+    },
+    {
+      "title": "Ereditarietà ed eccezioni",
+      "description": "extends e super, override e polimorfismo, abstract, interface, try/catch, eccezioni tue",
+      "levels": [
+        "s9/01-extends.md",
+        "s9/02-override.md",
+        "s9/03-abstract.md",
+        "s9/04-interface.md",
+        "s9/05-try-catch.md",
+        "s9/06-throw.md"
+      ],
+      "boss": "s9/boss.md"
+    },
+    {
+      "title": "Java moderno",
+      "description": "enum, generics, lambda, stream, Optional",
+      "levels": [
+        "s10/01-enum.md",
+        "s10/02-generics.md",
+        "s10/03-lambda.md",
+        "s10/04-stream.md",
+        "s10/05-collectors.md",
+        "s10/06-optional.md"
+      ],
+      "boss": "s10/boss.md"
     }
   ]
 }

@@ -1,144 +1,97 @@
 ---
-title: "Boss: il mercato del Robot Compilatore"
+title: "Boss: l'alchimista delle formule"
 type: boss
-xp: 170
+xp: 120
 ---
 
 # Spiegazione
-Il boss finale di Java: il Robot Compilatore gestisce il mercato del regno e vuole un sistema di analisi degli ordini. Userai **record, generics, lambda, stream, Optional e Collectors**.
+L'alchimista parla solo per metodi.
 
 # Esempio
 ```java
-ordini.stream().collect(Collectors.groupingBy(Ordine::cliente));
+public class Main {
+    public static void main(String[] args) {
+        // scrivi qui
+    }
+}
 ```
 
 # Esercizio
-Un `Ordine` ha un id, un cliente e una lista di `Riga` (prodotto, quantità, prezzo unitario in centesimi).
+Il boss ha **3 vite**: ogni fase superata gliene toglie una. Scrivi tutto nello stesso editor: le fasi si aggiungono una all'altra.
 
 # Codice
 ```java
-import java.util.*;
-import java.util.function.*;
-import java.util.stream.*;
-
-record Riga(String prodotto, int quantita, int prezzoCent) {}
-record Ordine(int id, String cliente, List<Riga> righe) {}
-
-class Mercato {
-    private final List<Ordine> ordini = new ArrayList<>();
-
-    void registra(Ordine o) {}
-    static int totale(Ordine o) { return 0; }
-    int incasso() { return 0; }
-    Optional<Ordine> ordinePiuRicco() { return Optional.empty(); }
-    Map<String, Integer> spesaPerCliente() { return Map.of(); }
-    List<String> topProdotti(int n) { return List.of(); }
-    <T> List<T> estrai(Predicate<Ordine> filtro, Function<Ordine, T> f) { return List.of(); }
+class Alchimia {
+    // scrivi qui i metodi static
 }
 ```
 
 # Fase 1
-`registra` aggiunge un ordine, ma lancia `IllegalArgumentException` se ha **zero righe** o se esiste già un ordine con lo stesso id. `totale` calcola il totale in centesimi di un ordine; `incasso` la somma di tutti gli ordini. Usa gli stream.
+Nella classe `Alchimia` scrivi `static double converti(double gradi)` (Celsius → Fahrenheit) e `static double converti(double gradi, char verso)` (`'F'` come prima, `'C'` il contrario).
 
 # Test 1
 ```java
-Mercato m1 = new Mercato();
-m1.registra(new Ordine(1, "Ada", List.of(new Riga("pane", 2, 150), new Riga("mela", 3, 40))));
-m1.registra(new Ordine(2, "Bob", List.of(new Riga("spada", 1, 5000))));
-eq("totale", Mercato.totale(new Ordine(9, "x", List.of(new Riga("a", 4, 25)))), 100);
-eq("incasso", m1.incasso(), 5420);
-boolean dup = false;
-try { m1.registra(new Ordine(1, "Cid", List.of(new Riga("x", 1, 1)))); } catch (IllegalArgumentException e) { dup = true; }
-eq("id duplicato", dup, true);
-boolean vuoto = false;
-try { m1.registra(new Ordine(3, "Cid", List.of())); } catch (IllegalArgumentException e) { vuoto = true; }
-eq("ordine vuoto", vuoto, true);
-eq("incasso invariato", m1.incasso(), 5420);
+eq("37", Alchimia.converti(37), 98.6);
+eq("212 F", Alchimia.converti(212, 'C'), 100.0);
 ```
 
+# Suggerimenti 1
+1. La versione con un solo parametro può chiamare l'altra.
+2. Il contrario: `(gradi - 32) * 5 / 9`.
+
 # Fase 2
-`ordinePiuRicco` restituisce l'ordine con il totale più alto (vuoto se non ci sono ordini). `spesaPerCliente` restituisce una mappa **ordinata per nome** cliente → totale speso.
+Aggiungi `static double media(double... valori)` (0 se nessuno).
 
 # Test 2
 ```java
-Mercato m2 = new Mercato();
-eq("nessun ordine", m2.ordinePiuRicco().isPresent(), false);
-m2.registra(new Ordine(1, "Zoe", List.of(new Riga("arco", 1, 3000))));
-m2.registra(new Ordine(2, "Ada", List.of(new Riga("elmo", 2, 1000))));
-m2.registra(new Ordine(3, "Zoe", List.of(new Riga("freccia", 10, 50))));
-eq("più ricco", m2.ordinePiuRicco().map(Ordine::id).orElse(-1), 1);
-eq("spesa", m2.spesaPerCliente().toString(), "{Ada=2000, Zoe=3500}");
+eq("tre", Alchimia.media(1, 2, 6), 3.0);
+eq("nessuno", Alchimia.media(), 0.0);
 ```
 
+# Suggerimenti 2
+1. `valori.length == 0`
+2. Somma e dividi.
+
 # Fase 3
-`topProdotti(n)` restituisce i nomi degli `n` prodotti con più **pezzi venduti** in totale (a parità in ordine alfabetico). `estrai` è un metodo **generico**: restituisce, nell'ordine di registrazione, il risultato di `f` per ogni ordine che soddisfa `filtro`.
+Aggiungi `static int mcd(int a, int b)` ricorsivo (Euclide).
 
 # Test 3
 ```java
-Mercato m3 = new Mercato();
-m3.registra(new Ordine(1, "Ada", List.of(new Riga("mela", 5, 10), new Riga("pera", 2, 10))));
-m3.registra(new Ordine(2, "Bob", List.of(new Riga("pera", 3, 10), new Riga("uva", 1, 10))));
-m3.registra(new Ordine(3, "Cid", List.of(new Riga("uva", 9, 10))));
-eq("top 2", m3.topProdotti(2), List.of("uva", "mela"));
-eq("top 3", m3.topProdotti(3), List.of("uva", "mela", "pera"));
-List<String> clienti = m3.estrai(o -> Mercato.totale(o) >= 50, Ordine::cliente);
-eq("estrai clienti", clienti, List.of("Ada", "Cid"));
-List<Integer> righe = m3.estrai(o -> true, o -> o.righe().size());
-eq("estrai numeri", righe, List.of(2, 2, 1));
+eq("12 e 18", Alchimia.mcd(12, 18), 6);
+eq("17 e 5", Alchimia.mcd(17, 5), 1);
+eq("con 0", Alchimia.mcd(7, 0), 7);
 ```
 
+# Suggerimenti 3
+1. Caso base `b == 0`.
+2. `return mcd(b, a % b);`
+
 # Suggerimenti
-1. `o.righe().stream().mapToInt(r -> r.quantita() * r.prezzoCent()).sum()`; per il duplicato `ordini.stream().anyMatch(x -> x.id() == o.id())`.
-2. `ordini.stream().max(Comparator.comparingInt(Mercato::totale))` restituisce già un Optional. Per la mappa ordinata: `Collectors.groupingBy(Ordine::cliente, TreeMap::new, Collectors.summingInt(Mercato::totale))`.
-3. Usa `flatMap(o -> o.righe().stream())` e raggruppa per prodotto sommando le quantità; poi ordina le voci con un comparator su valore decrescente e chiave crescente, e `limit(n)`.
+1. La versione con un solo parametro può chiamare l'altra.
+2. Il contrario: `(gradi - 32) * 5 / 9`.
 
 # Soluzione
 ```java
-import java.util.*;
-import java.util.function.*;
-import java.util.stream.*;
-
-record Riga(String prodotto, int quantita, int prezzoCent) {}
-record Ordine(int id, String cliente, List<Riga> righe) {}
-
-class Mercato {
-    private final List<Ordine> ordini = new ArrayList<>();
-
-    void registra(Ordine o) {
-        if (o.righe().isEmpty()) throw new IllegalArgumentException("ordine vuoto");
-        if (ordini.stream().anyMatch(x -> x.id() == o.id())) throw new IllegalArgumentException("id duplicato");
-        ordini.add(o);
+class Alchimia {
+    static double converti(double gradi) {
+        return converti(gradi, 'F');
     }
 
-    static int totale(Ordine o) {
-        return o.righe().stream().mapToInt(r -> r.quantita() * r.prezzoCent()).sum();
+    static double converti(double gradi, char verso) {
+        if (verso == 'F') return gradi * 9 / 5 + 32;
+        return (gradi - 32) * 5 / 9;
     }
 
-    int incasso() {
-        return ordini.stream().mapToInt(Mercato::totale).sum();
+    static double media(double... valori) {
+        if (valori.length == 0) return 0;
+        double s = 0;
+        for (double v : valori) s += v;
+        return s / valori.length;
     }
 
-    Optional<Ordine> ordinePiuRicco() {
-        return ordini.stream().max(Comparator.comparingInt(Mercato::totale));
-    }
-
-    Map<String, Integer> spesaPerCliente() {
-        return ordini.stream().collect(Collectors.groupingBy(Ordine::cliente, TreeMap::new, Collectors.summingInt(Mercato::totale)));
-    }
-
-    List<String> topProdotti(int n) {
-        Map<String, Integer> pezzi = ordini.stream()
-            .flatMap(o -> o.righe().stream())
-            .collect(Collectors.groupingBy(Riga::prodotto, Collectors.summingInt(Riga::quantita)));
-        return pezzi.entrySet().stream()
-            .sorted(Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
-            .limit(n)
-            .map(Map.Entry::getKey)
-            .toList();
-    }
-
-    <T> List<T> estrai(Predicate<Ordine> filtro, Function<Ordine, T> f) {
-        return ordini.stream().filter(filtro).map(f).toList();
+    static int mcd(int a, int b) {
+        if (b == 0) return a;
+        return mcd(b, a % b);
     }
 }
 ```
